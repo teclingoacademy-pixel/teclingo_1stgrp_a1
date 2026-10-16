@@ -36,7 +36,8 @@ import {
   Medal,
   Sparkles,
   Shield,
-  Image
+  Image,
+  GraduationCap
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sidebar, SidebarItem } from './Sidebar';
@@ -303,6 +304,13 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
       badge: 'NUEVO', 
       category: 'Monitoreo & Innovación' 
     },
+    { 
+      id: 'toefl-prep', 
+      label: 'TOEFL PREP', 
+      icon: GraduationCap, 
+      badge: 'NUEVO', 
+      category: 'Monitoreo & Innovación' 
+    },
     { id: 'evidencias', label: 'Evidencias', icon: Camera, category: 'Monitoreo & Innovación' },
     { id: 'evidencias-recibidas', label: 'Evidencias Recibidas', icon: Image, badge: 'GRUPOS', category: 'Monitoreo & Innovación' },
     { id: 'reconocimiento', label: 'Reconocimiento / Muro', icon: Award, category: 'Monitoreo & Innovación' },
@@ -318,6 +326,10 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
             const email = (userEmail || '').trim();
             const emailParam = email ? '?user=' + encodeURIComponent(email) : '';
             window.open('https://teclingo-chat.vercel.app' + emailParam, '_blank');
+            return;
+          }
+          if (view === 'toefl-prep') {
+            window.open('https://toefl-itp-practice-simulator-v1.vercel.app/', '_blank', 'noopener,noreferrer');
             return;
           }
           setCurrentView(view);

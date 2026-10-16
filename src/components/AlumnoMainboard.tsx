@@ -378,6 +378,13 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
       isPrincipal: true 
     },
     { 
+      id: 'toefl-prep', 
+      label: 'TOEFL PREP', 
+      icon: GraduationCap, 
+      badge: t('new'), 
+      category: 'Monitoreo & Innovación' 
+    },
+    { 
       id: 'extracurricular', 
       label: 'EXTRACURRICULAR', 
       icon: Sparkles, 
@@ -409,6 +416,10 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
           if (view === 'venus-chat') {
             const emailParam = userEmail ? '?user=' + encodeURIComponent(userEmail) : '';
             window.open('https://teclingo-chat.vercel.app' + emailParam, '_blank');
+            return;
+          }
+          if (view === 'toefl-prep') {
+            window.open('https://toefl-itp-practice-simulator-v1.vercel.app/', '_blank', 'noopener,noreferrer');
             return;
           }
           if (view === 'extracurricular') {
