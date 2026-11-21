@@ -2,7 +2,7 @@
 import 'dotenv/config';
 import express, { Request, Response } from "express";
 import { PrismaClient, Prisma } from '@prisma/client';
-import { Communicate } from 'edge-tts-universal';
+import { spawn } from 'child_process';
 import helmet from "helmet";
 import cors from "cors";
 import crypto from "crypto";
@@ -13,6 +13,9 @@ import presentationRoutes from "./api/presentationRoutes";
 import pronunciationRoutes from "./api/pronunciationRoutes";
 import analyticsRoutes from "./api/analyticsRoutes";
 import notificationRoutes from "./api/notificationRoutes";
+import { createPassRouter } from "./api/passRoutes";
+import { bearerToken, createSessionToken, isSuperAdminEmail, verifySessionToken } from "./api/authSession";
+import { OAuth2Client } from "google-auth-library";
 
 const prisma = new PrismaClient();
 const app = express();
@@ -59,6 +62,47 @@ app.use(cors({
 // Límite elevado: las imágenes de la ID Card institucional se envían en base64
 // (una foto de 5 MB pesa ~6.7 MB en base64). Default de Express era 100kb.
 app.use(express.json({ limit: "25mb" }));
+
+const googleClient = new OAuth2Client(process.env.VITE_GOOGLE_CLIENT_ID);
+
+async function verifyGoogleIdToken(idToken: string, email: string): Promise<boolean> {
+  const ticket = await googleClient.verifyIdToken({
+    idToken,
+    audience: process.env.VITE_GOOGLE_CLIENT_ID,
+  });
+  const payload = ticket.getPayload();
+  return Boolean(payload?.email && payload.email.toLowerCase().trim() === email);
+}
+
+const PASS_PUBLIC_PATHS = ["/api/passes/status", "/api/passes/validate", "/api/passes/redeem"];
+
+app.use("/api", async (req: Request, res: Response, next) => {
+  const token = bearerToken(req.headers.authorization);
+  if (!token) return next();
+  const session = verifySessionToken(token);
+  if (!session) {
+    return res.status(401).json({ ok: false, code: "SESSION_INVALID", error: "Sesión inválida" });
+  }
+  (req as Request & { auth?: { email: string; role: string | null; passUser: boolean } }).auth = session;
+  if (isSuperAdminEmail(session.email) || !session.passUser) return next();
+  const path = req.originalUrl.split("?")[0] || "";
+  if (PASS_PUBLIC_PATHS.some((p) => path.startsWith(p))) return next();
+  const grant = await prisma.passGrant.findFirst({
+    where: { email: session.email, revokedAt: null, accessExpiresAt: { gt: new Date() } },
+    orderBy: { accessExpiresAt: "desc" },
+  });
+  if (!grant) {
+    return res.status(403).json({
+      ok: false,
+      code: "PASS_EXPIRED",
+      error: "Tu acceso temporal ha terminado. Ingresa un código nuevo para continuar.",
+      accessExpiresAt: grant?.accessExpiresAt || null,
+    });
+  }
+  next();
+});
+
+app.use("/api", createPassRouter(prisma));
 
 // Routers de contenido pedagogico (Prisma -> Postgres) y Teacher Virtual (Ollama).
 app.use("/api", contentRoutes);
@@ -401,6 +445,9 @@ app.post("/api/users", async (req: Request, res: Response) => {
   try {
     const { name, email, password, role } = req.body;
     if (!email) return res.status(400).json({ success: false, error: "El email es obligatorio" });
+    if (isSuperAdminEmail(email)) {
+      return res.status(403).json({ ok: false, error: "La cuenta de super administrador no se puede registrar desde el portal" });
+    }
 
     const roleMap: Record<string, "STUDENT" | "TEACHER" | "ADMIN"> = {
       ALUMNO: "STUDENT",
@@ -450,6 +497,8 @@ app.post("/api/users", async (req: Request, res: Response) => {
     res.status(201).json({
       ok: true,
       code: "registro_ok",
+      token: createSessionToken(user.email, user.role),
+      isSuperAdmin: false,
       perfil: { id: user.id, email: user.email, name: user.name, rol: user.role, institution_code: institutionCode, director_email: directorEmail, id_empleado: idEmpleado },
     });
   } catch (error: any) {
@@ -487,13 +536,15 @@ app.post("/api/users/login", async (req: Request, res: Response) => {
       return res.status(401).json({ ok: false, error: "Usuario no encontrado" });
     }
 
-    if (user.password && user.password !== hashPassword(password)) {
+    if (!user.password || user.password !== hashPassword(password)) {
       return res.status(401).json({ ok: false, error: "Contraseña incorrecta" });
     }
 
     res.json({
       ok: true,
       code: "login_ok",
+      token: createSessionToken(user.email, user.role),
+      isSuperAdmin: isSuperAdminEmail(user.email),
       perfil: { id: user.id, email: user.email, name: user.name, rol: user.role },
     });
   } catch (error) {
@@ -505,8 +556,14 @@ app.post("/api/users/login", async (req: Request, res: Response) => {
 // 6. Login/Registro con Google (upsert)
 app.post("/api/users/google-login", async (req: Request, res: Response) => {
   try {
-    const { email, name, rol, institution_code } = req.body;
+    const { email, name, rol, institution_code, id_token } = req.body;
     if (!email) return res.status(400).json({ ok: false, error: "El email es obligatorio" });
+    const normalizedEmailCheck = String(email).toLowerCase().trim();
+    if (id_token || isSuperAdminEmail(normalizedEmailCheck)) {
+      if (!id_token || !(await verifyGoogleIdToken(String(id_token), normalizedEmailCheck))) {
+        return res.status(401).json({ ok: false, error: "Identidad Google no verificada" });
+      }
+    }
 
     const roleMap: Record<string, "STUDENT" | "TEACHER" | "ADMIN"> = {
       ALUMNO: "STUDENT", DOCENTE: "TEACHER", DIRECTOR: "ADMIN",
@@ -586,6 +643,8 @@ app.post("/api/users/google-login", async (req: Request, res: Response) => {
 
       return res.json({
         ok: true, code: "login_ok",
+        token: createSessionToken(updated.email, updated.role),
+        isSuperAdmin: isSuperAdminEmail(updated.email),
         perfil: {
           id: updated.id, email: updated.email, name: updated.name, rol: updated.role,
           // Para el director se devuelve el código persistido. Antes se devolvía el
@@ -623,6 +682,8 @@ app.post("/api/users/google-login", async (req: Request, res: Response) => {
 
     res.status(201).json({
       ok: true, code: "registro_google",
+      token: createSessionToken(created.email, created.role),
+      isSuperAdmin: isSuperAdminEmail(created.email),
       perfil: {
         id: created.id, email: created.email, name: created.name, rol: created.role,
         institution_code: generatedCode || institutionCode, id_empleado: idEmpleado,
@@ -2819,48 +2880,105 @@ app.post('/api/messaging/conversations/:id/read', async (req: Request, res: Resp
   }
 });
 // ===================================================================
-// TTS (Edge TTS via edge-tts-universal)
+// TTS
 // ===================================================================
+// Voz principal: Piper, TTS neuronal local (natural, offline). Si no está
+// disponible se usa Google Translate TTS como respaldo. Antes se usaba Edge
+// TTS, pero Microsoft responde 403 al WebSocket desde este servidor y la
+// librería se quedaba colgada: /api/tts nunca respondía y el alumno no
+// escuchaba la pronunciación del vocabulario.
 
-const VOICE_MAP: Record<string, Record<string, string>> = {
-  en: { male: 'en-US-GuyNeural', female: 'en-US-JennyNeural' },
-  es: { male: 'es-MX-JorgeNeural', female: 'es-MX-DaliaNeural' },
+// Piper expone un servidor HTTP (incluido en el paquete `piper-tts`). Se
+// levanta una sola vez para no recargar el modelo en cada palabra.
+const PIPER_HOST = process.env.PIPER_HOST || '127.0.0.1';
+const PIPER_PORT = Number(process.env.PIPER_PORT || 5002);
+const PIPER_BASE_URL = process.env.PIPER_URL || `http://${PIPER_HOST}:${PIPER_PORT}`;
+const PIPER_DATA_DIR = process.env.PIPER_DATA_DIR || '/home/rodhdz';
+const PIPER_MODEL_EN = process.env.PIPER_MODEL_EN || '/home/rodhdz/en_US-amy-medium.onnx';
+const PIPER_VOICE_EN = process.env.PIPER_VOICE_EN || 'en_US-amy-medium';
+const PIPER_VOICE_ES = process.env.PIPER_VOICE_ES || 'es_MX-claude-high';
+
+let piperProcess: ReturnType<typeof spawn> | null = null;
+
+function ensurePiperRunning(): void {
+  if (piperProcess) return;
+  try {
+    piperProcess = spawn(
+      'python3',
+      ['-m', 'piper.http_server', '-m', PIPER_MODEL_EN, '--data-dir', PIPER_DATA_DIR,
+        '--host', PIPER_HOST, '--port', String(PIPER_PORT)],
+      { stdio: 'ignore' }
+    );
+    piperProcess.on('exit', () => { piperProcess = null; });
+    console.log('[TTS] Piper iniciado en', PIPER_BASE_URL);
+  } catch (error) {
+    console.warn('[TTS] No se pudo iniciar Piper:', (error as Error)?.message || error);
+    piperProcess = null;
+  }
+}
+
+const synthesizePiper = async (text: string, langPrefix: 'en' | 'es'): Promise<Buffer | null> => {
+  const voice = langPrefix === 'es' ? PIPER_VOICE_ES : PIPER_VOICE_EN;
+  const r = await fetch(`${PIPER_BASE_URL}/synthesize`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, voice }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) return null;
+  const audio = Buffer.from(await r.arrayBuffer());
+  return audio.length ? audio : null;
+};
+
+// Respaldo: Google Translate TTS (HTTPS simple), responde en ~200 ms.
+const synthesizeGoogleTts = async (text: string, langPrefix: 'en' | 'es'): Promise<Buffer | null> => {
+  const q = encodeURIComponent(text.slice(0, 200));
+  const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${q}&tl=${langPrefix}` +
+    `&total=1&idx=0&textlen=${text.length}&client=tw-ob&prev=input&ttsspeed=1`;
+  const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!r.ok) return null;
+  const audio = Buffer.from(await r.arrayBuffer());
+  return audio.length ? audio : null;
 };
 
 app.post('/api/tts', async (req: Request, res: Response) => {
-  const { text, gender = 'female', lang = 'en-US' } = req.body || {};
+  const { text, lang = 'en-US' } = req.body || {};
 
   if (!text || typeof text !== 'string' || !text.trim()) {
     return res.status(400).json({ error: 'text requerido' });
   }
 
-  const langPrefix = String(lang).toLowerCase().startsWith('es') ? 'es' : 'en';
-  const genderKey = gender === 'male' ? 'male' : 'female';
-  const voice = VOICE_MAP[langPrefix][genderKey] || VOICE_MAP[langPrefix].female;
+  const clean = text.trim();
+  const langPrefix: 'en' | 'es' = String(lang).toLowerCase().startsWith('es') ? 'es' : 'en';
 
+  // 1) Piper: voz neuronal natural, local.
+  let audio: Buffer | null = null;
+  let contentType = 'audio/wav';
   try {
-    const communicate = new Communicate(text.trim(), { voice });
-    const chunks: Buffer[] = [];
-
-    for await (const chunk of communicate.stream()) {
-      if (chunk.type === 'audio' && chunk.data) {
-        chunks.push(Buffer.from(chunk.data));
-      }
-    }
-
-    if (chunks.length === 0) {
-      return res.status(500).json({ error: 'TTS synthesis returned no audio' });
-    }
-
-    const audio = Buffer.concat(chunks);
-    res.setHeader('Content-Type', 'audio/mpeg');
-    res.setHeader('Content-Length', String(audio.length));
-    res.setHeader('Cache-Control', 'no-store');
-    res.send(audio);
-  } catch (error) {
-    console.error('[TTS] Error sintetizando:', error);
-    res.status(500).json({ error: 'TTS synthesis failed' });
+    audio = await synthesizePiper(clean, langPrefix);
+  } catch {
+    ensurePiperRunning();
   }
+
+  // 2) Respaldo: Google Translate TTS.
+  if (!audio) {
+    try {
+      audio = await synthesizeGoogleTts(clean, langPrefix);
+      if (audio) contentType = 'audio/mpeg';
+    } catch (error) {
+      console.warn('[TTS] Google TTS falló:', (error as Error)?.message || error);
+    }
+  }
+
+  if (!audio) {
+    // 503 para que el frontend use la voz del sistema (Web Speech API).
+    return res.status(503).json({ error: 'TTS no disponible' });
+  }
+
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Content-Length', String(audio.length));
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(audio);
 });
 
 // ===================================================================
@@ -3226,4 +3344,6 @@ app.post("/api/exams/:id/submit", async (req: Request, res: Response) => {
 
 app.listen(PORT, () => {
   console.log(`🚀 Servidor Teclingo ejecutándose en http://localhost:${PORT}`);
+  // Arranca la voz neuronal local (Piper) en segundo plano.
+  ensurePiperRunning();
 });

@@ -69,6 +69,8 @@ import { AccessControlModule } from './AccessControlModule';
 import { AsistenciasMaster } from './AsistenciasMaster';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
 import { AISkillsSupport } from './AISkillsSupport';
+import { SuperAdminPasses } from './SuperAdminPasses';
+import { getPassStatus } from '../services/passService';
 import { obtenerPerfilCompleto, obtenerCredencial } from '../services/identityService';
 import { fetchCalendarEvents, CalendarEvent } from '../services/calendarService';
 import { downloadCredentialCardPdf, shareCredentialCardPdf, CredentialCardData, CredentialRole } from '../services/credentialPdfService';
@@ -198,6 +200,15 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
     loadNextEvent();
   }, [userEmail]);
 
+  const [isSuperAdmin, setIsSuperAdmin] = useState(() => localStorage.getItem('teclingo_is_super_admin') === 'true');
+
+  useEffect(() => {
+    if (!userEmail) return;
+    getPassStatus(userEmail)
+      .then((status) => setIsSuperAdmin(status.isSuperAdmin))
+      .catch(() => undefined);
+  }, [userEmail]);
+
   // Copiar código al portapapeles
   const [codeCopied, setCodeCopied] = useState(false);
   const copyInstitutionCode = async () => {
@@ -253,6 +264,7 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
     { id: 'analytics', label: 'Analytics', icon: BarChart3, badge: 'NUEVO', category: 'Soporte & Global' },
     { id: 'mensajes', label: 'Communication', icon: MessageSquare, category: 'Soporte & Global' },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, category: 'Soporte & Global' },
+    ...(isSuperAdmin ? [{ id: 'super-admin-passes', label: 'Pases de Acceso', icon: KeyRound, badge: 'SUPER', category: 'Soporte & Global' } as SidebarItem] : []),
 
     { id: 'groups', label: 'Grados y Grupos', icon: Users, badge: 'DEMANDA', category: 'Académico', isPrincipal: true },
     { id: 'asistencias', label: 'Asistencias', icon: UserCheck, badge: 'CONTROL', category: 'Académico' },
@@ -642,6 +654,8 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
                 <AISkillsSupport />
               ) : currentView === 'settings' ? (
                 <UserSettings role="DIRECTOR" />
+              ) : currentView === 'super-admin-passes' && isSuperAdmin ? (
+                <SuperAdminPasses />
               ) : (
                  <div className="flex flex-col items-center justify-center py-20 opacity-20">
                     <Shield size={64} className="mb-4" />

@@ -23,7 +23,7 @@ export default defineConfig(({mode}) => {
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
       proxy: {
         '/api': {
-          target: 'http://localhost:3000',
+          target: env.VITE_API_URL || 'http://localhost:3000',
           changeOrigin: true,
         },
       },

@@ -78,6 +78,39 @@ model Credential {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+model AccessPass {
+  id             String      @id @default(uuid())
+  codeHash       String      @unique
+  label          String?
+  roleGranted    Role
+  durationDays   Int
+  maxUses        Int
+  uses           Int         @default(0)
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdByEmail String
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  grants         PassGrant[]
+
+  @@index([createdByEmail])
+  @@index([expiresAt])
+}
+
+model PassGrant {
+  id              String     @id @default(uuid())
+  passId          String
+  email           String
+  userId          String?
+  accessExpiresAt DateTime
+  redeemedAt      DateTime   @default(now())
+  revokedAt       DateTime?
+  pass            AccessPass @relation(fields: [passId], references: [id], onDelete: Cascade)
+
+  @@unique([passId, email])
+  @@index([email])
+}
+
 // ═══════════════════════════════════════════════════════════════
 // LECCIONES Y CONTENIDO PEDAGÓGICO
 // ═══════════════════════════════════════════════════════════════

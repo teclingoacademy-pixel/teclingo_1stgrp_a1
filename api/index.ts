@@ -8,16 +8,43 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ status: "ok" });
   }
 
-  if (req.method !== "POST") {
-    return res.status(404).json({ error: "Not found" });
-  }
-
   let body = "";
   await new Promise((resolve, reject) => {
     req.on("data", (chunk: Buffer) => body += chunk.toString());
     req.on("end", resolve);
     req.on("error", reject);
   });
+
+  const upstream = String(process.env.API_UPSTREAM || process.env.VITE_API_URL || "").replace(/\/+$/, "");
+  const localPaths = ["/api/tts", "/api/tutor", "/api/grammar/analyze", "/api/grammar/verify"];
+  if (upstream && !localPaths.includes(req.url || "")) {
+    const headers: Record<string, string> = {};
+    for (const [key, value] of Object.entries(req.headers || {})) {
+      if (["host", "content-length", "connection", "transfer-encoding"].includes(key) || value === undefined) continue;
+      headers[key] = Array.isArray(value) ? value[0] : value;
+    }
+    try {
+      const response = await fetch(`${upstream}${req.url}`, {
+        method: req.method,
+        headers,
+        body: ["GET", "HEAD"].includes(req.method) || !body ? undefined : body,
+      });
+      const buffer = Buffer.from(await response.arrayBuffer());
+      res.status(response.status);
+      response.headers.forEach((value: string, key: string) => {
+        if (!["content-length", "transfer-encoding", "connection"].includes(key)) res.setHeader(key, value);
+      });
+      return res.send(buffer);
+    } catch (error) {
+      console.error("[API proxy] Error:", error);
+      return res.status(502).json({ error: "Backend no disponible" });
+    }
+  }
+
+  if (req.method !== "POST") {
+    return res.status(404).json({ error: "Not found" });
+  }
+
   const data = JSON.parse(body || "{}");
 
   if (req.url === "/api/tts") {

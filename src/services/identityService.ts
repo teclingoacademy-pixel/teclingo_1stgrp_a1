@@ -24,12 +24,24 @@ const GOOGLE_CLIENT_ID =
   (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() ||
   '853891222522-t26sp8ig5kn5vfir05om765vr2i0jsj3.apps.googleusercontent.com';
 
+import { setSessionToken } from './apiSession';
+
 export interface IdentidadResultado {
   ok: boolean;
   code?: string;
   error?: string;
   email?: string;
   perfil?: Record<string, unknown>;
+  token?: string;
+  isSuperAdmin?: boolean;
+}
+
+function aplicarSesion(res: { token?: string; isSuperAdmin?: boolean }, email?: string): void {
+  if (res.token) setSessionToken(res.token);
+  if (typeof res.isSuperAdmin === 'boolean') {
+    localStorage.setItem('teclingo_is_super_admin', String(res.isSuperAdmin));
+  }
+  if (email) localStorage.setItem('teclingo_user_email', email);
 }
 
 interface LakeResponse {
@@ -172,7 +184,8 @@ export async function registrarUsuario(
     });
     const res = await resp.json();
     if (res?.ok) {
-      return { ok: true, code: res.code, email: res.perfil?.email as string, perfil: res.perfil };
+      aplicarSesion(res, res.perfil?.email as string);
+      return { ok: true, code: res.code, email: res.perfil?.email as string, perfil: res.perfil, token: res.token, isSuperAdmin: res.isSuperAdmin };
     }
     return { ok: false, code: res?.code, error: res?.error };
   } catch (err) {
@@ -194,7 +207,8 @@ export async function loginEmail(
     });
     const res = await resp.json();
     if (res?.ok && res.code === 'login_ok') {
-      return { ok: true, code: 'login_ok', email: res.perfil?.email as string, perfil: res.perfil };
+      aplicarSesion(res, res.perfil?.email as string);
+      return { ok: true, code: 'login_ok', email: res.perfil?.email as string, perfil: res.perfil, token: res.token, isSuperAdmin: res.isSuperAdmin };
     }
     return { ok: false, code: res?.code, error: res?.error };
   } catch (err) {
@@ -220,11 +234,12 @@ export async function loginGoogle(token: string, rol: string = 'ALUMNO', institu
     const resp = await fetch(`${LOCAL_API_URL}/api/users/google-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, name, rol, institution_code: institutionCode }),
+      body: JSON.stringify({ email, name, rol, institution_code: institutionCode, id_token: token }),
     });
     const res = await resp.json();
     if (res?.ok) {
-      return { ok: true, code: res.code, email: res.perfil?.email as string, perfil: res.perfil };
+      aplicarSesion(res, res.perfil?.email as string);
+      return { ok: true, code: res.code, email: res.perfil?.email as string, perfil: res.perfil, token: res.token, isSuperAdmin: res.isSuperAdmin };
     }
     return { ok: false, code: res?.code, error: res?.error };
   } catch (err) {
@@ -247,7 +262,8 @@ export async function finalizarRegistroGoogle(
     });
     const res = await resp.json();
     if (res?.ok) {
-      return { ok: true, code: res.code, email: res.perfil?.email as string, perfil: res.perfil };
+      aplicarSesion(res, res.perfil?.email as string);
+      return { ok: true, code: res.code, email: res.perfil?.email as string, perfil: res.perfil, token: res.token, isSuperAdmin: res.isSuperAdmin };
     }
     return { ok: false, code: res?.code, error: res?.error };
   } catch (err) {

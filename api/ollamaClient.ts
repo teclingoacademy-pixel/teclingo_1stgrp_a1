@@ -34,6 +34,8 @@ export interface CallOllamaOptions {
   /** Fuerza salida JSON estructurada del modelo. */
   json?: boolean;
   temperature?: number;
+  /** Limite de tokens generados (num_predict de Ollama). */
+  maxTokens?: number;
 }
 
 /**
@@ -58,7 +60,7 @@ export async function callOllama(
       ...(opts.json ? { format: 'json' } : {}),
       options: {
         temperature: opts.temperature ?? 0.4,
-        num_predict: 120,
+        num_predict: opts.maxTokens ?? 120,
         num_ctx: 2048,
         ...(process.env.OLLAMA_NUM_CTX ? { num_ctx: Number(process.env.OLLAMA_NUM_CTX) } : {}),
       },

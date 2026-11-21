@@ -8,12 +8,14 @@ import { DocenteMainboard } from './components/DocenteMainboard';
 import { AlumnoMainboard } from './components/AlumnoMainboard';
 import { DirectivoMainboard } from './components/DirectivoMainboard';
 import { AuthPortal } from './components/AuthPortal';
+import { PassRenewalScreen } from './components/PassRenewalScreen';
 import { UserRole } from './components/MasterSwitcher';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { useAppContext } from './context/AppContext';
 import { useAnalytics } from './hooks/useAnalytics';
 import { consultarIdentidadEnLake } from './services/identityService';
+import { getPassStatus } from './services/passService';
 import { ShieldAlert, Zap, AlertTriangle } from 'lucide-react';
 
 export default function App() {
@@ -22,6 +24,18 @@ export default function App() {
   // Analytics: registrar sesiones y eventos de uso
   useAnalytics(userEmail);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [passExpired, setPassExpired] = useState(false);
+  const [passFromUrl] = useState(() => new URLSearchParams(window.location.search).get('pass'));
+
+  useEffect(() => {
+    const onExpired = () => {
+      localStorage.setItem('teclingo_pass_expired', 'true');
+      setPassExpired(true);
+    };
+    window.addEventListener('teclingo:pass-expired', onExpired);
+    if (localStorage.getItem('teclingo_pass_expired') === 'true') setPassExpired(true);
+    return () => window.removeEventListener('teclingo:pass-expired', onExpired);
+  }, []);
 
   useEffect(() => {
     // Check local storage for last session
@@ -43,6 +57,16 @@ export default function App() {
             // Lake inalcanzable: no bloquear al usuario, conserva la sesión local
             setIsAuthenticated(true);
           }
+          if (localStorage.getItem('teclingo_is_pass_user') === 'true') {
+            getPassStatus(savedEmail)
+              .then((status) => {
+                if (!status.isSuperAdmin && !status.hasActivePass) {
+                  localStorage.setItem('teclingo_pass_expired', 'true');
+                  setPassExpired(true);
+                }
+              })
+              .catch(() => undefined);
+          }
         });
       } else {
         // Modo demo: no hay identidad real guardada, se conserva la sesión
@@ -58,11 +82,24 @@ export default function App() {
   }, []);
 
   const handleLogin = (role: UserRole, isDemo: boolean = false) => {
-    localStorage.setItem('tecnolingo_session', role);
-    setCurrentRole(role);
+    const effectiveRole: UserRole = localStorage.getItem('teclingo_is_super_admin') === 'true'
+      ? 'DIRECTOR'
+      : role;
+    localStorage.setItem('tecnolingo_session', effectiveRole);
+    setCurrentRole(effectiveRole);
     setIsDemoMode(isDemo);
     setIsAuthenticated(true);
   };
+
+  if (passFromUrl && (!isAuthenticated || passExpired)) {
+    return (
+      <PassRenewalScreen
+        initialCode={passFromUrl}
+        reason={passExpired ? 'Tu acceso temporal terminó. Canjea un código nuevo para continuar.' : null}
+        onSuccess={() => window.location.reload()}
+      />
+    );
+  }
 
   if (!isAuthenticated) {
     return <AuthPortal onLogin={handleLogin} />;
@@ -70,6 +107,13 @@ export default function App() {
 
   return (
     <div className="h-screen bg-[var(--bg-main)] text-[var(--text-main)] font-sans selection:bg-[#DEFF9A] selection:text-black overflow-hidden relative">
+      {passExpired && (
+        <PassRenewalScreen
+          reason="Tu acceso temporal terminó. Canjea un código nuevo para continuar."
+          onSuccess={() => window.location.reload()}
+        />
+      )}
+
       <AnimatePresence>
         {maintenanceMode && currentRole === 'ALUMNO' && (
           <motion.div 

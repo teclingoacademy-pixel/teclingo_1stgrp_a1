@@ -10,8 +10,8 @@
  * al backend de Express estas tres rutas no existian y devolvian 404, dejando
  * sin funcionar AI Tutor y Grammar Fixer. Ahora se sirven con Ollama.
  *
- * /api/tts no se replica aqui: ya existe en server.ts con edge-tts-universal.
- * Ollama no sintetiza voz, asi que esa ruta sigue usando un motor de TTS.
+ * /api/tts no se replica aqui: ya existe en server.ts (Piper local, con
+ * respaldo de Google Translate TTS). Ollama no sintetiza voz.
  *
  * Rutas:
  *   POST /api/tutor             -> tutor conversacional
