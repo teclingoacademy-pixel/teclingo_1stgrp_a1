@@ -10,7 +10,7 @@ import { AlertCircle, Loader2, Calendar, TrendingUp } from 'lucide-react';
 import { GlassCard } from './GlassCard';
 import { useAppContext } from '../context/AppContext';
 
-const API_BASE = (import.meta as any).env?.VITE_API_URL || 'http://localhost:3000';
+const API_BASE = (import.meta as any).env?.VITE_API_URL || (import.meta.env.PROD ? 'https://api.teclingoingles.com' : 'http://localhost:3000');
 
 interface ScheduleItem {
   scheduleId: string;

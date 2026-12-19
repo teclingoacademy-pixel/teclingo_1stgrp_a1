@@ -15,7 +15,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { useAppContext } from '../context/AppContext';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://localhost:3000';
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || (import.meta.env.PROD ? 'https://api.teclingoingles.com' : 'http://localhost:3000');
 
 interface GroupOption {
   grupo_id: string;

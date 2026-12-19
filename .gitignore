@@ -5,6 +5,7 @@ coverage/
 .DS_Store
 *.log
 .env*
+!.env.production
 !.env.example
 
 # Credenciales del servidor Linux (user/password). No debe subirse nunca.
@@ -64,3 +65,6 @@ apply-*.cjs
 list-*.cjs
 verify-*.cjs
 add-*.cjs
+
+*.bak.*
+*.bak
