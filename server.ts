@@ -1,7 +1,7 @@
 // Debe ir primero: los routers leen process.env (OLLAMA_*) al evaluarse.
 import 'dotenv/config';
 import express, { Request, Response } from "express";
-import { PrismaClient, Prisma } from '@prisma/client';
+import type { Prisma } from './src/generated/prisma/client';
 import { spawn } from 'child_process';
 import helmet from "helmet";
 import cors from "cors";
@@ -16,8 +16,7 @@ import notificationRoutes from "./api/notificationRoutes";
 import { createPassRouter } from "./api/passRoutes";
 import { bearerToken, createSessionToken, isSuperAdminEmail, verifySessionToken } from "./api/authSession";
 import { OAuth2Client } from "google-auth-library";
-
-const prisma = new PrismaClient();
+import { prisma } from './src/lib/prisma';
 const app = express();
 
 /**
@@ -33,6 +32,8 @@ const app = express();
 const CORS_ORIGINS = [
   "http://localhost:5173",
   "http://localhost:3000",
+  "https://www.teclingoingles.com",
+  "https://teclingoingles.com",
   ...(process.env.CORS_ORIGINS || "")
     .split(",")
     .map((o) => o.trim().replace(/\/+$/, ""))
@@ -96,7 +97,7 @@ app.use("/api", async (req: Request, res: Response, next) => {
       ok: false,
       code: "PASS_EXPIRED",
       error: "Tu acceso temporal ha terminado. Ingresa un código nuevo para continuar.",
-      accessExpiresAt: grant?.accessExpiresAt || null,
+      accessExpiresAt: null,
     });
   }
   next();
@@ -2032,7 +2033,7 @@ app.get('/api/student/next-class', async (req: Request, res: Response) => {
     }
 
     // Formatear hora
-    const [h, m] = best.schedule.horaInicio.split(':').map((x) => parseInt(x, 10));
+    const [h, m] = best.schedule.horaInicio.split(':').map((x: string) => parseInt(x, 10));
     const ampm = h >= 12 ? 'PM' : 'AM';
     const h12 = h % 12 === 0 ? 12 : h % 12;
     const hhmm12 = `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
@@ -3339,6 +3340,73 @@ app.post("/api/exams/:id/submit", async (req: Request, res: Response) => {
   } catch (error) {
     console.error("[exams/submit] error:", error);
     res.status(500).json({ success: false, error: "Error interno" });
+  }
+});
+
+// ============================================================================
+// CLOUDINARY UPLOAD ENDPOINT
+// ============================================================================
+import { v2 as cloudinary } from 'cloudinary';
+import multer from 'multer';
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+const upload = multer({ storage: multer.memoryStorage() });
+
+function parseDataUrl(data: string): { mimeType: string; base64: string } | null {
+  const m = /^data:([^;]+);base64,(.+)$/i.exec(data || '');
+  if (!m) return null;
+  return { mimeType: m[1], base64: m[2] };
+}
+
+app.post("/api/cloudinary-upload", upload.single('file'), async (req: Request, res: Response) => {
+  try {
+    const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+    const apiKey = process.env.CLOUDINARY_API_KEY;
+    const apiSecret = process.env.CLOUDINARY_API_SECRET;
+    if (!cloudName || !apiKey || !apiSecret) {
+      return res.status(500).json({ ok: false, error: "cloudinary_not_configured" });
+    }
+
+    const folderBase = process.env.CLOUDINARY_UPLOAD_FOLDER || 'teclingo';
+    const body = (req.body || {}) as Record<string, string>;
+    const folder = [folderBase, body.folder, body.email].filter(Boolean).join('/').replace(/[^a-zA-Z0-9/_@.\-]/g, '_');
+
+    let uploadResult: any;
+    const file = req.file;
+    if (file?.buffer) {
+      uploadResult = await new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          { folder, resource_type: 'auto', public_id: body.fileName?.replace(/\.[^.]+$/, '') || undefined },
+          (error, result) => error ? reject(error) : resolve(result)
+        );
+        uploadStream.end(file.buffer);
+      });
+    } else {
+      const raw = String(body.imageBase64 || body.fileBase64 || body.data || '');
+      if (!raw) return res.status(400).json({ ok: false, error: "No se recibió archivo" });
+
+      const parsed = parseDataUrl(raw);
+      const mimeType = String(body.mimeType || parsed?.mimeType || 'image/jpeg');
+      const base64 = parsed?.base64 || raw;
+      const dataUri = raw.startsWith('data:') ? raw : `data:${mimeType};base64,${base64}`;
+
+      uploadResult = await cloudinary.uploader.upload(dataUri, {
+        folder,
+        resource_type: 'auto',
+        public_id: body.fileName?.replace(/\.[^.]+$/, '') || undefined,
+      });
+    }
+
+    console.log('✅ Imagen subida a Cloudinary:', uploadResult.secure_url);
+    res.json({ ok: true, fileUrl: uploadResult.secure_url, fileId: uploadResult.public_id, path: uploadResult.public_id, bucket: 'cloudinary' });
+  } catch (error) {
+    console.error("💥 Error Cloudinary:", error);
+    res.status(500).json({ ok: false, error: "cloudinary_upload_error", details: error instanceof Error ? error.message : "Error" });
   }
 });
 

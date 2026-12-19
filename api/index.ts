@@ -1,5 +1,12 @@
 import Groq from "groq-sdk";
+import { v2 as cloudinary } from "cloudinary";
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY || "MISSING_API_KEY" });
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
 export default async function handler(req: any, res: any) {
   res.setHeader("Content-Type", "application/json");
@@ -16,7 +23,7 @@ export default async function handler(req: any, res: any) {
   });
 
   const upstream = String(process.env.API_UPSTREAM || process.env.VITE_API_URL || "").replace(/\/+$/, "");
-  const localPaths = ["/api/tts", "/api/tutor", "/api/grammar/analyze", "/api/grammar/verify"];
+  const localPaths = ["/api/tts", "/api/tutor", "/api/grammar/analyze", "/api/grammar/verify", "/api/cloudinary-upload"];
   if (upstream && !localPaths.includes(req.url || "")) {
     const headers: Record<string, string> = {};
     for (const [key, value] of Object.entries(req.headers || {})) {
@@ -46,6 +53,33 @@ export default async function handler(req: any, res: any) {
   }
 
   const data = JSON.parse(body || "{}");
+
+  if (req.url === "/api/cloudinary-upload") {
+    try {
+      const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+      const apiKey = process.env.CLOUDINARY_API_KEY;
+      const apiSecret = process.env.CLOUDINARY_API_SECRET;
+      if (!cloudName || !apiKey || !apiSecret) {
+        return res.status(500).json({ ok: false, error: "cloudinary_not_configured" });
+      }
+      const raw = String(data.imageBase64 || data.fileBase64 || data.data || "");
+      if (!raw) return res.status(400).json({ ok: false, error: "No se recibió archivo" });
+      const folderBase = process.env.CLOUDINARY_UPLOAD_FOLDER || "teclingo";
+      const folder = [folderBase, data.folder, data.email].filter(Boolean).join("/").replace(/[^a-zA-Z0-9/_@.\-]/g, "_");
+      const parsed = /^data:([^;]+);base64,(.+)$/i.exec(raw);
+      const mimeType = String(data.mimeType || parsed?.[1] || "image/jpeg");
+      const dataUri = raw.startsWith("data:") ? raw : `data:${mimeType};base64,${parsed?.[2] || raw}`;
+      const uploadResult = await cloudinary.uploader.upload(dataUri, {
+        folder,
+        resource_type: "auto",
+        public_id: String(data.fileName || "").replace(/\.[^.]+$/, "") || undefined,
+      });
+      return res.status(200).json({ ok: true, fileUrl: uploadResult.secure_url, fileId: uploadResult.public_id, path: uploadResult.public_id, bucket: "cloudinary" });
+    } catch (error) {
+      console.error("[Cloudinary] Error:", error);
+      return res.status(500).json({ ok: false, error: "cloudinary_upload_error", details: error instanceof Error ? error.message : "Error" });
+    }
+  }
 
   if (req.url === "/api/tts") {
     const { text } = data;
