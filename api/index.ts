@@ -82,15 +82,18 @@ export default async function handler(req: any, res: any) {
   }
 
   if (req.url === "/api/tts") {
-    const { text } = data;
-    if (!text) return res.status(400).json({ error: "Text is required" });
+    const { text, lang = "en-US" } = data;
+    if (!text || typeof text !== "string" || !text.trim()) return res.status(400).json({ error: "Text is required" });
     try {
-      const q = encodeURIComponent(text.slice(0, 200));
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${q}&tl=en&total=1&idx=0&textlen=${text.length}&client=tw-ob&prev=input&ttsspeed=1`;
+      const clean = text.trim().slice(0, 200);
+      const tl = String(lang).toLowerCase().startsWith("es") ? "es" : "en";
+      const q = encodeURIComponent(clean);
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${q}&tl=${tl}&total=1&idx=0&textlen=${clean.length}&client=tw-ob&prev=input&ttsspeed=1`;
       const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" } });
       if (!response.ok) return res.status(502).json({ error: "TTS upstream failed" });
       const audioBuffer = Buffer.from(await response.arrayBuffer());
       res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Cache-Control", "no-store");
       return res.status(200).send(audioBuffer);
     } catch (error) {
       console.error("[TTS] Error:", error);
