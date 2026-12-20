@@ -10,6 +10,22 @@ import { Mic, Square, Volume2, RotateCcw, CheckCircle2, AlertCircle, User } from
 import { apiUrl } from '../../services/apiConfig';
 import { registerAudioElement, unregisterAudioElement } from '../../utils/workbook/audioSupervisor';
 
+const describeMicError = (err: any): string => {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return 'El micrófono no está disponible en este contexto. Abre la app en HTTPS o en localhost y usa Chrome, Edge o Safari.';
+  }
+  if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+    return 'Permiso de micrófono bloqueado. Haz clic en el ícono de candado en la barra del navegador y permite el acceso.';
+  }
+  if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+    return 'No se detectó ningún micrófono. Conecta uno o selecciona el dispositivo de audio correcto e inténtalo de nuevo.';
+  }
+  if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
+    return 'El micrófono está ocupado por otra aplicación. Ciérrala y vuelve a presionar Grabar.';
+  }
+  return 'No se pudo acceder al micrófono. Revisa los permisos del navegador e inténtalo de nuevo.';
+};
+
 interface Props {
   targetPhrase: string;
   userId?: string;
@@ -36,6 +52,7 @@ export function PronunciationAnalyzerV2({
   const [gender, setGender] = useState<'female' | 'male'>(defaultGender);
   const [audioLevels, setAudioLevels] = useState<number[]>(new Array(30).fill(0));
   const [savedStatus, setSavedStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [errorMessage, setErrorMessage] = useState<string>('');
 
   const recognitionRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -65,6 +82,24 @@ export function PronunciationAnalyzerV2({
         recognition.onerror = (event: any) => {
           console.warn('[AnalyzerV2] onerror:', event.error);
           setIsRecording(false);
+          if (timeoutRef.current) {
+            window.clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+          }
+          stopAudioVisualization();
+          if (event.error === 'audio-capture') {
+            setErrorMessage(
+              'No se pudo capturar audio. Verifica que el micrófono esté conectado, no lo esté usando otra app y que la página esté en HTTPS o localhost.'
+            );
+          } else if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            setErrorMessage(
+              'Permiso de micrófono bloqueado. Habilita el acceso en la barra del navegador e inténtalo de nuevo.'
+            );
+          } else if (event.error === 'no-speech') {
+            setErrorMessage('No se detectó voz. Presiona Grabar y di la frase en voz alta.');
+          } else if (event.error !== 'aborted') {
+            setErrorMessage(`Aviso del micrófono: ${event.error}. Intenta de nuevo.`);
+          }
         };
         recognition.onend = () => {
           setIsRecording(false);
@@ -86,7 +121,7 @@ export function PronunciationAnalyzerV2({
     };
   }, []);
 
-  const startAudioVisualization = useCallback(async () => {
+  const startAudioVisualization = useCallback(async (): Promise<boolean> => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
@@ -106,8 +141,11 @@ export function PronunciationAnalyzerV2({
         animationRef.current = requestAnimationFrame(updateLevels);
       };
       updateLevels();
+      return true;
     } catch (e) {
       console.warn('[AnalyzerV2] getUserMedia fallo:', e);
+      setErrorMessage(describeMicError(e));
+      return false;
     }
   }, []);
 
@@ -155,6 +193,7 @@ export function PronunciationAnalyzerV2({
   };
 
   const handleStartRecording = async () => {
+    setErrorMessage('');
     setIsRecording(true);
     setTranscript('');
     setScore(null);
@@ -166,9 +205,28 @@ export function PronunciationAnalyzerV2({
       console.warn('[AnalyzerV2] Auto-stop por timeout (8s)');
       handleStopRecordingRef.current?.();
     }, 8000);
-    await startAudioVisualization();
-    if (recognitionRef.current) {
-      try { recognitionRef.current.start(); } catch (e) { console.warn(e); }
+    const micReady = await startAudioVisualization();
+    if (!micReady || !recognitionRef.current) {
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      setIsRecording(false);
+      if (micReady) {
+        setErrorMessage('El reconocimiento de voz no está disponible en este navegador. Usa Chrome, Edge o Safari.');
+      }
+      return;
+    }
+    try {
+      recognitionRef.current.start();
+    } catch (e) {
+      console.warn(e);
+      if (timeoutRef.current) {
+        window.clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      setIsRecording(false);
+      setErrorMessage('No se pudo activar el micrófono. Vuelve a presionar Grabar.');
     }
   };
 
@@ -232,6 +290,7 @@ export function PronunciationAnalyzerV2({
   handleStopRecordingRef.current = handleStopRecording;
 
   const handleRetry = () => {
+    setErrorMessage('');
     setTranscript('');
     setScore(null);
     setMissedWords([]);
@@ -332,6 +391,12 @@ export function PronunciationAnalyzerV2({
 
       {isProcessing && (
         <div className="text-center text-white/50 text-xs">Analizando...</div>
+      )}
+
+      {errorMessage && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] text-amber-300">
+          {errorMessage}
+        </div>
       )}
 
       {score !== null && (

@@ -58,6 +58,29 @@ export const normalizeContractions = (text: string): string => {
     .replace(/\bcan't\b/g, 'cannot');
 };
 
+const checkMicrophoneAccess = async (): Promise<string | null> => {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return 'El micrófono no está disponible en este contexto. Abre la app en HTTPS o en localhost y usa Chrome, Edge o Safari.';
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    return null;
+  } catch (err: any) {
+    if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+      return 'Permiso de micrófono bloqueado. Haz clic en el ícono de candado en la barra del navegador y permite el acceso.';
+    }
+    if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+      return 'No se detectó ningún micrófono. Conecta uno o selecciona el dispositivo de audio correcto e inténtalo de nuevo.';
+    }
+    if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
+      return 'El micrófono está ocupado por otra aplicación. Ciérrala y vuelve a presionar Grabar.';
+    }
+    return 'No se pudo acceder al micrófono. Revisa los permisos del navegador e inténtalo de nuevo.';
+  }
+};
+
 export const SpeakingExercise: React.FC<SpeakingExerciseProps> = ({
   reactivo,
   onAnswer,
@@ -73,6 +96,7 @@ export const SpeakingExercise: React.FC<SpeakingExerciseProps> = ({
 
   // Referencia al objeto de reconocimiento de voz
   const recognitionRef = useRef<any>(null);
+  const isStartingRef = useRef<boolean>(false);
 
   // ═══ FIX 2026-10-07: SPEAKING solo usa la FRASE, no la orden ═══
   const targetText = React.useMemo(() => {
@@ -170,6 +194,14 @@ export const SpeakingExercise: React.FC<SpeakingExerciseProps> = ({
           setErrorMessage(
             'No se detectó ningún sonido o voz. Presiona "Grabar" e intenta leer la frase de nuevo en voz alta.'
           );
+        } else if (event.error === 'audio-capture') {
+          setErrorMessage(
+            'No se pudo capturar audio. Verifica que el micrófono esté conectado, no lo esté usando otra app y que la página esté en HTTPS o localhost.'
+          );
+        } else if (event.error === 'service-not-allowed' || event.error === 'network') {
+          setErrorMessage(
+            'El servicio de reconocimiento de voz no está disponible. Revisa tu conexión e inténtalo de nuevo.'
+          );
         } else if (event.error !== 'aborted') {
           setErrorMessage(`Aviso del micrófono: ${event.error}. Intenta de nuevo.`);
         }
@@ -266,7 +298,8 @@ export const SpeakingExercise: React.FC<SpeakingExerciseProps> = ({
   };
 
   // Manejador del botón de Grabar (Micrófono)
-  const handleToggleRecord = () => {
+  const handleToggleRecord = async () => {
+    if (isStartingRef.current) return;
     setErrorMessage('');
 
     // FIX 2026-09-26: Si se esta reproduciendo audio, forzar stop + esperar
@@ -289,30 +322,6 @@ export const SpeakingExercise: React.FC<SpeakingExerciseProps> = ({
       return;
     }
 
-    // Si se acababa de detener el audio, esperar 350ms para que el navegador
-    // termine de cancelar cualquier buffer de audio residual.
-    if (wasPlayingAudio) {
-      setTimeout(() => {
-        if (!recognitionRef.current) {
-          setErrorMessage('El reconocimiento de voz no esta listo.');
-          return;
-        }
-        setTranscript('');
-        try {
-          recognitionRef.current.start();
-        } catch (err: any) {
-          try {
-            recognitionRef.current.abort();
-            setTimeout(() => recognitionRef.current.start(), 120);
-          } catch {
-            setErrorMessage('No se pudo activar el microfono. Vuelve a hacer clic.');
-            setIsRecording(false);
-          }
-        }
-      }, 350);
-      return;
-    }
-
     if (!recognitionRef.current) {
       setErrorMessage(
         'El reconocimiento de voz no está listo o no está disponible en este navegador.'
@@ -320,22 +329,47 @@ export const SpeakingExercise: React.FC<SpeakingExerciseProps> = ({
       return;
     }
 
+    isStartingRef.current = true;
+    const micError = await checkMicrophoneAccess();
+    isStartingRef.current = false;
+    if (micError) {
+      setErrorMessage(micError);
+      setIsRecording(false);
+      return;
+    }
+
     setTranscript('');
 
-    try {
-      recognitionRef.current.start();
-    } catch (err: any) {
-      console.warn('Error al iniciar recognition:', err);
+    const startRecognition = () => {
       try {
-        recognitionRef.current.abort();
-        setTimeout(() => {
-          recognitionRef.current.start();
-        }, 120);
-      } catch (retryErr) {
-        setErrorMessage('No se pudo activar el micrófono. Vuelve a hacer clic.');
-        setIsRecording(false);
+        recognitionRef.current?.start();
+      } catch (err: any) {
+        console.warn('Error al iniciar recognition:', err);
+        try {
+          recognitionRef.current?.abort();
+          setTimeout(() => {
+            try {
+              recognitionRef.current?.start();
+            } catch {
+              setErrorMessage('No se pudo activar el micrófono. Vuelve a hacer clic.');
+              setIsRecording(false);
+            }
+          }, 120);
+        } catch {
+          setErrorMessage('No se pudo activar el micrófono. Vuelve a hacer clic.');
+          setIsRecording(false);
+        }
       }
+    };
+
+    // Si se acababa de detener el audio, esperar 350ms para que el navegador
+    // termine de cancelar cualquier buffer de audio residual.
+    if (wasPlayingAudio) {
+      setTimeout(startRecognition, 350);
+      return;
     }
+
+    startRecognition();
   };
 
   const isResolved = validationState === 'correct' || validationState === 'second_fail';

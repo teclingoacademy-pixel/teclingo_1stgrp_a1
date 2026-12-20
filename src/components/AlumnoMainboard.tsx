@@ -355,7 +355,7 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
     { id: 'tareas', label: t('tasks'), icon: ClipboardList, category: 'Académico' },
     { id: 'notas', label: t('grades'), icon: BarChart3, category: 'Académico' },
     { id: 'calendario', label: t('calendar'), icon: CalendarIcon, category: 'Académico' },
-    { id: 'folios', label: t('folios'), icon: Mail, category: 'Académico' },
+    { id: 'folios', label: t('folios'), icon: Mail, category: 'Académico', disabled: true },
 
     { id: 'progress-map', label: t('progress_map'), icon: Map, badge: 'IA', category: 'Operaciones', isPrincipal: true },
     { id: 'libro-virtual', label: 'LIBRO VIRTUAL', icon: BookOpen, badge: 'A1', category: 'Operaciones' },
