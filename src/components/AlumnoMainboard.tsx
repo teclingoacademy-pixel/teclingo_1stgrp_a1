@@ -75,7 +75,8 @@ import { stopAllAudio } from '../utils/workbook/audioSupervisor';
 import { useMemo } from 'react';
 import { LibroVirtual } from './LibroVirtual';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
-import { obtenerPerfilCompleto } from '../services/identityService';
+import { obtenerCredencial, obtenerPerfilCompleto } from '../services/identityService';
+import QRCode from 'qrcode';
 
 interface AlumnoMainboardProps {
   currentRole: UserRole;
@@ -104,6 +105,8 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
   const [isADNDone, setIsADNDone] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [studentProfileData, setStudentProfileData] = useState<Record<string, unknown>>({});
+  const [credentialData, setCredentialData] = useState<Record<string, unknown> | null>(null);
+  const [credentialQrUrl, setCredentialQrUrl] = useState<string | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<string>('A1_C01');
   const studentDisplayName = String(studentProfileData.name || '').trim() || 'Alumno';
   const studentInitials = studentDisplayName
@@ -123,7 +126,16 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
   const [presentationData, setPresentationData] = useState<PresentationData | null>(null);
   const [presentationLoading, setPresentationLoading] = useState(false);
   const [presentationEditing, setPresentationEditing] = useState(false);
-  const { currentWeek: studentCurrentWeek } = useStudentProgress(userEmail || undefined);
+  const {
+    currentWeek: studentCurrentWeek,
+    overallPercent,
+    data: studentProgressData,
+  } = useStudentProgress(userEmail || undefined);
+  const speakingPercent = Number(studentProgressData?.bySkill?.SPEAKING?.percent || 0);
+  const speakingAccuracy = (speakingPercent / 10).toFixed(1);
+  const moduleText = String(studentProfileData.moduloTec || '').trim();
+  const levelMatch = moduleText.match(/([AB]\d(?:\+)?)/i);
+  const levelLabel = levelMatch ? levelMatch[1].toUpperCase() : (moduleText || 'A1');
 
   // FASE 3: attendance dinámico (se llena desde /api/user/:email)
   const [attendancePercentage, setAttendancePercentage] = useState<number>(0);
@@ -352,6 +364,37 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
     loadProfile();
   }, [userEmail, currentView]);
 
+  useEffect(() => {
+    if (!userEmail) {
+      setCredentialData(null);
+      return;
+    }
+    let cancelled = false;
+    obtenerCredencial(userEmail)
+      .then((credential) => {
+        if (!cancelled) setCredentialData(credential);
+      })
+      .catch((err) => {
+        console.warn('[AlumnoMainboard] Error loading credential:', err);
+      });
+    return () => { cancelled = true; };
+  }, [userEmail, currentView]);
+
+  useEffect(() => {
+    const qrValue =
+      String(credentialData?.userId || credentialData?.institutionCode || credentialData?.email || userEmail || 'teclingo');
+    let cancelled = false;
+    QRCode.toDataURL(qrValue, {
+      width: 240,
+      margin: 1,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#061a1aff', light: '#ffffffff' },
+    })
+      .then((url) => { if (!cancelled) setCredentialQrUrl(url); })
+      .catch(() => { if (!cancelled) setCredentialQrUrl(null); });
+    return () => { cancelled = true; };
+  }, [credentialData, userEmail]);
+
   const sidebarItems: SidebarItem[] = useMemo(() => [
     { id: 'dashboard', label: t('my_dashboard'), icon: LayoutDashboard, category: 'Soporte & Global', isPrincipal: true },
     { id: 'mensajes', label: t('messages'), icon: MessageSquare, category: 'Soporte & Global' },
@@ -576,11 +619,11 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                              <div className="flex-1 space-y-6 md:space-y-8">
                                 <div>
                                    <div className="flex items-center gap-4 mb-3">
-                                      <span className="px-3 py-1 rounded-full bg-[#DEFF9A] text-[#061a1a] text-[10px] font-black uppercase">NIVEL A1</span>
-                                      <span className="text-white/20 text-[10px] font-bold uppercase tracking-widest">75% Completado</span>
+                                      <span className="px-3 py-1 rounded-full bg-[#DEFF9A] text-[#061a1a] text-[10px] font-black uppercase">NIVEL {levelLabel}</span>
+                                      <span className="text-white/20 text-[10px] font-bold uppercase tracking-widest">{overallPercent}% Completado</span>
                                    </div>
                                    <div className="h-4 w-full bg-white/5 rounded-full overflow-hidden border border-white/5 p-1">
-                                      <div className="h-full bg-[#DEFF9A] rounded-full shadow-[0_0_15px_#DEFF9A]" style={{ width: '75%' }} />
+                                      <div className="h-full bg-[#DEFF9A] rounded-full shadow-[0_0_15px_#DEFF9A]" style={{ width: `${overallPercent}%` }} />
                                    </div>
                                 </div>
 
@@ -588,7 +631,7 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                                    <div className="p-4 md:p-6 rounded-2xl md:rounded-3xl bg-black/20 border border-white/5">
                                       <p className="text-white/20 text-[8px] font-black uppercase tracking-widest mb-2">Speaking Accuracy</p>
                                       <div className="flex items-end gap-2">
-                                         <p className="text-2xl md:text-3xl font-black text-[#DEFF9A]">8.2</p>
+                                        <p className="text-2xl md:text-3xl font-black text-[#DEFF9A]">{speakingAccuracy}</p>
                                          <p className="text-[10px] text-white/40 font-bold mb-1">/ 10</p>
                                       </div>
                                    </div>
@@ -600,7 +643,43 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                              </div>
 
                              <div className="w-full md:w-64 flex flex-col justify-center items-center gap-6 p-6 md:p-8 rounded-[2rem] md:rounded-[2.5rem] bg-white/[0.03] border border-white/5 text-center">
-                                <QrCode size={48} className="text-[#DEFF9A] opacity-60 md:size-64" />
+                                <div className="w-full flex items-center gap-3">
+                                   {String(credentialData?.institutionLogo || '') ? (
+                                      <img
+                                        src={String(credentialData?.institutionLogo)}
+                                        alt="Logo institucional"
+                                        className="w-10 h-10 rounded-xl object-contain bg-white/10 p-1"
+                                      />
+                                   ) : null}
+                                   {String(credentialData?.avatar || '') ? (
+                                      <img
+                                        src={String(credentialData?.avatar)}
+                                        alt={studentDisplayName}
+                                        className="w-12 h-12 rounded-full object-cover border border-[#22D3EE]/50"
+                                      />
+                                   ) : (
+                                      <div className="w-12 h-12 rounded-full bg-[#22D3EE]/10 border border-[#22D3EE]/40 flex items-center justify-center text-[#22D3EE] font-black">
+                                        {studentInitials}
+                                      </div>
+                                   )}
+                                   <div className="min-w-0 flex-1 text-left">
+                                      <p className="text-white text-[9px] font-black uppercase truncate">
+                                        {String(credentialData?.institutionName || 'TECLINGO ACADEMY')}
+                                      </p>
+                                      <p className="text-[#22D3EE] text-[8px] font-mono font-black mt-1 break-all">
+                                        {String(credentialData?.institutionCode || 'SIN CÓDIGO')}
+                                      </p>
+                                   </div>
+                                </div>
+                                {credentialQrUrl ? (
+                                   <img
+                                      src={credentialQrUrl}
+                                      alt="QR de identificación institucional"
+                                      className="w-32 h-32 rounded-2xl bg-white p-2"
+                                   />
+                                ) : (
+                                   <QrCode size={48} className="text-[#DEFF9A] opacity-60 md:size-64" />
+                                )}
                                 <div>
                                    <p className="text-white text-xs font-black uppercase">Acceso Rápido</p>
                                    <p className="text-white/20 text-[8px] font-bold uppercase tracking-widest mt-2 leading-relaxed max-w-[150px] mx-auto">Escanea tu ID en el campus al llegar.</p>
