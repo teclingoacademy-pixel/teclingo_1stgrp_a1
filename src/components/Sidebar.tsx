@@ -39,9 +39,9 @@ type HighlightId = 'libro-virtual' | 'ai-support' | 'venus-chat' | 'toefl-prep' 
 
 const highlightStyles: Record<HighlightId, { container: string; icon: string; badge: string; bar: string }> = {
   'libro-virtual': {
-    container: 'bg-gradient-to-r from-orange-500/25 via-orange-400/10 to-cyan-400/25 border-orange-400/50 shadow-[0_0_25px_rgba(249,115,22,0.25)] text-orange-100',
-    icon: 'text-orange-300',
-    badge: 'bg-orange-400 text-[#061a1a] border-orange-400',
+    container: 'bg-gradient-to-r from-orange-500/35 via-orange-400/20 to-cyan-400/20 border-orange-300/70 shadow-[0_0_28px_rgba(249,115,22,0.32)] text-white',
+    icon: 'text-cyan-300',
+    badge: 'bg-cyan-400 text-[#061a1a] border-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.55)]',
     bar: 'bg-gradient-to-b from-orange-400 to-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.7)]',
   },
   'ai-support': {
