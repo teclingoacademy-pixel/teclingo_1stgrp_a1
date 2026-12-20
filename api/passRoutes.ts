@@ -1,5 +1,7 @@
 import { Router, Request, Response } from 'express';
-import { PrismaClient, Role } from '@prisma/client';
+import type { PrismaClient } from '../src/generated/prisma/client';
+import type { Role } from '../src/generated/prisma/enums';
+import { prisma } from '../src/lib/prisma';
 import { createSessionToken, generatePassCode, hashPassCode, isSuperAdminEmail } from './authSession';
 
 interface AuthedRequest extends Request {

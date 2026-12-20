@@ -685,8 +685,8 @@ export interface UploadAvatarResult {
   fileId?: string;
   code?: string;
   error?: string;
-  /** Origen del archivo: Supabase Storage (primario) o Google Drive (fallback) */
-  provider?: 'supabase' | 'drive';
+  /** Origen del archivo: Cloudinary (primario) o Google Drive (fallback) */
+  provider?: 'cloudinary' | 'supabase' | 'drive';
 }
 
 /**

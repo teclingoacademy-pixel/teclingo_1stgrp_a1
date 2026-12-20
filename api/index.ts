@@ -1,12 +1,6 @@
 import Groq from "groq-sdk";
-import { v2 as cloudinary } from "cloudinary";
+import { createHash } from "node:crypto";
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY || "MISSING_API_KEY" });
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
 
 export default async function handler(req: any, res: any) {
   res.setHeader("Content-Type", "application/json");
@@ -69,11 +63,27 @@ export default async function handler(req: any, res: any) {
       const parsed = /^data:([^;]+);base64,(.+)$/i.exec(raw);
       const mimeType = String(data.mimeType || parsed?.[1] || "image/jpeg");
       const dataUri = raw.startsWith("data:") ? raw : `data:${mimeType};base64,${parsed?.[2] || raw}`;
-      const uploadResult = await cloudinary.uploader.upload(dataUri, {
-        folder,
-        resource_type: "auto",
-        public_id: String(data.fileName || "").replace(/\.[^.]+$/, "") || undefined,
+      const timestamp = Math.floor(Date.now() / 1000);
+      const publicId = String(data.fileName || "").replace(/\.[^.]+$/, "") || undefined;
+      const signedFields: Record<string, string | number> = { folder, timestamp };
+      if (publicId) signedFields.public_id = publicId;
+      const signature = createHash("sha1")
+        .update(Object.entries(signedFields).sort(([a], [b]) => a.localeCompare(b)).map(([key, value]) => `${key}=${value}`).join("&") + apiSecret)
+        .digest("hex");
+      const form = new FormData();
+      form.append("file", dataUri);
+      form.append("api_key", apiKey);
+      form.append("timestamp", String(timestamp));
+      form.append("signature", signature);
+      form.append("folder", folder);
+      form.append("resource_type", "auto");
+      if (publicId) form.append("public_id", publicId);
+      const uploadResponse = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
+        method: "POST",
+        body: form,
       });
+      const uploadResult = await uploadResponse.json();
+      if (!uploadResponse.ok) throw new Error(String(uploadResult.error?.message || "cloudinary_upload_failed"));
       return res.status(200).json({ ok: true, fileUrl: uploadResult.secure_url, fileId: uploadResult.public_id, path: uploadResult.public_id, bucket: "cloudinary" });
     } catch (error) {
       console.error("[Cloudinary] Error:", error);
