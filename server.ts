@@ -462,6 +462,20 @@ app.post("/api/users", async (req: Request, res: Response) => {
     };
 
     const mappedRole = roleMap[(role || "STUDENT").toUpperCase()] || "STUDENT";
+    let institutionCode: string | null = null;
+    let directorEmail: string | null = null;
+    if (mappedRole !== "ADMIN") {
+      const inst = await resolveDirectorByCode(req.body.institution_code);
+      if (!inst) {
+        return res.status(400).json({
+          ok: false,
+          error: "Código Institucional inválido o no proporcionado",
+        });
+      }
+      institutionCode = inst.code;
+      directorEmail = inst.directorEmail;
+    }
+
     const user = await prisma.user.create({
       data: {
         name: name || "Nuevo Estudiante",
@@ -471,9 +485,7 @@ app.post("/api/users", async (req: Request, res: Response) => {
       },
     });
 
-    let institutionCode: string | null = null;
     let idEmpleado: string | null = null;
-    let directorEmail: string | null = null;
     if (mappedRole === "ADMIN") {
       institutionCode = await createUniqueInstitutionCode();
       await prisma.directorProfile.create({
@@ -481,17 +493,10 @@ app.post("/api/users", async (req: Request, res: Response) => {
       });
     } else if (mappedRole === "TEACHER") {
       idEmpleado = await generateIdEmpleado();
-      // Resolver el director desde el código distribuido, igual que el login Google.
-      const inst = await resolveDirectorByCode(req.body.institution_code);
-      institutionCode = inst?.code || null;
-      directorEmail = inst?.directorEmail || null;
       await prisma.teacherProfile.create({
         data: { userId: user.id, idEmpleado, institutionCode, directorEmail },
       });
     } else if (mappedRole === "STUDENT") {
-      const inst = await resolveDirectorByCode(req.body.institution_code);
-      institutionCode = inst?.code || null;
-      directorEmail = inst?.directorEmail || null;
       await prisma.studentProfile.create({
         data: { userId: user.id, institutionCode, directorEmail },
       });
@@ -661,6 +666,12 @@ app.post("/api/users/google-login", async (req: Request, res: Response) => {
 
     // Usuario nuevo
     const userRole = requestedRole || "STUDENT";
+    if (userRole !== "ADMIN" && !institutionCode) {
+      return res.status(400).json({
+        ok: false,
+        error: "Código Institucional inválido o no proporcionado",
+      });
+    }
     const created = await prisma.user.create({
       data: { name: name || "Usuario Google", email: normalizedEmail, role: userRole },
     });

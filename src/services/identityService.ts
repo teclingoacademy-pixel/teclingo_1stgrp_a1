@@ -180,6 +180,7 @@ export async function registrarUsuario(
         email: email.toLowerCase().trim(),
         password,
         role: rol,
+        institution_code: institutionCode.trim().toUpperCase(),
       }),
     });
     const res = await resp.json();
@@ -705,7 +706,7 @@ export async function uploadAvatar(
 
   // 1) PRIMARIO — Supabase Storage vía backend local
   try {
-    const resp = await fetch(`${LOCAL_API_URL}/api/supabase-upload`, {
+    const resp = await fetch(`${LOCAL_API_URL}/api/cloudinary-upload`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -722,7 +723,7 @@ export async function uploadAvatar(
         ok: true,
         fileUrl: (res as any).fileUrl,
         fileId: (res as any).fileId,
-        provider: 'supabase',
+        provider: 'cloudinary',
       };
     }
     // Cualquier fallo de Supabase (no configurado, RLS, bucket, red) → fallback a Drive
@@ -872,8 +873,8 @@ export async function uploadCertificationDocument(
 ): Promise<UploadCertificationResult> {
   try {
     // Sube el documento al endpoint real de Supabase Storage.
-    // El backend acepta imágenes + PDFs + Office (ver /api/supabase-upload).
-    const resp = await fetch(`${LOCAL_API_URL}/api/supabase-upload`, {
+    // El backend acepta imágenes + PDFs + Office (ver /api/cloudinary-upload).
+    const resp = await fetch(`${LOCAL_API_URL}/api/cloudinary-upload`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

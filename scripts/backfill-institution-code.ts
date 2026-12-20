@@ -3,42 +3,58 @@
  * Asigna institutionCode + directorEmail a los StudentProfile/TeacherProfile
  * que quedaron huérfanos por el bug del registro con Google.
  */
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '../src/lib/prisma';
 
 async function main() {
-  // Tomar el primer director existente (el Tec de Pánuco en este caso)
-  const director = await prisma.directorProfile.findFirst({
+  const directors = await prisma.directorProfile.findMany({
     include: { user: { select: { email: true } } },
   });
+  const validDirectors = directors.filter(d => d.institutionCode);
 
-  if (!director || !director.institutionCode) {
-    console.error('No hay director con institution_code. Abortando.');
+  if (!validDirectors.length) {
+    console.error('No hay directores con institutionCode. Abortando.');
     return;
   }
 
-  const institutionCode = director.institutionCode;
-  const directorEmail = director.user.email;
-  console.log(`Usando institutionCode=${institutionCode}, directorEmail=${directorEmail}`);
+  let studentCount = 0;
+  let teacherCount = 0;
 
-  // Backfill StudentProfile
-  const studentResult = await prisma.studentProfile.updateMany({
-    where: {
-      OR: [{ institutionCode: null }, { institutionCode: '' }],
-    },
-    data: { institutionCode, directorEmail },
-  });
-  console.log(`StudentProfile actualizados: ${studentResult.count}`);
+  // Si el vínculo ya conserva directorEmail, restaura el código de ese director.
+  // Solo se usa el director único como fallback para perfiles huérfanos.
+  const orphanFallback = validDirectors.length === 1 ? validDirectors[0] : null;
 
-  // Backfill TeacherProfile
-  const teacherResult = await prisma.teacherProfile.updateMany({
-    where: {
-      OR: [{ institutionCode: null }, { institutionCode: '' }],
-    },
-    data: { institutionCode, directorEmail },
+  const studentProfiles = await prisma.studentProfile.findMany({
+    where: { OR: [{ institutionCode: null }, { institutionCode: '' }] },
   });
-  console.log(`TeacherProfile actualizados: ${teacherResult.count}`);
+  for (const profile of studentProfiles) {
+    const linked = profile.directorEmail
+      ? validDirectors.find(d => d.user.email.toLowerCase() === profile.directorEmail!.toLowerCase())
+      : orphanFallback;
+    if (!linked?.institutionCode) continue;
+    await prisma.studentProfile.update({
+      where: { id: profile.id },
+      data: { institutionCode: linked.institutionCode, directorEmail: linked.user.email },
+    });
+    studentCount++;
+  }
+
+  const teacherProfiles = await prisma.teacherProfile.findMany({
+    where: { OR: [{ institutionCode: null }, { institutionCode: '' }] },
+  });
+  for (const profile of teacherProfiles) {
+    const linked = profile.directorEmail
+      ? validDirectors.find(d => d.user.email.toLowerCase() === profile.directorEmail!.toLowerCase())
+      : orphanFallback;
+    if (!linked?.institutionCode) continue;
+    await prisma.teacherProfile.update({
+      where: { id: profile.id },
+      data: { institutionCode: linked.institutionCode, directorEmail: linked.user.email },
+    });
+    teacherCount++;
+  }
+
+  console.log(`StudentProfile actualizados: ${studentCount}`);
+  console.log(`TeacherProfile actualizados: ${teacherCount}`);
 
   console.log('Backfill completo');
 }
