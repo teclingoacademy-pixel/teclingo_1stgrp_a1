@@ -22,9 +22,10 @@ import { useAppContext } from '../context/AppContext';
 
 interface ExtracurricularModalProps {
   onClose: () => void;
+  studentName?: string;
 }
 
-export function ExtracurricularModal({ onClose }: ExtracurricularModalProps) {
+export function ExtracurricularModal({ onClose, studentName = 'Alumno' }: ExtracurricularModalProps) {
   const { userProgress, addGlobalEvent, setIsExtracurricularUnlocked } = useAppContext();
   const [accessView, setAccessView] = useState<'info' | 'auth'>('info');
   const [secretKey, setSecretKey] = useState('');
@@ -98,7 +99,7 @@ export function ExtracurricularModal({ onClose }: ExtracurricularModalProps) {
           day: new Date().getDate(),
           title: '📢 Hito Alcanzado: Nuevo Pioneer TECLINGO',
           type: 'TECLINGO',
-          description: '¡Alumno_01 ha desbloqueado el acceso de élite y portará la Insignia Pioneer!',
+          description: `¡${studentName} ha desbloqueado el acceso de élite y portará la Insignia Pioneer!`,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           visibility: ['GLOBAL']
         });

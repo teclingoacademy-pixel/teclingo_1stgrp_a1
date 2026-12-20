@@ -105,6 +105,13 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
   const [studentProfileData, setStudentProfileData] = useState<Record<string, unknown>>({});
   const [selectedLessonId, setSelectedLessonId] = useState<string>('A1_C01');
+  const studentDisplayName = String(studentProfileData.name || '').trim() || 'Alumno';
+  const studentInitials = studentDisplayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0]?.toUpperCase())
+    .join('') || 'AL';
 
   // Notificaciones push
   const [showNotifBanner, setShowNotifBanner] = useState(true);
@@ -343,7 +350,7 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
       }
     };
     loadProfile();
-  }, [userEmail]);
+  }, [userEmail, currentView]);
 
   const sidebarItems: SidebarItem[] = useMemo(() => [
     { id: 'dashboard', label: t('my_dashboard'), icon: LayoutDashboard, category: 'Soporte & Global', isPrincipal: true },
@@ -430,9 +437,9 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
         }}
         currentRole={currentRole}
         onRoleChange={onRoleChange}
-        userName="Alumno Inmersivo"
+        userName={studentDisplayName}
         userSub="Nivel A1 • Dallas"
-        userInitials="AL"
+        userInitials={studentInitials}
         userColor="bg-[#22D3EE]"
         onNavigateToChat={handleBellNavigateToChat}
       />
@@ -465,7 +472,9 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                   )}
                   <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 w-full min-w-0">
                     <div>
-                      <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2 md:mb-3">Hola, Alumno_01!</h2>
+                      <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2 md:mb-3">
+                        Hola, {studentDisplayName}!
+                      </h2>
                       <h1 className="text-3xl md:text-4xl font-black text-white bevel-text uppercase tracking-tight">Good Morning.</h1>
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full md:w-auto min-w-0">
@@ -815,7 +824,8 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
           }} />
         )}
         {showClubVIP && (
-          <ExtracurricularModal 
+          <ExtracurricularModal
+            studentName={studentDisplayName}
             onClose={() => {
               setShowClubVIP(false);
               if (isExtracurricularUnlocked) {
