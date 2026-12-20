@@ -13,6 +13,7 @@ import presentationRoutes from "./api/presentationRoutes";
 import pronunciationRoutes from "./api/pronunciationRoutes";
 import analyticsRoutes from "./api/analyticsRoutes";
 import notificationRoutes from "./api/notificationRoutes";
+import achievementRoutes from "./api/achievementRoutes";
 import { createPassRouter } from "./api/passRoutes";
 import { bearerToken, createSessionToken, isSuperAdminEmail, verifySessionToken } from "./api/authSession";
 import { OAuth2Client } from "google-auth-library";
@@ -115,6 +116,7 @@ app.use("/api", presentationRoutes);
 app.use("/api", pronunciationRoutes);
 app.use("/api", analyticsRoutes);
 app.use("/api", notificationRoutes);
+app.use("/api", achievementRoutes);
 
 function hashPassword(password: string): string {
   return crypto.createHash("sha256").update(password).digest("hex");

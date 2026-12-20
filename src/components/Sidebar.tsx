@@ -35,6 +35,45 @@ export interface SidebarItem {
   isPrincipal?: boolean;
 }
 
+type HighlightId = 'libro-virtual' | 'ai-support' | 'venus-chat' | 'toefl-prep' | 'grupo';
+
+const highlightStyles: Record<HighlightId, { container: string; icon: string; badge: string; bar: string }> = {
+  'libro-virtual': {
+    container: 'bg-gradient-to-r from-orange-500/25 via-orange-400/10 to-cyan-400/25 border-orange-400/50 shadow-[0_0_25px_rgba(249,115,22,0.25)] text-orange-100',
+    icon: 'text-orange-300',
+    badge: 'bg-orange-400 text-[#061a1a] border-orange-400',
+    bar: 'bg-gradient-to-b from-orange-400 to-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.7)]',
+  },
+  'ai-support': {
+    container: 'bg-fuchsia-500/10 border-fuchsia-400/30 text-fuchsia-200',
+    icon: 'text-fuchsia-300',
+    badge: 'bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40',
+    bar: 'bg-fuchsia-400/80 shadow-[0_0_10px_rgba(232,121,249,0.5)]',
+  },
+  'venus-chat': {
+    container: 'bg-blue-500/10 border-blue-400/30 text-blue-200',
+    icon: 'text-blue-300',
+    badge: 'bg-blue-500/20 text-blue-200 border-blue-400/40',
+    bar: 'bg-blue-400/80 shadow-[0_0_10px_rgba(96,165,250,0.5)]',
+  },
+  'toefl-prep': {
+    container: 'bg-rose-500/10 border-rose-400/30 text-rose-200',
+    icon: 'text-rose-300',
+    badge: 'bg-rose-500/20 text-rose-200 border-rose-400/40',
+    bar: 'bg-rose-400/80 shadow-[0_0_10px_rgba(251,113,133,0.5)]',
+  },
+  grupo: {
+    container: 'bg-teal-500/10 border-teal-400/30 text-teal-200',
+    icon: 'text-teal-300',
+    badge: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
+    bar: 'bg-teal-400/80 shadow-[0_0_10px_rgba(45,212,191,0.5)]',
+  },
+};
+
+function highlightFor(id: string) {
+  return highlightStyles[id as HighlightId];
+}
+
 interface SidebarProps {
   items: SidebarItem[];
   currentView: string;
@@ -229,6 +268,7 @@ export function Sidebar({
                 const anidadoItems = catItems.filter(item => item !== principalItem);
                 const isExpanded = !!expandedCats[cat];
                 const isActive = currentView === principalItem.id;
+                const principalHighlight = highlightFor(principalItem.id);
 
                 return (
                   <div key={cat} className="space-y-1">
@@ -250,15 +290,17 @@ export function Sidebar({
                       className={`w-full flex items-center p-4 rounded-2xl transition-all group relative ${
                         principalItem.disabled
                           ? 'opacity-25 cursor-not-allowed hover:bg-transparent select-none'
-                          : isActive 
-                            ? 'bg-[#DEFF9A]/10 text-[#DEFF9A] border border-[#DEFF9A]/20 shadow-[0_0_20px_rgba(222,255,154,0.1)]' 
-                            : 'hover:text-white hover:bg-white/5 border border-transparent'
+                          : principalHighlight
+                            ? `border ${principalHighlight.container}`
+                            : isActive
+                              ? 'bg-[#DEFF9A]/10 text-[#DEFF9A] border border-[#DEFF9A]/20 shadow-[0_0_20px_rgba(222,255,154,0.1)]'
+                              : 'hover:text-white hover:bg-white/5 border border-transparent'
                       } ${isSidebarCollapsed ? 'justify-center' : 'justify-between'}`}
                       style={{ color: principalItem.disabled ? 'var(--text-muted)' : undefined }}
                     >
                       <div className="flex items-center gap-4">
                         <div className="relative">
-                          <principalItem.icon size={18} className={principalItem.disabled ? 'opacity-20' : isActive ? 'text-[#DEFF9A]' : 'opacity-40 group-hover:opacity-100'} />
+                          <principalItem.icon size={18} className={principalItem.disabled ? 'opacity-20' : principalHighlight ? principalHighlight.icon : isActive ? 'text-[#DEFF9A]' : 'opacity-40 group-hover:opacity-100'} />
                         </div>
                         {!isSidebarCollapsed && (
                           <div className="flex flex-col items-start leading-none text-left">
@@ -274,7 +316,11 @@ export function Sidebar({
                         <div className="flex items-center gap-1.5 shrink-0">
                           {principalItem.badge && (
                             <span className={`text-[8px] font-black px-2 py-0.5 rounded-full border ${
-                              principalItem.badge === 'IA' || principalItem.badge === 'REAL-TIME' ? 'bg-cyan-400 text-[#061a1a] border-cyan-400' : 'bg-[#DEFF9A] text-[#061a1a] border-[#DEFF9A]'
+                              principalHighlight
+                                ? principalHighlight.badge
+                                : principalItem.badge === 'IA' || principalItem.badge === 'REAL-TIME'
+                                  ? 'bg-cyan-400 text-[#061a1a] border-cyan-400'
+                                  : 'bg-[#DEFF9A] text-[#061a1a] border-[#DEFF9A]'
                             }`}>
                               {principalItem.badge}
                             </span>
@@ -290,7 +336,7 @@ export function Sidebar({
                       )}
 
                       {isSidebarCollapsed && isActive && (
-                        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-4 bg-[#DEFF9A] rounded-l-full shadow-[0_0_10px_#DEFF9A]" />
+                        <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-l-full ${principalHighlight ? principalHighlight.bar : 'bg-[#DEFF9A] shadow-[0_0_10px_#DEFF9A]'}`} />
                       )}
                     </button>
 
@@ -307,6 +353,7 @@ export function Sidebar({
                         >
                           {anidadoItems.map((subItem) => {
                             const isSubActive = currentView === subItem.id;
+                            const subHighlight = highlightFor(subItem.id);
                             return (
                               <button
                                 key={subItem.id}
@@ -320,14 +367,16 @@ export function Sidebar({
                                 className={`w-full flex items-center justify-between p-3 rounded-xl transition-all group relative text-left ${
                                   subItem.disabled
                                     ? 'opacity-25 cursor-not-allowed hover:bg-transparent select-none'
-                                    : isSubActive
-                                      ? 'bg-white/5 text-[#DEFF9A] border border-[#DEFF9A]/20 shadow-[0_0_15px_rgba(222,255,154,0.05)]'
-                                      : 'hover:text-white hover:bg-white/5 border border-transparent'
+                                    : subHighlight
+                                      ? `border ${subHighlight.container}`
+                                      : isSubActive
+                                        ? 'bg-white/5 text-[#DEFF9A] border border-[#DEFF9A]/20 shadow-[0_0_15px_rgba(222,255,154,0.05)]'
+                                        : 'hover:text-white hover:bg-white/5 border border-transparent'
                                 }`}
                                 style={{ color: subItem.disabled ? 'var(--text-muted)' : undefined }}
                               >
                                 <div className="flex items-center gap-3">
-                                  <subItem.icon size={14} className={subItem.disabled ? 'opacity-20' : isSubActive ? 'text-[#DEFF9A]' : 'opacity-40 group-hover:opacity-100'} />
+                                  <subItem.icon size={14} className={subItem.disabled ? 'opacity-20' : subHighlight ? subHighlight.icon : isSubActive ? 'text-[#DEFF9A]' : 'opacity-40 group-hover:opacity-100'} />
                                   <div className="flex flex-col items-start leading-none">
                                     <span className="text-[10px] font-semibold uppercase tracking-widest">{subItem.label}</span>
                                     {subItem.disabled && (
@@ -337,9 +386,11 @@ export function Sidebar({
                                 </div>
                                 {subItem.badge && (
                                   <span className={`text-[7px] font-black px-1.5 py-0.5 rounded-full border shrink-0 ${
-                                    subItem.badge === 'IA' || subItem.badge === 'REAL-TIME' || subItem.badge === 'ESTRICTO'
-                                      ? 'bg-cyan-400 text-[#061a1a] border-cyan-400'
-                                      : 'bg-[#DEFF9A] text-[#061a1a] border-[#DEFF9A]'
+                                    subHighlight
+                                      ? subHighlight.badge
+                                      : subItem.badge === 'IA' || subItem.badge === 'REAL-TIME' || subItem.badge === 'ESTRICTO'
+                                        ? 'bg-cyan-400 text-[#061a1a] border-cyan-400'
+                                        : 'bg-[#DEFF9A] text-[#061a1a] border-[#DEFF9A]'
                                   }`}>
                                     {subItem.badge}
                                   </span>
@@ -358,6 +409,7 @@ export function Sidebar({
             items.map((item) => {
               const isActive = currentView === item.id;
               const isVIP = (item.id === 'progress-map' || item.id === 'ai-support') && userProgress >= 90;
+              const itemHighlight = highlightFor(item.id);
 
               return (
                 <button
@@ -372,14 +424,16 @@ export function Sidebar({
                   className={`w-full flex items-center p-4 rounded-2xl transition-all group relative ${
                     item.disabled
                       ? 'opacity-25 cursor-not-allowed text-white/30 hover:bg-transparent select-none'
-                      : isActive 
-                        ? 'bg-[#DEFF9A]/10 text-[#DEFF9A] border border-[#DEFF9A]/20 shadow-[0_0_20px_rgba(222,255,154,0.1)]' 
-                        : 'text-white/40 hover:text-white hover:bg-white/5 border border-transparent'
+                      : itemHighlight
+                        ? `border ${itemHighlight.container}`
+                        : isActive
+                          ? 'bg-[#DEFF9A]/10 text-[#DEFF9A] border border-[#DEFF9A]/20 shadow-[0_0_20px_rgba(222,255,154,0.1)]'
+                          : 'text-white/40 hover:text-white hover:bg-white/5 border border-transparent'
                   } ${isSidebarCollapsed ? 'justify-center' : 'justify-between'}`}
                 >
                   <div className="flex items-center gap-4">
                     <div className="relative">
-                      <item.icon size={18} className={item.disabled ? 'opacity-20' : isActive ? 'text-[#DEFF9A]' : 'opacity-40 group-hover:opacity-100'} />
+                      <item.icon size={18} className={item.disabled ? 'opacity-20' : itemHighlight ? itemHighlight.icon : isActive ? 'text-[#DEFF9A]' : 'opacity-40 group-hover:opacity-100'} />
                       {isVIP && !isSidebarCollapsed && (
                          <motion.div 
                            animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
@@ -399,13 +453,17 @@ export function Sidebar({
                   </div>
                   {!isSidebarCollapsed && item.badge && (
                     <span className={`text-[8px] font-black px-2 py-0.5 rounded-full border ${
-                      item.badge === 'IA' || item.badge === 'REAL-TIME' ? 'bg-cyan-400 text-[#061a1a] border-cyan-400' : 'bg-[#DEFF9A] text-[#061a1a] border-[#DEFF9A]'
+                      itemHighlight
+                        ? itemHighlight.badge
+                        : item.badge === 'IA' || item.badge === 'REAL-TIME'
+                          ? 'bg-cyan-400 text-[#061a1a] border-cyan-400'
+                          : 'bg-[#DEFF9A] text-[#061a1a] border-[#DEFF9A]'
                     }`}>
                       {item.badge}
                     </span>
                   )}
                   {isSidebarCollapsed && isActive && (
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-4 bg-[#DEFF9A] rounded-l-full shadow-[0_0_10px_#DEFF9A]" />
+                    <div className={`absolute right-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-l-full ${itemHighlight ? itemHighlight.bar : 'bg-[#DEFF9A] shadow-[0_0_10px_#DEFF9A]'}`} />
                   )}
                 </button>
               );

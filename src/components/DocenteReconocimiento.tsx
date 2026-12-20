@@ -19,6 +19,15 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { GlassCard } from './GlassCard';
+import { useAppContext } from '../context/AppContext';
+import {
+  GrantAchievementInput,
+  StudentOption,
+  obtenerEstudiantes,
+  obtenerTodosLosLogros,
+  otorgarLogro,
+  revocarLogro,
+} from '../services/achievementService';
 
 interface LibraryAchievement {
   id: string;
@@ -48,102 +57,15 @@ export function getIconComponent(iconName: string) {
   }
 }
 
-// Default achievements mock matching previous Alumno state
-const defaultAchievements: LibraryAchievement[] = [
-  { 
-    id: '1', 
-    category: 'STUDENT', 
-    title: 'The Bridge: Elite Pronunciation', 
-    description: 'Alcanzada precisión vocal del 98% en escenarios de viaje.', 
-    value: 'Nivel 10', 
-    iconName: 'Zap', 
-    accent: 'green',
-    isLeader: true,
-    studentName: 'Juan Pérez',
-    createdAt: 'HOY'
-  },
-  { 
-    id: '2', 
-    category: 'STUDENT', 
-    title: 'Streak: Burning Flame', 
-    description: '21 días consecutivos de interacción con el ecosistema IA.', 
-    value: 'Legendario', 
-    iconName: 'Sparkles', 
-    accent: 'orange',
-    isLeader: true,
-    studentName: 'Sofía Méndez',
-    createdAt: 'AYER'
-  },
-  { 
-    id: '3', 
-    category: 'PLANET', 
-    title: 'Zero Paper Master', 
-    description: 'Reducción de 2.5 toneladas de huella de carbono este ciclo.', 
-    value: '-92% Papel', 
-    iconName: 'Leaf', 
-    accent: 'cyan',
-    studentName: 'Mateo Sandoval',
-    createdAt: 'HACE 2 DÍAS'
-  },
-  { 
-    id: '4', 
-    category: 'STUDENT', 
-    title: 'Grammar Fixer Expert', 
-    description: '100 correcciones de texto aplicadas con éxito.', 
-    value: 'Silver Med', 
-    iconName: 'Medal', 
-    accent: 'purple',
-    studentName: 'Valentina Rojas',
-    createdAt: 'HACE 3 DÍAS'
-  },
-];
-
-const availableStudents = [
-  'Juan Pérez',
-  'Sofía Méndez',
-  'Carlos Mendoza',
-  'Mateo Sandoval',
-  'Valentina Rojas',
-  'Camila Blanco',
-  'Esteban Paredes',
-  'Lucía Fernández',
-  'Guillermo Fraustro',
-  'Aline Gutiérrez',
-  'Jorge Montes',
-  'Robert G.',
-  'Emily W.',
-  'Patricia L.',
-  'Adriana N.'
-];
-
 export function DocenteReconocimiento() {
-  const [list, setList] = useState<LibraryAchievement[]>(() => {
-    let rawList = defaultAchievements;
-    try {
-      const saved = localStorage.getItem('library_student_achievements');
-      if (saved) {
-        rawList = JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-
-    // Enforce absolute key uniqueness to prevent duplicate keys in layout list
-    const seen = new Set<string>();
-    const uniqueList: LibraryAchievement[] = [];
-    for (const item of rawList) {
-      let id = item.id;
-      if (!id || seen.has(id)) {
-        id = 'ach_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
-      }
-      seen.add(id);
-      uniqueList.push({ ...item, id });
-    }
-    return uniqueList;
-  });
+  const { userEmail } = useAppContext();
+  const [list, setList] = useState<LibraryAchievement[]>([]);
+  const [students, setStudents] = useState<StudentOption[]>([]);
+  const [loadError, setLoadError] = useState('');
+  const [submitError, setSubmitError] = useState('');
 
   // Form states
-  const [targetStudent, setTargetStudent] = useState(availableStudents[0]);
+  const [targetStudentEmail, setTargetStudentEmail] = useState('');
   const [awardTitle, setAwardTitle] = useState('ESPECIALISTA EN DIALOGO DE AEROPUERTO');
   const [awardDescription, setAwardDescription] = useState('Completó con fluidez oral la asignación del rol pragmático de aduanas con un 95% general.');
   const [awardValue, setAwardValue] = useState('+150 PTS');
@@ -198,6 +120,33 @@ export function DocenteReconocimiento() {
   };
 
   useEffect(() => {
+    let active = true;
+
+    const load = async () => {
+      try {
+        const [records, options] = await Promise.all([obtenerTodosLosLogros(), obtenerEstudiantes()]);
+        if (!active) return;
+        setList(records as LibraryAchievement[]);
+        setStudents(options);
+        setTargetStudentEmail((current) => current || options[0]?.email || '');
+      } catch (error) {
+        if (!active) return;
+        console.error('[DocenteReconocimiento] Error loading:', error);
+        setLoadError('No se pudo conectar con el servidor de reconocimientos.');
+        try {
+          const saved = localStorage.getItem('library_student_achievements');
+          if (saved) setList(JSON.parse(saved));
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    };
+
+    load();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem('library_student_achievements', JSON.stringify(list));
     } catch (e) {
@@ -205,34 +154,40 @@ export function DocenteReconocimiento() {
     }
   }, [list]);
 
-  const handleCreateAward = (e: React.FormEvent) => {
+  const handleCreateAward = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!awardTitle.trim() || !awardDescription.trim()) return;
+    if (!awardTitle.trim() || !awardDescription.trim() || !targetStudentEmail || !userEmail) return;
 
-    const newAward: LibraryAchievement = {
-      id: 'ach_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-      category: 'STUDENT',
-      title: awardTitle.toUpperCase(),
-      description: awardDescription,
-      value: awardValue.toUpperCase() || 'SABER PRO',
-      iconName: awardIcon,
-      accent: awardAccent,
-      isLeader: isLeader,
-      studentName: targetStudent,
-      createdAt: 'HOY'
-    };
-
-    setList(prev => [newAward, ...prev]);
-    setIsSuccessAnimated(true);
-
-    // Reset some fields or notify
-    setTimeout(() => {
-      setIsSuccessAnimated(false);
-    }, 4000);
+    setSubmitError('');
+    try {
+      const payload: GrantAchievementInput = {
+        studentEmail: targetStudentEmail,
+        title: awardTitle,
+        description: awardDescription,
+        value: awardValue,
+        iconName: awardIcon,
+        accent: awardAccent,
+        isLeader,
+        grantedByEmail: userEmail,
+      };
+      const created = await otorgarLogro(payload);
+      setList((prev) => [created as LibraryAchievement, ...prev]);
+      setIsSuccessAnimated(true);
+      setTimeout(() => setIsSuccessAnimated(false), 4000);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'No se pudo otorgar el reconocimiento');
+    }
   };
 
-  const handleRevokeAward = (id: string) => {
-    setList(prev => prev.filter(item => item.id !== id));
+  const handleRevokeAward = async (id: string) => {
+    if (!userEmail) return;
+    setSubmitError('');
+    try {
+      await revocarLogro(id, userEmail);
+      setList((prev) => prev.filter((item) => item.id !== id));
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'No se pudo revocar el reconocimiento');
+    }
   };
 
   return (
@@ -277,6 +232,12 @@ export function DocenteReconocimiento() {
               <h3 className="text-xs font-black text-white uppercase tracking-wider">Otorgar Galardón Digital</h3>
             </div>
 
+            {(loadError || submitError) && (
+              <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-[9px] font-bold uppercase tracking-wider">
+                {submitError || loadError}
+              </div>
+            )}
+
             {isSuccessAnimated ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
@@ -299,13 +260,16 @@ export function DocenteReconocimiento() {
                 <div className="space-y-1.5">
                   <label className="block text-[8px] font-mono font-black text-white/30 uppercase tracking-widest">Estudiante Receptor</label>
                   <select
-                    value={targetStudent}
-                    onChange={(e) => setTargetStudent(e.target.value)}
+                    value={targetStudentEmail}
+                    onChange={(e) => setTargetStudentEmail(e.target.value)}
                     className="w-full bg-black/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white uppercase focus:outline-none focus:border-[#DEFF9A]"
                   >
-                    {availableStudents.map((stud) => (
-                      <option key={stud} value={stud} className="bg-[#0b1219]">
-                        {stud} • Activo
+                    {students.length === 0 && (
+                      <option value="" className="bg-[#0b1219]">Sin alumnos disponibles</option>
+                    )}
+                    {students.map((student) => (
+                      <option key={student.email} value={student.email} className="bg-[#0b1219]">
+                        {student.name} • Activo
                       </option>
                     ))}
                   </select>
@@ -447,14 +411,18 @@ export function DocenteReconocimiento() {
                 <h3 className="text-xs font-black text-white uppercase tracking-wider">Muro de Logros General</h3>
               </div>
               <button
-                onClick={() => {
-                  if (confirm('¿Deseas restaurar el muro a los valores institucionales por defecto?')) {
-                    setList(defaultAchievements);
+                onClick={async () => {
+                  try {
+                    const records = await obtenerTodosLosLogros();
+                    setList(records as LibraryAchievement[]);
+                    setLoadError('');
+                  } catch (error) {
+                    setLoadError(error instanceof Error ? error.message : 'No se pudo recargar el muro');
                   }
                 }}
                 className="text-[8.5px] font-mono font-black text-white/30 hover:text-[#DEFF9A] uppercase tracking-widest transition-colors"
               >
-                ☯ Reiniciar Valores
+                ↻ Recargar Muro
               </button>
             </div>
 
