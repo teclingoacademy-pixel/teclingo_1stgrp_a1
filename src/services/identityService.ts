@@ -782,28 +782,55 @@ export async function uploadEvidence(
 ): Promise<UploadEvidenceResult> {
   try {
     const today = fecha || new Date().toISOString().slice(0, 10);
-    const res = await postAlLake({
-      action: 'uploadEvidence',
-      email: email.toLowerCase().trim(),
-      imageBase64,
-      fileName,
-      mimeType,
-      tipo,
-      grupo_id: grupoId,
-      fecha: today,
-    }, 30000); // 30s timeout para archivos grandes
-    if (res?.ok) {
-      return {
-        ok: true,
-        fileUrl: (res as any).fileUrl,
-        fileId: (res as any).fileId,
-        evidenciaId: (res as any).evidenciaId,
-      };
+    const normalizedEmail = email.toLowerCase().trim();
+    const dataUrl = /^data:([^;]+);base64,(.+)$/i.exec(imageBase64 || '');
+    const effectiveMimeType = dataUrl?.[1] || mimeType;
+    const base64 = dataUrl?.[2] || imageBase64;
+
+    const uploadResp = await fetch(`${LOCAL_API_URL}/api/cloudinary-upload`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        imageBase64: base64,
+        fileName,
+        mimeType: effectiveMimeType,
+        folder: 'evidencias',
+        email: normalizedEmail,
+      }),
+    });
+    const uploaded = await uploadResp.json();
+    if (!uploadResp.ok || !uploaded?.ok || !uploaded?.fileUrl) {
+      return { ok: false, code: uploaded?.error, error: uploaded?.error || 'upload_failed' };
     }
-    return { ok: false, code: res?.code, error: res?.error };
+
+    const saveResp = await fetch(`${LOCAL_API_URL}/api/evidence`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: normalizedEmail,
+        tipo,
+        grupo_id: grupoId,
+        fecha: today,
+        file_name: fileName,
+        file_url: uploaded.fileUrl,
+        file_id: uploaded.fileId || '',
+        mime_type: effectiveMimeType,
+      }),
+    });
+    const saved = await saveResp.json();
+    if (!saveResp.ok || !saved?.ok) {
+      return { ok: false, error: saved?.error || 'evidence_persist_failed' };
+    }
+
+    return {
+      ok: true,
+      fileUrl: uploaded.fileUrl,
+      fileId: uploaded.fileId,
+      evidenciaId: saved.evidenciaId,
+    };
   } catch (err) {
     console.warn('[Identity] uploadEvidence error:', err);
-    return { ok: false, error: 'drive_unreachable' };
+    return { ok: false, error: 'evidence_unreachable' };
   }
 }
 
@@ -829,14 +856,14 @@ export async function fetchEvidenciasPorGrupo(
   fecha?: string
 ): Promise<{ ok: boolean; evidencias?: Evidencia[]; error?: string }> {
   try {
-    const res = await postAlLake({
-      action: 'obtenerEvidenciasPorGrupo',
-      email: email.toLowerCase().trim(),
-      grupo_id: grupoId,
-      fecha: fecha || '',
-    }, 15000);
-    if (res?.ok) {
-      return { ok: true, evidencias: (res as any).evidencias || [] };
+    const params = new URLSearchParams();
+    params.set('email', email.toLowerCase().trim());
+    params.set('grupo_id', grupoId);
+    if (fecha) params.set('fecha', fecha);
+    const resp = await fetch(`${LOCAL_API_URL}/api/evidence?${params}`);
+    const res = await resp.json();
+    if (resp.ok && res?.ok) {
+      return { ok: true, evidencias: (res.evidencias || []) as Evidencia[] };
     }
     return { ok: false, error: res?.error || 'fetch_failed' };
   } catch (err) {

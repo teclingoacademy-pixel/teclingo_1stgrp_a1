@@ -133,26 +133,12 @@ export function DocenteReconocimiento() {
         if (!active) return;
         console.error('[DocenteReconocimiento] Error loading:', error);
         setLoadError('No se pudo conectar con el servidor de reconocimientos.');
-        try {
-          const saved = localStorage.getItem('library_student_achievements');
-          if (saved) setList(JSON.parse(saved));
-        } catch (e) {
-          console.error(e);
-        }
       }
     };
 
     load();
     return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('library_student_achievements', JSON.stringify(list));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [list]);
 
   const handleCreateAward = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -75,14 +75,9 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export async function obtenerLogrosDelAlumno(email: string): Promise<AchievementRecord[]> {
-  try {
-    const params = new URLSearchParams({ email: email.toLowerCase().trim() });
-    const payload = await requestJson<{ success: boolean; data: any[] }>(apiUrl(`/api/achievements?${params}`));
-    return (payload.data || []).map(normalize);
-  } catch (error) {
-    console.error('[achievementService] Error al obtener logros:', error);
-    return [];
-  }
+  const params = new URLSearchParams({ email: email.toLowerCase().trim() });
+  const payload = await requestJson<{ success: boolean; data: any[] }>(apiUrl(`/api/achievements?${params}`));
+  return (payload.data || []).map(normalize);
 }
 
 export async function obtenerTodosLosLogros(): Promise<AchievementRecord[]> {

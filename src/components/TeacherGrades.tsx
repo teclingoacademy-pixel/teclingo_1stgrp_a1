@@ -357,6 +357,8 @@ export function TeacherGrades() {
       const data = await resp.json().catch(() => null);
       if (resp.ok && data?.ok) {
         showToast(`¡${data.saved} calificaciones consolidadas y guardadas en la base de datos!`);
+      } else if (resp.status === 404) {
+        showToast('El backend no reconoce /api/grades/consolidate. Actualiza el servicio API.');
       } else {
         showToast(`Error al consolidar: ${data?.error || 'intenta de nuevo'}`);
       }

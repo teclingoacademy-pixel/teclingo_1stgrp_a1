@@ -91,7 +91,7 @@ export function EvidenceModule() {
 
       if (result.ok) {
         setUploadStatus('success');
-        setUploadMessage('Evidencia subida exitosamente a Google Drive');
+        setUploadMessage('Evidencia subida exitosamente a PostgreSQL/Cloudinary');
         setPreviewUrl(null);
         if (fileInputRef.current) {
           fileInputRef.current.value = '';
@@ -102,7 +102,7 @@ export function EvidenceModule() {
       }
     } catch (error) {
       setUploadStatus('error');
-      setUploadMessage('Error de conexión con Google Drive');
+      setUploadMessage('Error de conexión con PostgreSQL/Cloudinary');
     } finally {
       setIsUploading(false);
     }
@@ -127,7 +127,7 @@ export function EvidenceModule() {
 
   return (
     <div className="space-y-12 animate-in fade-in duration-700">
-      {/* Evidencia SMART - Upload de Imágenes a Google Drive */}
+      {/* Evidencia SMART - Upload de Imágenes a PostgreSQL/Cloudinary */}
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-12 lg:col-span-7">
           <GlassCard title="Evidencia SMART" icon={Camera} accent="cyan">
@@ -194,7 +194,7 @@ export function EvidenceModule() {
                 ) : (
                   <>
                     <Upload size={14} />
-                    Subir Evidencia a Google Drive
+                    Subir Evidencia a PostgreSQL/Cloudinary
                   </>
                 )}
               </button>
@@ -240,7 +240,7 @@ export function EvidenceModule() {
               <div className="flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-[#DEFF9A]/20 flex items-center justify-center text-[#DEFF9A] text-[10px] font-black shrink-0">3</div>
                 <p className="text-white/60 text-[10px] font-medium leading-relaxed">
-                  Presiona "Subir Evidencia a Google Drive" y espera la confirmación
+                  Presiona "Subir Evidencia a PostgreSQL/Cloudinary" y espera la confirmación
                 </p>
               </div>
             </div>

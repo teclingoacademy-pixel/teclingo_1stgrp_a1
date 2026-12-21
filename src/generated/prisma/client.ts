@@ -319,3 +319,8 @@ export type StudentGradeRecord = Prisma.StudentGradeRecordModel
  * 
  */
 export type AdvisorAvailability = Prisma.AdvisorAvailabilityModel
+/**
+ * Model EvidenceRecord
+ * 
+ */
+export type EvidenceRecord = Prisma.EvidenceRecordModel

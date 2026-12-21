@@ -95,7 +95,6 @@ export const ClassIndexScreen: React.FC<ClassIndexScreenProps> = ({
       .then((res) => {
         if (cancelled) return;
         if (res && res.success && Array.isArray(res.data)) {
-          console.log('[ClassIndexScreen] Clases cargadas:', res.data.length);
           setClases(res.data);
         } else {
           console.warn('[ClassIndexScreen] Respuesta inesperada de /api/lessons:', res);
@@ -117,7 +116,6 @@ export const ClassIndexScreen: React.FC<ClassIndexScreenProps> = ({
           const oficiales = res.data.filter((e: any) =>
             e.type === 'UBICACION' || e.code === 'EXAM_INT_1' || e.type === 'FINAL'
           );
-          console.log('[ClassIndexScreen] Examenes cargados:', oficiales.length);
           setExamenes(oficiales);
         }
       })
@@ -156,7 +154,6 @@ export const ClassIndexScreen: React.FC<ClassIndexScreenProps> = ({
         if (cancelled) return;
         const ok = res && (res.success === true || res.ok === true);
         if (ok && res.data) {
-          console.log('[ClassIndexScreen] Progreso recibido:', Object.keys(res.data).length, 'lecciones');
           setResumenMap(new Map(Object.entries(res.data)));
         } else {
           console.warn('[ClassIndexScreen] Respuesta inesperada:', res);

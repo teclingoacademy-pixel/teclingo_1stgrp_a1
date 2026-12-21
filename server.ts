@@ -1314,6 +1314,76 @@ app.delete("/api/advisor-availability/:id", async (req: Request, res: Response) 
   }
 });
 
+app.get("/api/evidence", async (req: Request, res: Response) => {
+  try {
+    const email = String(req.query.email || '').toLowerCase().trim();
+    const grupoId = String(req.query.grupo_id || '');
+    const fecha = String(req.query.fecha || '');
+
+    const records = await prisma.evidenceRecord.findMany({
+      where: {
+        ...(email ? { email } : {}),
+        ...(grupoId ? { grupoId } : {}),
+        ...(fecha ? { fecha } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return res.json({
+      ok: true,
+      evidencias: records.map((record) => ({
+        id: record.id,
+        user_id: record.id,
+        email: record.email,
+        nombre: record.nombre,
+        tipo: record.tipo,
+        grupo_id: record.grupoId,
+        fecha: record.fecha,
+        file_name: record.fileName,
+        file_url: record.fileUrl,
+        file_id: record.fileId,
+        mime_type: record.mimeType,
+        created_at: record.createdAt.toISOString(),
+      })),
+    });
+  } catch (error) {
+    console.error("Error listando evidencias:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.post("/api/evidence", async (req: Request, res: Response) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const fileUrl = String(req.body.file_url || req.body.fileUrl || '').trim();
+    if (!email || !fileUrl) return res.status(400).json({ ok: false, error: "email_y_archivo_requeridos" });
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { name: true },
+    });
+
+    const record = await prisma.evidenceRecord.create({
+      data: {
+        email,
+        nombre: String(req.body.nombre || user?.name || email),
+        tipo: String(req.body.tipo || 'docente_clase').toUpperCase(),
+        grupoId: String(req.body.grupo_id || req.body.grupoId || ''),
+        fecha: String(req.body.fecha || new Date().toISOString().slice(0, 10)),
+        fileName: String(req.body.file_name || req.body.fileName || 'evidencia.jpg'),
+        fileUrl,
+        fileId: String(req.body.file_id || req.body.fileId || ''),
+        mimeType: String(req.body.mime_type || req.body.mimeType || 'image/jpeg'),
+      },
+    });
+
+    return res.json({ ok: true, evidenciaId: record.id });
+  } catch (error) {
+    console.error("Error guardando evidencia:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
 // ── POST /api/attendance — SOLO DOCENTE, solo sus grupos
 app.post("/api/attendance", async (req: Request, res: Response) => {
   try {
@@ -3328,7 +3398,6 @@ app.get("/api/progress/summary", async (req: Request, res: Response) => {
       };
     }
 
-    console.log("[progress/summary] rawUserId=" + rawUserId + " email=" + email + " effective=" + effectiveUserId + " lessons=" + Object.keys(data).length);
 // FIX 2026-09-28: bySkill + totalSubmissions para el PDP
     const skillMap: Record<string, { correctUnique: Set<string>; total: number; correct: number }> = {};
     for (const s of subs) {
@@ -3349,7 +3418,7 @@ app.get("/api/progress/summary", async (req: Request, res: Response) => {
         started: d.total > 0,
       };
     }
-    res.json({ success: true, data, bySkill, totalSubmissions: subs.length, _debug: { effectiveUserId, candidates } });
+    res.json({ success: true, data, bySkill, totalSubmissions: subs.length });
   } catch (error) {
     console.error("[progress/summary] error:", error);
     res.status(500).json({ success: false, error: "Error interno del servidor" });

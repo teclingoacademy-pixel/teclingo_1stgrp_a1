@@ -1028,3 +1028,20 @@ model AdvisorAvailability {
   @@index([docenteEmail, estado])
   @@index([docenteEmail, dia])
 }
+
+model EvidenceRecord {
+  id        String   @id @default(uuid())
+  email     String
+  nombre    String   @default("")
+  tipo      String   @default("docente_clase")
+  grupoId   String   @default("")
+  fecha     String
+  fileName  String
+  fileUrl   String
+  fileId    String   @default("")
+  mimeType  String   @default("image/jpeg")
+  createdAt DateTime @default(now())
+
+  @@index([grupoId, fecha])
+  @@index([email])
+}

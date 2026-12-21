@@ -444,7 +444,8 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   NotificationPreference: 'NotificationPreference',
   StudentGradeRecord: 'StudentGradeRecord',
-  AdvisorAvailability: 'AdvisorAvailability'
+  AdvisorAvailability: 'AdvisorAvailability',
+  EvidenceRecord: 'EvidenceRecord'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -460,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord" | "advisorAvailability"
+    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord" | "advisorAvailability" | "evidenceRecord"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4534,6 +4535,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    EvidenceRecord: {
+      payload: Prisma.$EvidenceRecordPayload<ExtArgs>
+      fields: Prisma.EvidenceRecordFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EvidenceRecordFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EvidenceRecordFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>
+        }
+        findFirst: {
+          args: Prisma.EvidenceRecordFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EvidenceRecordFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>
+        }
+        findMany: {
+          args: Prisma.EvidenceRecordFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>[]
+        }
+        create: {
+          args: Prisma.EvidenceRecordCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>
+        }
+        createMany: {
+          args: Prisma.EvidenceRecordCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EvidenceRecordCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>[]
+        }
+        delete: {
+          args: Prisma.EvidenceRecordDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>
+        }
+        update: {
+          args: Prisma.EvidenceRecordUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>
+        }
+        deleteMany: {
+          args: Prisma.EvidenceRecordDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EvidenceRecordUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EvidenceRecordUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>[]
+        }
+        upsert: {
+          args: Prisma.EvidenceRecordUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EvidenceRecordPayload>
+        }
+        aggregate: {
+          args: Prisma.EvidenceRecordAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEvidenceRecord>
+        }
+        groupBy: {
+          args: Prisma.EvidenceRecordGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvidenceRecordGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EvidenceRecordCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EvidenceRecordCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5500,6 +5575,23 @@ export const AdvisorAvailabilityScalarFieldEnum = {
 export type AdvisorAvailabilityScalarFieldEnum = (typeof AdvisorAvailabilityScalarFieldEnum)[keyof typeof AdvisorAvailabilityScalarFieldEnum]
 
 
+export const EvidenceRecordScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  nombre: 'nombre',
+  tipo: 'tipo',
+  grupoId: 'grupoId',
+  fecha: 'fecha',
+  fileName: 'fileName',
+  fileUrl: 'fileUrl',
+  fileId: 'fileId',
+  mimeType: 'mimeType',
+  createdAt: 'createdAt'
+} as const
+
+export type EvidenceRecordScalarFieldEnum = (typeof EvidenceRecordScalarFieldEnum)[keyof typeof EvidenceRecordScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5828,6 +5920,7 @@ export type GlobalOmitConfig = {
   notificationPreference?: Prisma.NotificationPreferenceOmit
   studentGradeRecord?: Prisma.StudentGradeRecordOmit
   advisorAvailability?: Prisma.AdvisorAvailabilityOmit
+  evidenceRecord?: Prisma.EvidenceRecordOmit
 }
 
 /* Types for Logging */
