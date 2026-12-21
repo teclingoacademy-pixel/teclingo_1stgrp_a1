@@ -102,7 +102,8 @@ export const ModelName = {
   UserActivity: 'UserActivity',
   PushSubscription: 'PushSubscription',
   NotificationPreference: 'NotificationPreference',
-  StudentGradeRecord: 'StudentGradeRecord'
+  StudentGradeRecord: 'StudentGradeRecord',
+  AdvisorAvailability: 'AdvisorAvailability'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1028,6 +1029,24 @@ export const StudentGradeRecordScalarFieldEnum = {
 } as const
 
 export type StudentGradeRecordScalarFieldEnum = (typeof StudentGradeRecordScalarFieldEnum)[keyof typeof StudentGradeRecordScalarFieldEnum]
+
+
+export const AdvisorAvailabilityScalarFieldEnum = {
+  id: 'id',
+  docenteEmail: 'docenteEmail',
+  dia: 'dia',
+  hora: 'hora',
+  plataforma: 'plataforma',
+  lugar: 'lugar',
+  duracionMinutos: 'duracionMinutos',
+  maxAlumnosPorSlot: 'maxAlumnosPorSlot',
+  anticipacionHorasMin: 'anticipacionHorasMin',
+  estado: 'estado',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdvisorAvailabilityScalarFieldEnum = (typeof AdvisorAvailabilityScalarFieldEnum)[keyof typeof AdvisorAvailabilityScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -111,7 +111,6 @@ function toUpperFieldsSafe<T extends Record<string, unknown>>(obj: T): T {
  */
 async function postAlLake(payload: Record<string, unknown>, timeoutMs = 12000): Promise<LakeResponse> {
   const action = String(payload.action || '');
-  console.log(`[Lake MOCK] action=${action} — datos van a PostgreSQL, no a Google Sheets`);
 
   // Simular respuestas segun la accion
   switch (action) {
@@ -1509,11 +1508,11 @@ export async function listarHorariosDisponiblesDocente(docenteEmail: string): Pr
   estado: string;
 }>> {
   try {
-    const res = await postAlLake({
-      action: 'listarHitosAsesoria',
-      email: docenteEmail.toLowerCase().trim(),
-      solo_disponibles: true,
-    }, 10000);
+    const params = new URLSearchParams();
+    params.set('email', docenteEmail.toLowerCase().trim());
+    params.set('solo_disponibles', 'true');
+    const resp = await fetch(`${LOCAL_API_URL}/api/advisor-availability?${params}`);
+    const res = await resp.json();
     if (res?.ok && Array.isArray(res.hitos)) {
       return res.hitos as Array<{
         asesoria_id: string;
@@ -1548,10 +1547,15 @@ export async function crearHitoAsesoria(data: {
   anticipacion_horas_min?: number;
 }): Promise<{ ok: boolean; asesoria_id?: string; error?: string }> {
   try {
-    const res = await postAlLake({
-      action: 'crearHitoAsesoria',
-      ...data,
-    }, 10000);
+    const resp = await fetch(`${LOCAL_API_URL}/api/advisor-availability`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...data,
+        email: data.email.toLowerCase().trim(),
+      }),
+    });
+    const res = await resp.json();
     if (res?.ok) {
       return { ok: true, asesoria_id: res.asesoria_id as string };
     }
@@ -1570,11 +1574,12 @@ export async function eliminarHitoAsesoria(
   asesoriaId: string
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await postAlLake({
-      action: 'eliminarHitoAsesoria',
-      email,
-      asesoria_id: asesoriaId,
-    }, 10000);
+    const params = new URLSearchParams();
+    params.set('email', email.toLowerCase().trim());
+    const resp = await fetch(`${LOCAL_API_URL}/api/advisor-availability/${encodeURIComponent(asesoriaId)}?${params}`, {
+      method: 'DELETE',
+    });
+    const res = await resp.json();
     return { ok: Boolean(res?.ok), error: res?.error };
   } catch (err) {
     console.warn('[Identity] Error eliminando hito:', err);

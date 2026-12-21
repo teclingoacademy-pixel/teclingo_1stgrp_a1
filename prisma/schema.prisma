@@ -1010,3 +1010,21 @@ model StudentGradeRecord {
   @@index([groupId, period])
   @@index([studentEmail])
 }
+
+model AdvisorAvailability {
+  id                     String   @id @default(uuid())
+  docenteEmail           String
+  dia                    String
+  hora                   String
+  plataforma             String   @default("GOOGLE_MEET")
+  lugar                  String   @default("")
+  duracionMinutos        Int      @default(45)
+  maxAlumnosPorSlot      Int      @default(1)
+  anticipacionHorasMin   Int      @default(24)
+  estado                 String   @default("AVAILABLE")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([docenteEmail, estado])
+  @@index([docenteEmail, dia])
+}

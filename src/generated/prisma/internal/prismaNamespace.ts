@@ -443,7 +443,8 @@ export const ModelName = {
   UserActivity: 'UserActivity',
   PushSubscription: 'PushSubscription',
   NotificationPreference: 'NotificationPreference',
-  StudentGradeRecord: 'StudentGradeRecord'
+  StudentGradeRecord: 'StudentGradeRecord',
+  AdvisorAvailability: 'AdvisorAvailability'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -459,7 +460,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord"
+    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord" | "advisorAvailability"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4459,6 +4460,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdvisorAvailability: {
+      payload: Prisma.$AdvisorAvailabilityPayload<ExtArgs>
+      fields: Prisma.AdvisorAvailabilityFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdvisorAvailabilityFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdvisorAvailabilityFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>
+        }
+        findFirst: {
+          args: Prisma.AdvisorAvailabilityFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdvisorAvailabilityFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>
+        }
+        findMany: {
+          args: Prisma.AdvisorAvailabilityFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>[]
+        }
+        create: {
+          args: Prisma.AdvisorAvailabilityCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>
+        }
+        createMany: {
+          args: Prisma.AdvisorAvailabilityCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdvisorAvailabilityCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>[]
+        }
+        delete: {
+          args: Prisma.AdvisorAvailabilityDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>
+        }
+        update: {
+          args: Prisma.AdvisorAvailabilityUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdvisorAvailabilityDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdvisorAvailabilityUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdvisorAvailabilityUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdvisorAvailabilityUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdvisorAvailabilityPayload>
+        }
+        aggregate: {
+          args: Prisma.AdvisorAvailabilityAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdvisorAvailability>
+        }
+        groupBy: {
+          args: Prisma.AdvisorAvailabilityGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdvisorAvailabilityGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdvisorAvailabilityCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdvisorAvailabilityCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5407,6 +5482,24 @@ export const StudentGradeRecordScalarFieldEnum = {
 export type StudentGradeRecordScalarFieldEnum = (typeof StudentGradeRecordScalarFieldEnum)[keyof typeof StudentGradeRecordScalarFieldEnum]
 
 
+export const AdvisorAvailabilityScalarFieldEnum = {
+  id: 'id',
+  docenteEmail: 'docenteEmail',
+  dia: 'dia',
+  hora: 'hora',
+  plataforma: 'plataforma',
+  lugar: 'lugar',
+  duracionMinutos: 'duracionMinutos',
+  maxAlumnosPorSlot: 'maxAlumnosPorSlot',
+  anticipacionHorasMin: 'anticipacionHorasMin',
+  estado: 'estado',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AdvisorAvailabilityScalarFieldEnum = (typeof AdvisorAvailabilityScalarFieldEnum)[keyof typeof AdvisorAvailabilityScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5734,6 +5827,7 @@ export type GlobalOmitConfig = {
   pushSubscription?: Prisma.PushSubscriptionOmit
   notificationPreference?: Prisma.NotificationPreferenceOmit
   studentGradeRecord?: Prisma.StudentGradeRecordOmit
+  advisorAvailability?: Prisma.AdvisorAvailabilityOmit
 }
 
 /* Types for Logging */

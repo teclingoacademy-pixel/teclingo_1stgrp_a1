@@ -1212,6 +1212,108 @@ async function getUserRole(email: string) {
   };
 }
 
+type AdvisorAvailabilityRow = {
+  id: string;
+  dia: string;
+  hora: string;
+  plataforma: string;
+  lugar: string;
+  duracionMinutos: number;
+  maxAlumnosPorSlot: number;
+  anticipacionHorasMin: number;
+  estado: string;
+};
+
+function mapAdvisorAvailabilitySlot(slot: AdvisorAvailabilityRow) {
+  return {
+    asesoria_id: slot.id,
+    dia: slot.dia,
+    hora: slot.hora,
+    plataforma: slot.plataforma,
+    lugar: slot.lugar,
+    duracion_minutos: slot.duracionMinutos,
+    max_alumnos_por_slot: slot.maxAlumnosPorSlot,
+    anticipacion_horas_min: slot.anticipacionHorasMin,
+    estado: slot.estado,
+  };
+}
+
+app.get("/api/advisor-availability", async (req: Request, res: Response) => {
+  try {
+    const email = String(req.query.email || '').toLowerCase().trim();
+    if (!email) return res.status(400).json({ ok: false, error: "email_requerido" });
+
+    const soloDisponibles = ["1", "true", "TRUE"].includes(String(req.query.solo_disponibles || ''));
+    const slots = await prisma.advisorAvailability.findMany({
+      where: {
+        docenteEmail: email,
+        ...(soloDisponibles ? { estado: 'AVAILABLE' } : {}),
+      },
+      orderBy: [{ createdAt: 'asc' }],
+    });
+
+    return res.json({ ok: true, hitos: slots.map(mapAdvisorAvailabilitySlot) });
+  } catch (error) {
+    console.error("Error listando hitos de asesoría:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.post("/api/advisor-availability", async (req: Request, res: Response) => {
+  try {
+    const email = String(req.body.email || '').toLowerCase().trim();
+    const ctx = await getUserRole(email);
+    if (!ctx) return res.status(403).json({ ok: false, error: "email_requerido_o_invalido" });
+    if (ctx.roleEs !== 'DOCENTE') {
+      return res.status(403).json({ ok: false, error: "solo_docente_puede_publicar_hitos" });
+    }
+
+    const dia = String(req.body.dia || '').trim().toUpperCase();
+    const hora = String(req.body.hora || '').trim().toUpperCase();
+    if (!dia || !hora) return res.status(400).json({ ok: false, error: "dia_y_hora_requeridos" });
+
+    const slot = await prisma.advisorAvailability.create({
+      data: {
+        docenteEmail: ctx.email,
+        dia,
+        hora,
+        plataforma: String(req.body.plataforma || 'GOOGLE_MEET').trim().toUpperCase(),
+        lugar: String(req.body.lugar || '').trim().toUpperCase(),
+        duracionMinutos: Math.max(1, Number(req.body.duracion_minutos) || 45),
+        maxAlumnosPorSlot: Math.max(1, Number(req.body.max_alumnos_por_slot) || 1),
+        anticipacionHorasMin: Math.max(0, Number(req.body.anticipacion_horas_min) || 24),
+        estado: 'AVAILABLE',
+      },
+    });
+
+    return res.json({ ok: true, asesoria_id: slot.id, hito: mapAdvisorAvailabilitySlot(slot) });
+  } catch (error) {
+    console.error("Error creando hito de asesoría:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.delete("/api/advisor-availability/:id", async (req: Request, res: Response) => {
+  try {
+    const email = String(req.query.email || req.body?.email || '').toLowerCase().trim();
+    const ctx = await getUserRole(email);
+    if (!ctx) return res.status(403).json({ ok: false, error: "email_requerido_o_invalido" });
+    if (ctx.roleEs !== 'DOCENTE') {
+      return res.status(403).json({ ok: false, error: "solo_docente_puede_eliminar_hitos" });
+    }
+
+    const id = String(req.params.id || '');
+    const existing = await prisma.advisorAvailability.findFirst({ where: { id, docenteEmail: ctx.email } });
+    if (!existing) return res.status(404).json({ ok: false, error: "hito_no_encontrado" });
+
+    await prisma.advisorAvailability.delete({ where: { id } });
+    return res.json({ ok: true });
+  } catch (error) {
+    console.error("Error eliminando hito de asesoría:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
 // ── POST /api/attendance — SOLO DOCENTE, solo sus grupos
 app.post("/api/attendance", async (req: Request, res: Response) => {
   try {

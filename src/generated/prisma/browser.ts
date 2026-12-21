@@ -287,3 +287,8 @@ export type NotificationPreference = Prisma.NotificationPreferenceModel
  * 
  */
 export type StudentGradeRecord = Prisma.StudentGradeRecordModel
+/**
+ * Model AdvisorAvailability
+ * 
+ */
+export type AdvisorAvailability = Prisma.AdvisorAvailabilityModel
