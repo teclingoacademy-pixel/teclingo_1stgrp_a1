@@ -66,6 +66,7 @@ import { GruposInglesDocente } from './GruposInglesDocente';
 import { QuickChat } from './QuickChat';
 import { MessageNotificationBell } from './MessageNotificationBell';
 import { TeacherGrades } from './TeacherGrades';
+import { TeacherTasks } from './TeacherTasks';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
 import { AISkillsSupport } from './AISkillsSupport';
 import { obtenerPerfilCompleto, listarGruposIngles, obtenerMiembrosDeGrupo } from '../services/identityService';
@@ -280,6 +281,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
 
     { id: 'grupos', label: 'Mis Grupos', icon: Users, category: 'Académico', isPrincipal: true },
     { id: 'grupos-ingles', label: 'Grupos Inglés (CLE)', icon: Languages, category: 'Académico' },
+    { id: 'tareas', label: 'Tareas', icon: ClipboardList, category: 'Académico' },
     { id: 'calificaciones', label: 'Calificaciones', icon: ClipboardList, badge: 'PRO', category: 'Académico' },
     { id: 'planeacion', label: 'Planeación', icon: BookOpen, category: 'Académico' },
     { id: 'libro-maestro', label: 'Libro Virtual Maestro', icon: BookOpen, badge: 'MÁSTER', category: 'Académico' },
@@ -826,6 +828,8 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                 <GruposInglesDocente />
               ) : currentView === 'calificaciones' ? (
                 <TeacherGrades />
+              ) : currentView === 'tareas' ? (
+                <TeacherTasks />
               ) : currentView === 'asistencias' ? (
                 <DocenteAsistenciasOverview onRegisterAttendance={(grupoId) => setSelectedGroupForAttendance(grupoId)} />
               ) : currentView === 'mensajes' ? (
