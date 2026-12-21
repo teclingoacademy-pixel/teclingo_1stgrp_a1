@@ -1,11 +1,11 @@
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../src/lib/prisma';
 import http from 'http';
 
-const prisma = new PrismaClient();
+const API_ORIGIN = process.env.VITE_API_URL || `http://localhost:${process.env.PORT || 3001}`;
 
 function testEndpoint(path: string): Promise<any> {
   return new Promise((resolve, reject) => {
-    const req = http.get(`http://localhost:3000${path}`, (res) => {
+    const req = http.get(`${API_ORIGIN}${path}`, (res) => {
       let data = '';
       res.on('data', (chunk) => { data += chunk; });
       res.on('end', () => {
@@ -35,7 +35,7 @@ async function main() {
     if (lessonsData?.data) {
       console.log(`   📚 ${lessonsData.data.length} lecciones devueltas`);
       lessonsData.data.forEach((l: any) => {
-        console.log(`      ${l.id} | ${l.level} | ${l._count?.exercises || 0} ejercicios`);
+        console.log(`      ${l.clase_id} | ${l.level} | ${l.titulo_clase}`);
       });
     }
   } catch (error: any) {

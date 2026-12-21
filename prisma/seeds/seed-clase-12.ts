@@ -2,22 +2,21 @@ import { prisma } from '../../src/lib/prisma';
 import { Skill } from '../../src/generated/prisma/client';
 
 async function main() {
-  console.log('🚀 Sembrando CLASE_12 — El Presente Continuo (Acciones Momentáneas y el Verbo -ING)');
+  console.log('🚀 Sembrando CLASE_12 — Adverbios de Frecuencia (Always, Usually, Sometimes, Never)');
 
   const lessonId = 'CLASE_12';
 
-  // ═══════ 1. LECCIÓN ═══════
   await prisma.lesson.upsert({
     where: { id: lessonId },
     update: {
       level: 'A1',
-      title: 'CLASE 12 TECLINGO: El Presente Continuo (Acciones Momentáneas y el Verbo -ING)',
-      description: 'Aprende a expresar acciones que están sucediendo en este preciso momento utilizando la fórmula Sujeto + Verbo TO BE + Verbo con terminación -ING en el nivel A1.',
+      title: 'CLASE 12 TECLINGO: Adverbios de Frecuencia (Always, Usually, Sometimes, Never)',
+      description: 'Aprende a indicar la frecuencia con la que realizas tus actividades cotidianas usando Always, Usually, Sometimes y Never, respetando su posición con el verbo TO BE y verbos principales en el nivel A1.',
       order: 12,
       isPublished: true,
-      videoUrl: 'https://youtube.com/shorts/fqDHphNvIlo?si=yz2WP3eU2Lki9u37',
-      tituloVideo: 'El Presente Continuo (Acciones Momentáneas y el Verbo -ING)',
-      temaPrincipal: 'El Presente Continuo (Sujeto + TO BE + Verbo -ING)',
+      videoUrl: 'https://youtube.com/shorts/fqDHphNvIlo?si=XImx2zJxmK685WQb',
+      tituloVideo: 'Adverbios de Frecuencia (Always, Usually, Sometimes, Never)',
+      temaPrincipal: 'Adverbios de Frecuencia (Always, Usually, Sometimes, Never)',
       tipoContenido: 'original',
       duracionMin: 15,
       semana: 0,
@@ -26,13 +25,13 @@ async function main() {
     create: {
       id: lessonId,
       level: 'A1',
-      title: 'CLASE 12 TECLINGO: El Presente Continuo (Acciones Momentáneas y el Verbo -ING)',
-      description: 'Aprende a expresar acciones que están sucediendo en este preciso momento utilizando la fórmula Sujeto + Verbo TO BE + Verbo con terminación -ING en el nivel A1.',
+      title: 'CLASE 12 TECLINGO: Adverbios de Frecuencia (Always, Usually, Sometimes, Never)',
+      description: 'Aprende a indicar la frecuencia con la que realizas tus actividades cotidianas usando Always, Usually, Sometimes y Never, respetando su posición con el verbo TO BE y verbos principales en el nivel A1.',
       order: 12,
       isPublished: true,
-      videoUrl: 'https://youtube.com/shorts/fqDHphNvIlo?si=yz2WP3eU2Lki9u37',
-      tituloVideo: 'El Presente Continuo (Acciones Momentáneas y el Verbo -ING)',
-      temaPrincipal: 'El Presente Continuo (Sujeto + TO BE + Verbo -ING)',
+      videoUrl: 'https://youtube.com/shorts/fqDHphNvIlo?si=XImx2zJxmK685WQb',
+      tituloVideo: 'Adverbios de Frecuencia (Always, Usually, Sometimes, Never)',
+      temaPrincipal: 'Adverbios de Frecuencia (Always, Usually, Sometimes, Never)',
       tipoContenido: 'original',
       duracionMin: 15,
       semana: 0,
@@ -41,127 +40,88 @@ async function main() {
   });
   console.log('✅ Lección');
 
-  // ═══════ 2. TEACHER SCRIPT BILINGÜE ═══════
-  const scriptEs = `¡Bienvenido a la Clase 12 de Teclingo! Hoy dominaremos el Presente Continuo, el tiempo verbal que usamos para hablar de lo que está sucediendo en este preciso momento (¡AHORA MISMO!).
+  const scriptEs = `¡Bienvenido a la Clase 12 de Teclingo! Hoy aprenderemos a expresar con qué frecuencia realizas tus hábitos diarios usando los Adverbios de Frecuencia.
 
-Fórmula Maestra del Presente Continuo:
-SUJETO + VERBO TO BE (am / is / are) + VERBO CON -ING
+1. Los 4 Adverbios Clave:
+- ALWAYS (Siempre - 100%): I always study in the morning.
+- USUALLY (Usualmente / Normalmente - 80%): I usually eat breakfast at 8 am.
+- SOMETIMES (A veces - 50%): I sometimes drink coffee in the afternoon.
+- NEVER (Nunca - 0%): I never work on Sunday.
 
-1. Estructura por Bloques de Sujeto:
-- Bloque 1 (I): I am working (Yo estoy trabajando).
-- Bloque 3 (He, She, It): She is reading a book (Ella está leyendo un libro) / He is studying (Él está estudiando).
-- Bloque Plural (You, We, They): We are learning English (Estamos aprendiendo inglés) / They are playing soccer (Ellos están jugando fútbol).
+2. Regla de Oro sobre la Posición en la Oración:
+- ANTES de los verbos principales (work, study, eat, play): Sujeto + Adverbio + Verbo Principal. (ej. She ALWAYS works here).
+- DESPUÉS del verbo TO BE (am, is, are): Sujeto + Verbo TO BE + Adverbio. (ej. He IS ALWAYS happy).
 
-2. Regla de la Terminación -ING (Gerundio):
-El -ING equivale a la terminación -ando o -endo en español.
-- work -> working (trabajando)
-- read -> reading (leyendo)
-- study -> studying (estudiando)
-- play -> playing (jugando)
+3. Atención con "NEVER":
+- NEVER ya es una palabra negativa. No uses "don't" ni "doesn't" con never. (Di: "I never eat meat", NO "I don't never eat meat").
 
-3. Diferencia Crucial: Presente Simple vs. Presente Continuo:
-- Presente Simple (Rutina): I work every day (Yo trabajo todos los días).
-- Presente Continuo (Acción en progreso AHORA): I am working right now (Yo estoy trabajando justo ahora).
+Enfoque Global: Comunica la frecuencia de tus rutinas con precisión natural. ¡Excelente trabajo!`;
 
-Enfoque Global: Recuerda que el Presente Continuo SIEMPRE requiere dos piezas inseparables: el verbo TO BE y el verbo principal terminado en -ING. ¡Excelente trabajo!`;
+  const scriptEn = `Welcome to Teclingo Class 12! Today we learn how to express how often you do your daily habits using Adverbs of Frequency.
 
-  const scriptEn = `Welcome to Teclingo Class 12! Today we will master the Present Continuous, the tense we use to talk about what is happening right at this moment (RIGHT NOW!).
+1. The 4 Key Adverbs:
+- ALWAYS (100%): I always study in the morning.
+- USUALLY (80%): I usually eat breakfast at 8 am.
+- SOMETIMES (50%): I sometimes drink coffee in the afternoon.
+- NEVER (0%): I never work on Sunday.
 
-Master Formula of Present Continuous:
-SUBJECT + VERB TO BE (am / is / are) + VERB WITH -ING
+2. Golden Rule on Sentence Position:
+- BEFORE main verbs (work, study, eat, play): Subject + Adverb + Main Verb. (e.g., She ALWAYS works here).
+- AFTER verb TO BE (am, is, are): Subject + Verb TO BE + Adverb. (e.g., He IS ALWAYS happy).
 
-1. Structure by Subject Blocks:
-- Block 1 (I): I am working.
-- Block 3 (He, She, It): She is reading a book / He is studying.
-- Plural Block (You, We, They): We are learning English / They are playing soccer.
+3. Pay Attention to "NEVER":
+- NEVER is already negative. Do not use "don't" or "doesn't" with never. (Say: "I never eat meat", NOT "I don't never eat meat").
 
-2. Rule of the -ING Ending (Gerund):
-The -ING ending is equivalent to -ando or -endo in Spanish.
-- work -> working
-- read -> reading
-- study -> studying
-- play -> playing
-
-3. Crucial Difference: Simple Present vs. Present Continuous:
-- Simple Present (Routine): I work every day.
-- Present Continuous (Action in progress NOW): I am working right now.
-
-Global Focus: Remember that Present Continuous ALWAYS requires both pieces: the verb TO BE and the main verb ending in -ING. Great job!`;
+Global Focus: Communicate the frequency of your routines naturally and accurately. Great job!`;
 
   await prisma.teacherScript.upsert({
     where: { lessonId },
-    update: {
-      title: 'Fundamento Académico y Guion del Tutor - Clase 12',
-      content: scriptEs,
-      contentEn: scriptEn,
-      duration: 180,
-    },
-    create: {
-      lessonId,
-      title: 'Fundamento Académico y Guion del Tutor - Clase 12',
-      content: scriptEs,
-      contentEn: scriptEn,
-      duration: 180,
-    },
+    update: { title: 'Guion del Tutor - Clase 12', content: scriptEs, contentEn: scriptEn, duration: 180 },
+    create: { lessonId, title: 'Guion del Tutor - Clase 12', content: scriptEs, contentEn: scriptEn, duration: 180 },
   });
   console.log('✅ TeacherScript');
 
-  // ═══════ 3. TEXTBASE ═══════
   await prisma.textBase.deleteMany({ where: { lessonId } });
   await prisma.textBase.create({
     data: {
       lessonId,
-      title: 'Texto Base de Apoyo - Clase 12 (El Presente Continuo y el Verbo -ING)',
-      content: 'Hello! I am Alex. Right now, I am studying English in my room. Maria is working in the office today. She is reading an important email. Luis and Carlos are playing soccer in the park. We are learning new verbs together. Are you listening to the teacher? Yes, I am listening carefully.',
-      translation: '¡Hola! Yo soy Alex. En este momento, estoy estudiando inglés en mi cuarto. María está trabajando en la oficina hoy. Ella está leyendo un correo electrónico importante. Luis y Carlos están jugando fútbol en el parque. Estamos aprendiendo nuevos verbos juntos. ¿Estás escuchando al profesor? Sí, estoy escuchando atentamente.',
-      wordCount: 52,
+      title: 'Texto Base - Clase 12 (Adverbios de Frecuencia)',
+      content: 'Hello! I am Alex. I always wake up early in the morning. I usually study in the library with my friends. In the afternoon, I sometimes drink coffee at the cafe. I am always happy to learn English. However, I never work on Sunday because I rest with my family.',
+      translation: '¡Hola! Soy Alex. Siempre me despierto temprano en la mañana. Usualmente estudio en la biblioteca con mis amigos. En la tarde, a veces tomo café en la cafetería. Siempre estoy feliz de aprender inglés. Sin embargo, nunca trabajo el domingo porque descanso con mi familia.',
+      wordCount: 58,
       difficulty: 1,
-      timeAudioSec: 32,
-      vocabList: ['now', 'right now', 'today', 'working', 'studying', 'reading', 'playing', 'listening', 'learning', 'eating', 'writing', 'room', 'park', 'email'],
-      verbsList: ['am', 'is', 'are', 'studying', 'working', 'reading', 'playing', 'learning', 'listening'],
+      timeAudioSec: 36,
+      vocabList: ['always', 'usually', 'sometimes', 'never', 'morning', 'afternoon', 'library', 'cafe', 'Sunday', 'friends', 'family', 'early', 'happy'],
+      verbsList: ['am', 'wake', 'study', 'drink', 'work', 'rest'],
       active: true,
     },
   });
   console.log('✅ TextBase');
 
-  // ═══════ 4. LIBRERÍA DE VOCABULARIO ═══════
   await prisma.vocabularyItem.deleteMany({ where: { lessonId } });
   const lib = [
-    { term: 'now', translation: 'ahora / en este momento', type: 'adverb', ttsText: 'now' },
-    { term: 'right now', translation: 'justo ahora / ahora mismo', type: 'phrase', ttsText: 'right now' },
-    { term: 'today', translation: 'hoy', type: 'adverb', ttsText: 'today' },
-    { term: 'working', translation: 'trabajando', type: 'verb', ttsText: 'working' },
-    { term: 'studying', translation: 'estudiando', type: 'verb', ttsText: 'studying' },
-    { term: 'reading', translation: 'leyendo', type: 'verb', ttsText: 'reading' },
-    { term: 'playing', translation: 'jugando / tocando', type: 'verb', ttsText: 'playing' },
-    { term: 'listening', translation: 'escuchando', type: 'verb', ttsText: 'listening' },
-    { term: 'learning', translation: 'aprendiendo', type: 'verb', ttsText: 'learning' },
-    { term: 'eating', translation: 'comiendo', type: 'verb', ttsText: 'eating' },
-    { term: 'writing', translation: 'escribiendo', type: 'verb', ttsText: 'writing' },
-    { term: 'room', translation: 'cuarto / habitación', type: 'noun', ttsText: 'room' },
-    { term: 'park', translation: 'parque', type: 'noun', ttsText: 'park' },
-    { term: 'email', translation: 'correo electrónico', type: 'noun', ttsText: 'email' },
+    { t: 'always', tr: 'siempre (100%)', tp: 'adverb' },
+    { t: 'usually', tr: 'usualmente / normalmente (80%)', tp: 'adverb' },
+    { t: 'sometimes', tr: 'a veces (50%)', tp: 'adverb' },
+    { t: 'never', tr: 'nunca (0%)', tp: 'adverb' },
+    { t: 'morning', tr: 'mañana (período del día)', tp: 'noun' },
+    { t: 'afternoon', tr: 'tarde (período del día)', tp: 'noun' },
+    { t: 'library', tr: 'biblioteca', tp: 'noun' },
+    { t: 'cafe', tr: 'cafetería', tp: 'noun' },
+    { t: 'Sunday', tr: 'domingo', tp: 'noun' },
+    { t: 'friends', tr: 'amigos', tp: 'noun' },
+    { t: 'family', tr: 'familia', tp: 'noun' },
+    { t: 'early', tr: 'temprano', tp: 'adverb' },
+    { t: 'happy', tr: 'feliz / contento', tp: 'adjective' },
   ];
-
   for (const item of lib) {
     await prisma.vocabularyItem.create({
-      data: {
-        lessonId,
-        term: item.term,
-        translation: item.translation,
-        type: item.type,
-        ttsText: item.ttsText,
-        lang: 'en',
-      },
+      data: { lessonId, term: item.t, translation: item.tr, type: item.tp, ttsText: item.t, lang: 'en' },
     });
   }
   console.log(`✅ Librería: ${lib.length}`);
 
-  // ═══════ 5. EJERCICIOS (50 con audioTTS completo) ═══════
-  const existingEx = await prisma.exercise.findMany({
-    where: { lessonId },
-    select: { id: true },
-  });
+  const existingEx = await prisma.exercise.findMany({ where: { lessonId }, select: { id: true } });
   const exIds = existingEx.map(e => e.id);
   if (exIds.length > 0) {
     await prisma.submission.deleteMany({ where: { exerciseId: { in: exIds } } });
@@ -169,100 +129,71 @@ Global Focus: Remember that Present Continuous ALWAYS requires both pieces: the 
   }
   await prisma.exercise.deleteMany({ where: { lessonId } });
 
-  const E = [
-    // --- GRAMMAR (10) ---
-    { skill: Skill.GRAMMAR, n: 1, type: 'multiple_choice', q: 'Complete in Present Continuous: "I am ________ English right now."', es: 'Completa en Presente Continuo: "Estoy estudiando inglés justo ahora"', opts: ['studying', 'study', 'studies', 'to study'], ans: 'studying', exp: 'Fórmula Presente Continuo: TO BE (am) + Verbo con -ING (studying).', audioTTS: 'I am studying English right now.' },
-    { skill: Skill.GRAMMAR, n: 2, type: 'multiple_choice', q: 'Complete in Present Continuous: "Maria is ________ an important email."', es: 'Completa en Presente Continuo: "María está leyendo un correo importante"', opts: ['reading', 'read', 'reads', 'to read'], ans: 'reading', exp: 'Bloque 3 (She/Maria): TO BE (is) + Verbo -ING (reading).', audioTTS: 'Maria is reading an important email.' },
-    { skill: Skill.GRAMMAR, n: 3, type: 'multiple_choice', q: 'Choose the correct form for plural subject: "Luis and Carlos ________ playing soccer."', es: 'Elige la forma correcta para sujeto plural: "Luis y Carlos están jugando fútbol"', opts: ['are', 'is', 'am', 'be'], ans: 'are', exp: 'Sujeto Plural (They / Luis and Carlos) requiere el verbo TO BE "are".', audioTTS: 'Luis and Carlos are playing soccer.' },
-    { skill: Skill.GRAMMAR, n: 4, type: 'multiple_choice', q: 'Choose the correct negative form: "She ________ working today."', es: 'Elige la forma negativa correcta: "Ella no está trabajando hoy"', opts: ["is not", "are not", "am not", "not is"], ans: "is not", exp: 'La negación en Presente Continuo para 3ra persona es "is not" o "isn\'t".', audioTTS: 'She is not working today.' },
-    { skill: Skill.GRAMMAR, n: 5, type: 'multiple_choice', q: 'Form the question correctly: "________ you listening to the teacher?"', es: 'Forma la pregunta correctamente: "¿Estás escuchando al profesor?"', opts: ['Are', 'Is', 'Do', 'Does'], ans: 'Are', exp: 'Para hacer preguntas en Presente Continuo se coloca el verbo TO BE (Are) al inicio.', audioTTS: 'Are you listening to the teacher?' },
-    { skill: Skill.GRAMMAR, n: 6, type: 'multiple_choice', q: 'Identify the difference: "I work every day" vs "I am working right now". Which shows an action in progress NOW?', es: 'Identifica la diferencia: ¿Cuál muestra una acción en progreso AHORA?', opts: ['I am working right now.', 'I work every day.', 'Both are identical.', 'Neither of them.'], ans: 'I am working right now.', exp: 'El Presente Continuo (am working) se refiere a acciones en progreso en el momento actual.', audioTTS: 'I am working right now.' },
-    { skill: Skill.GRAMMAR, n: 7, type: 'multiple_choice', q: 'Complete the sentence: "We are ________ new verbs together."', es: 'Completa la oración: "Estamos aprendiendo nuevos verbos juntos"', opts: ['learning', 'learn', 'learns', 'to learn'], ans: 'learning', exp: 'Tras "are", el verbo principal debe llevar la terminación -ING.', audioTTS: 'We are learning new verbs together.' },
-    { skill: Skill.GRAMMAR, n: 8, type: 'multiple_choice', q: 'Identify the error: "He is read a book right now."', es: 'Identifica el error en: "He is read a book right now"', opts: ['"read" should be "reading"', '"is" should be "are"', '"right now" should be "every day"', 'No error'], ans: '"read" should be "reading"', exp: 'Falta la terminación -ING en el verbo principal tras "is".', audioTTS: 'He is reading a book right now.' },
-    { skill: Skill.GRAMMAR, n: 9, type: 'multiple_choice', q: 'Choose the correct short answer: "Are you studying?" — "Yes, I ________."', es: 'Elige la respuesta corta correcta: "¿Estás estudiando?" — "Sí."', opts: ['am', 'do', 'are', 'is'], ans: 'am', exp: 'Respuesta corta afirmativa para "Are you...?": "Yes, I am."', audioTTS: 'Yes, I am.' },
-    { skill: Skill.GRAMMAR, n: 10, type: 'multiple_choice', q: 'Choose the correct short answer: "Is she working today?" — "No, she ________."', es: 'Elige la respuesta corta correcta: "¿Ella está trabajando hoy?" — "No."', opts: ["isn't", "doesn't", "aren't", "am not"], ans: "isn't", exp: 'Respuesta corta negativa para "Is she...?": "No, she isn\'t."', audioTTS: "No, she isn't." },
-
-    // --- READING (10) ---
-    { skill: Skill.READING, n: 1, type: 'multiple_choice', q: 'What is Alex doing in his room right now?', es: '¿Qué está haciendo Alex en su cuarto justo ahora?', opts: ['he is studying English', 'he is playing soccer', 'he is eating lunch', 'he is driving a car'], ans: 'he is studying English', exp: 'Comprensión: Alex dice "I am studying English in my room".' },
-    { skill: Skill.READING, n: 2, type: 'multiple_choice', q: 'Where is Maria working today?', es: '¿Dónde está trabajando María hoy?', opts: ['in the office', 'in the park', 'in her room', 'at the library'], ans: 'in the office', exp: 'Comprensión: "Maria is working in the office today".' },
-    { skill: Skill.READING, n: 3, type: 'multiple_choice', q: 'What is Maria reading according to the text?', es: '¿Qué está leyendo María según el texto?', opts: ['an important email', 'a big book', 'a newspaper', 'a notebook'], ans: 'an important email', exp: 'Comprensión: "She is reading an important email".' },
-    { skill: Skill.READING, n: 4, type: 'multiple_choice', q: 'What are Luis and Carlos doing in the park?', es: '¿Qué están haciendo Luis y Carlos en el parque?', opts: ['they are playing soccer', 'they are studying English', 'they are reading books', 'they are working'], ans: 'they are playing soccer', exp: 'Comprensión: "Luis and Carlos are playing soccer in the park".' },
-    { skill: Skill.READING, n: 5, type: 'multiple_choice', q: 'What are we learning together according to the text?', es: '¿Qué estamos aprendiendo juntos según el texto?', opts: ['new verbs', 'new nouns', 'new numbers', 'new songs'], ans: 'new verbs', exp: 'Comprensión: "We are learning new verbs together".' },
-    { skill: Skill.READING, n: 6, type: 'multiple_choice', q: 'Is Alex listening to the teacher carefully?', es: '¿Está Alex escuchando al profesor atentamente?', opts: ['Yes, he is listening carefully', 'No, he is sleeping', 'He is not listening', 'The text doesn\'t say'], ans: 'Yes, he is listening carefully', exp: 'Comprensión: "Yes, I am listening carefully".' },
-    { skill: Skill.READING, n: 7, type: 'multiple_choice', q: 'Why is "are" used in "Luis and Carlos are playing"?', es: '¿Por qué se usa "are" en "Luis and Carlos are playing"?', opts: ['Because the subject is plural (They)', 'Because playing is a verb', 'Because it is a question', 'Because park is singular'], ans: 'Because the subject is plural (They)', exp: 'Sujeto compuesto (Luis y Carlos = Ellos) exige "are".' },
-    { skill: Skill.READING, n: 8, type: 'multiple_choice', q: 'What ending does the verb take in Present Continuous?', es: '¿Qué terminación toma el verbo en Presente Continuo?', opts: ['-ING', '-S', '-ED', '-ES'], ans: '-ING', exp: 'En Presente Continuo los verbos llevan la terminación -ING.' },
-    { skill: Skill.READING, n: 9, type: 'multiple_choice', q: 'What auxiliary verb is paired with -ING verbs in Present Continuous?', es: '¿Qué verbo auxiliar acompaña a los verbos con -ING?', opts: ['TO BE (am, is, are)', 'DO / DOES', 'CAN', 'HAVE / HAS'], ans: 'TO BE (am, is, are)', exp: 'La fórmula requiere el verbo TO BE como auxiliar.' },
-    { skill: Skill.READING, n: 10, type: 'multiple_choice', q: 'Where are Luis and Carlos playing soccer?', es: '¿Dónde están jugando fútbol Luis y Carlos?', opts: ['in the park', 'in the room', 'in the office', 'at the school'], ans: 'in the park', exp: 'Comprensión: "playing soccer in the park".' },
-
-    // --- LISTENING (10) ---
-    { skill: Skill.LISTENING, n: 1, type: 'multiple_choice', q: 'What activity did Alex state he is doing right now?', es: '¿Qué actividad afirmó Alex que está haciendo justo ahora?', opts: ['studying English', 'working in an office', 'playing soccer', 'reading an email'], ans: 'studying English', exp: 'Audio TTS: "I am studying English in my room."', audioTTS: 'I am studying English in my room.' },
-    { skill: Skill.LISTENING, n: 2, type: 'multiple_choice', q: 'Where is Maria working today in the audio?', es: '¿Dónde está trabajando María hoy según el audio?', opts: ['in the office', 'in the library', 'at home', 'in the park'], ans: 'in the office', exp: 'Audio TTS: "Maria is working in the office today."', audioTTS: 'Maria is working in the office today.' },
-    { skill: Skill.LISTENING, n: 3, type: 'multiple_choice', q: 'What is Maria reading in the audio recording?', es: '¿Qué está leyendo María en la grabación?', opts: ['an important email', 'a clean book', 'a lesson plan', 'a newspaper'], ans: 'an important email', exp: 'Audio TTS: "She is reading an important email."', audioTTS: 'She is reading an important email.' },
-    { skill: Skill.LISTENING, n: 4, type: 'multiple_choice', q: 'What sport are Luis and Carlos playing in the audio?', es: '¿Qué deporte están jugando Luis y Carlos en el audio?', opts: ['soccer', 'basketball', 'tennis', 'baseball'], ans: 'soccer', exp: 'Audio TTS: "Luis and Carlos are playing soccer in the park."', audioTTS: 'Luis and Carlos are playing soccer in the park.' },
-    { skill: Skill.LISTENING, n: 5, type: 'multiple_choice', q: 'What are we learning together in the recording?', es: '¿Qué estamos aprendiendo juntos en la grabación?', opts: ['new verbs', 'new words', 'english grammar', 'new sentences'], ans: 'new verbs', exp: 'Audio TTS: "We are learning new verbs together."', audioTTS: 'We are learning new verbs together.' },
-    { skill: Skill.LISTENING, n: 6, type: 'multiple_choice', q: 'Which question did you hear in the audio?', es: '¿Qué pregunta escuchaste en el audio?', opts: ['Are you listening to the teacher?', 'Are you studying English?', 'Is she reading a book?', 'Are they playing soccer?'], ans: 'Are you listening to the teacher?', exp: 'Audio TTS: "Are you listening to the teacher?"', audioTTS: 'Are you listening to the teacher?' },
-    { skill: Skill.LISTENING, n: 7, type: 'multiple_choice', q: 'What response was given in the audio?', es: '¿Qué respuesta se dio en el audio?', opts: ['Yes, I am listening carefully.', 'No, I am not working.', 'Yes, we are playing.', 'No, she isn\'t.'], ans: 'Yes, I am listening carefully.', exp: 'Audio TTS: "Yes, I am listening carefully."', audioTTS: 'Yes, I am listening carefully.' },
-    { skill: Skill.LISTENING, n: 8, type: 'multiple_choice', q: 'Which sentence with Present Continuous did you hear?', es: '¿Qué oración en Presente Continuo escuchaste?', opts: ['I am working right now.', 'I work every day.', 'I will work tomorrow.', 'I worked yesterday.'], ans: 'I am working right now.', exp: 'Audio TTS: "I am working right now."', audioTTS: 'I am working right now.' },
-    { skill: Skill.LISTENING, n: 9, type: 'multiple_choice', q: 'Which negative sentence was spoken in the audio?', es: '¿Qué oración negativa se dijo en el audio?', opts: ["She is not working today.", "She does not work today.", "She can't work today.", "She was not working."], ans: "She is not working today.", exp: 'Audio TTS: "She is not working today."', audioTTS: "She is not working today." },
-    { skill: Skill.LISTENING, n: 10, type: 'multiple_choice', q: 'Which plural statement was spoken in the recording?', es: '¿Qué afirmación plural se escuchó en la grabación?', opts: ['We are learning new verbs together.', 'They work in an office.', 'We study in the library.', 'They are at home.'], ans: 'We are learning new verbs together.', exp: 'Audio TTS: "We are learning new verbs together."', audioTTS: 'We are learning new verbs together.' },
-
-    // --- WRITING (10) ---
-    { skill: Skill.WRITING, n: 1, type: 'translation', q: 'Translate into English: "Estoy estudiando inglés en este momento."', es: 'Traduce al inglés: "Estoy estudiando inglés en este momento"', opts: ['I am studying English right now.', 'I study English right now.', 'I am study English right now.', 'I studying English right now.'], ans: 'I am studying English right now.', exp: 'Traducción exacta: "I am studying English right now."' },
-    { skill: Skill.WRITING, n: 2, type: 'translation', q: 'Translate into English: "María está trabajando en la oficina hoy."', es: 'Traduce al inglés: "María está trabajando en la oficina hoy"', opts: ['Maria is working in the office today.', 'Maria works in the office today.', 'Maria is work in the office today.', 'Maria working in office today.'], ans: 'Maria is working in the office today.', exp: 'Traducción exacta: "Maria is working in the office today."' },
-    { skill: Skill.WRITING, n: 3, type: 'translation', q: 'Translate into English: "Ella está leyendo un correo importante."', es: 'Traduce al inglés: "Ella está leyendo un correo importante"', opts: ['She is reading an important email.', 'She reads an important email.', 'She is read an important email.', 'She reading an important email.'], ans: 'She is reading an important email.', exp: 'Traducción exacta: "She is reading an important email."' },
-    { skill: Skill.WRITING, n: 4, type: 'translation', q: 'Translate into English: "Luis y Carlos están jugando fútbol en el parque."', es: 'Traduce al inglés: "Luis y Carlos están jugando fútbol en el parque"', opts: ['Luis and Carlos are playing soccer in the park.', 'Luis and Carlos is playing soccer in the park.', 'Luis and Carlos play soccer in the park.', 'Luis and Carlos are play soccer.'], ans: 'Luis and Carlos are playing soccer in the park.', exp: 'Traducción exacta: "Luis and Carlos are playing soccer in the park."' },
-    { skill: Skill.WRITING, n: 5, type: 'translation', q: 'Translate into English: "Estamos aprendiendo nuevos verbos juntos."', es: 'Traduce al inglés: "Estamos aprendiendo nuevos verbos juntos"', opts: ['We are learning new verbs together.', 'We learn new verbs together.', 'We are learn new verbs together.', 'We learning new verbs together.'], ans: 'We are learning new verbs together.', exp: 'Traducción exacta: "We are learning new verbs together."' },
-    { skill: Skill.WRITING, n: 6, type: 'translation', q: 'Translate into English: "¿Estás escuchando al profesor?"', es: 'Traduce al inglés: "¿Estás escuchando al profesor?"', opts: ['Are you listening to the teacher?', 'Do you listening to the teacher?', 'Is you listening to the teacher?', 'Are you listen to the teacher?'], ans: 'Are you listening to the teacher?', exp: 'Traducción exacta: "Are you listening to the teacher?"' },
-    { skill: Skill.WRITING, n: 7, type: 'translation', q: 'Translate into English: "Sí, estoy escuchando atentamente."', es: 'Traduce al inglés: "Sí, estoy escuchando atentamente"', opts: ['Yes, I am listening carefully.', 'Yes, I listen carefully.', 'Yes, I am listen carefully.', 'Yes, I listening carefully.'], ans: 'Yes, I am listening carefully.', exp: 'Traducción exacta: "Yes, I am listening carefully."' },
-    { skill: Skill.WRITING, n: 8, type: 'translation', q: 'Translate into English: "Ella no está trabajando hoy."', es: 'Traduce al inglés: "Ella no está trabajando hoy"', opts: ['She is not working today.', 'She does not working today.', 'She is not work today.', 'She not is working today.'], ans: 'She is not working today.', exp: 'Traducción exacta: "She is not working today."' },
-    { skill: Skill.WRITING, n: 9, type: 'translation', q: 'Translate into English: "¿Estás trabajando justo ahora?"', es: 'Traduce al inglés: "¿Estás trabajando justo ahora?"', opts: ['Are you working right now?', 'Do you working right now?', 'Is you working right now?', 'Are you work right now?'], ans: 'Are you working right now?', exp: 'Traducción exacta: "Are you working right now?"' },
-    { skill: Skill.WRITING, n: 10, type: 'translation', q: 'Translate into English: "Ellos están comiendo en la oficina."', es: 'Traduce al inglés: "Ellos están comiendo en la oficina"', opts: ['They are eating in the office.', 'They is eating in the office.', 'They eat in the office.', 'They are eat in the office.'], ans: 'They are eating in the office.', exp: 'Traducción exacta: "They are eating in the office."' },
-
-    // --- SPEAKING (10) ---
-    { skill: Skill.SPEAKING, n: 1, type: 'audio_repeat', q: 'Repeat clearly: "I am studying English right now."', es: 'Repite con claridad: "Estoy estudiando inglés en este momento"', opts: ['I am studying English right now.', 'I study English right now.', 'I am study English right now.', 'I studying English right now.'], ans: 'I am studying English right now.', exp: 'Pronunciación: "am studying" continuo.', audioTTS: 'I am studying English right now.' },
-    { skill: Skill.SPEAKING, n: 2, type: 'audio_repeat', q: 'Repeat clearly: "Maria is working in the office today."', es: 'Repite con claridad: "María está trabajando en la oficina hoy"', opts: ['Maria is working in the office today.', 'Maria works in the office today.', 'Maria is work in office today.', 'Maria working in office today.'], ans: 'Maria is working in the office today.', exp: 'Pronunciación: Enuncia con claridad "is working in".', audioTTS: 'Maria is working in the office today.' },
-    { skill: Skill.SPEAKING, n: 3, type: 'audio_repeat', q: 'Repeat clearly: "She is reading an important email."', es: 'Repite con claridad: "Ella está leyendo un correo importante"', opts: ['She is reading an important email.', 'She reads an important email.', 'She is read an important email.', 'She reading an important email.'], ans: 'She is reading an important email.', exp: 'Fluidez oral: Une "reading an important email".', audioTTS: 'She is reading an important email.' },
-    { skill: Skill.SPEAKING, n: 4, type: 'audio_repeat', q: 'Repeat clearly: "Luis and Carlos are playing soccer in the park."', es: 'Repite con claridad: "Luis y Carlos están jugando fútbol en el parque"', opts: ['Luis and Carlos are playing soccer in the park.', 'Luis and Carlos is playing soccer in the park.', 'Luis and Carlos play soccer in park.', 'Luis and Carlos are play soccer.'], ans: 'Luis and Carlos are playing soccer in the park.', exp: 'Pronunciación: "are playing soccer".', audioTTS: 'Luis and Carlos are playing soccer in the park.' },
-    { skill: Skill.SPEAKING, n: 5, type: 'audio_repeat', q: 'Read aloud: "We are learning new verbs together."', es: 'Lee en voz alta: "Estamos aprendiendo nuevos verbos juntos"', opts: ['We are learning new verbs together.', 'We learn new verbs together.', 'We are learn new verbs together.', 'We learning new verbs together.'], ans: 'We are learning new verbs together.', exp: 'Fluidez oral: Ritmo fluido "are learning new verbs".', audioTTS: 'We are learning new verbs together.' },
-    { skill: Skill.SPEAKING, n: 6, type: 'audio_repeat', q: 'Read aloud: "Are you listening to the teacher?"', es: 'Lee en voz alta: "¿Estás escuchando al profesor?"', opts: ['Are you listening to the teacher?', 'Do you listening to the teacher?', 'Is you listening to the teacher?', 'Are you listen to teacher?'], ans: 'Are you listening to the teacher?', exp: 'Intonación interrogativa: "Are you listening...?"', audioTTS: 'Are you listening to the teacher?' },
-    { skill: Skill.SPEAKING, n: 7, type: 'audio_repeat', q: 'Read aloud: "Yes, I am listening carefully."', es: 'Lee en voz alta: "Sí, estoy escuchando atentamente"', opts: ['Yes, I am listening carefully.', 'Yes, I listen carefully.', 'Yes, I am listen carefully.', 'Yes, I listening carefully.'], ans: 'Yes, I am listening carefully.', exp: 'Pronunciación: "listening carefully".', audioTTS: 'Yes, I am listening carefully.' },
-    { skill: Skill.SPEAKING, n: 8, type: 'audio_repeat', q: 'Read aloud: "She is not working today."', es: 'Lee en voz alta: "Ella no está trabajando hoy"', opts: ['She is not working today.', 'She does not working today.', 'She is not work today.', 'She not is working today.'], ans: 'She is not working today.', exp: 'Fluidez oral: "is not working today".', audioTTS: 'She is not working today.' },
-    { skill: Skill.SPEAKING, n: 9, type: 'audio_repeat', q: 'Answer in English: "Are you studying right now?" (Yes)', es: 'Responde en inglés: "Sí, estoy estudiando"', opts: ['Yes, I am studying right now.', 'Yes, I study right now.', 'Yes, I do study.', 'Yes, I am study.'], ans: 'Yes, I am studying right now.', exp: 'Respuesta oral en Presente Continuo.', audioTTS: 'Yes, I am studying right now.' },
-    { skill: Skill.SPEAKING, n: 10, type: 'audio_repeat', q: 'Read aloud: "They are eating in the office."', es: 'Lee en voz alta: "Ellos están comiendo en la oficina"', opts: ['They are eating in the office.', 'They is eating in the office.', 'They eat in the office.', 'They are eat in office.'], ans: 'They are eating in the office.', exp: 'Fluidez oral: Pronuncia con claridad "are eating".', audioTTS: 'They are eating in the office.' },
+  const grammarItems = [
+    { q: 'Choose the correct adverb for 100% frequency: "I ________ study in the morning."', es: 'Elige el adverbio para 100% de frecuencia: "Siempre estudio en la mañana."', opts: ['always', 'usually', 'sometimes', 'never'], ans: 'always', exp: 'Always expresa 100% de frecuencia en una rutina.', spoken: 'I always study in the morning.' },
+    { q: 'Choose the correct adverb for 80% frequency: "I ________ eat breakfast at 8 am."', es: 'Elige el adverbio para 80% de frecuencia: "Usualmente desayuno a las 8 am."', opts: ['usually', 'always', 'sometimes', 'never'], ans: 'usually', exp: 'Usually expresa un hábito frecuente (80%).', spoken: 'I usually eat breakfast at 8 am.' },
+    { q: 'Choose the correct adverb for 50% frequency: "She ________ drinks coffee."', es: 'Elige el adverbio para 50% de frecuencia: "Ella a veces toma café."', opts: ['sometimes', 'always', 'usually', 'never'], ans: 'sometimes', exp: 'Sometimes indica una frecuencia ocasional (50%).', spoken: 'She sometimes drinks coffee.' },
+    { q: 'Choose the correct adverb for 0% frequency: "He ________ works on Sunday."', es: 'Elige el adverbio para 0% de frecuencia: "Él nunca trabaja el domingo."', opts: ['never', 'always', 'usually', 'sometimes'], ans: 'never', exp: 'Never indica cero frecuencia (0%).', spoken: 'He never works on Sunday.' },
+    { q: 'Choose the correct position before main verbs: "They ________ play soccer."', es: 'Elige la posición correcta antes del verbo principal: "Ellos siempre juegan fútbol."', opts: ['always', 'are always', 'always are', 'play always'], ans: 'always', exp: 'Los adverbios de frecuencia van ANTES del verbo principal.', spoken: 'They always play soccer.' },
+    { q: 'Choose the correct position after verb TO BE: "She ________ happy."', es: 'Elige la posición correcta después del verbo TO BE: "Ella siempre está feliz."', opts: ['is always', 'always is', 'is usually not', 'always be'], ans: 'is always', exp: 'Los adverbios de frecuencia van DESPUÉS del verbo TO BE.', spoken: 'She is always happy.' },
+    { q: 'Identify the rule for NEVER: Why is "I don\'t never eat meat" incorrect?', es: '¿Por qué es incorrecto decir "I don\'t never eat meat"?', opts: ['Never is already negative, no need for don\'t', 'Never requires does', 'Never goes at the end', 'No error'], ans: 'Never is already negative, no need for don\'t', exp: 'Never ya expresa negación, por lo que no debe combinarse con don\'t.', spoken: 'I never eat meat.' },
+    { q: 'Complete the sentence with verb TO BE: "We ________ late for class."', es: 'Completa la oración con el verbo TO BE: "Nosotros nunca llegamos tarde a clase."', opts: ['are never', 'never are', 'do never', 'never be'], ans: 'are never', exp: 'Con el verbo TO BE (are), el adverbio va después: "are never".', spoken: 'We are never late for class.' },
+    { q: 'Identify the correct word order: "I ________ a book."', es: 'Identifica el orden correcto de las palabras: "Yo usualmente leo un libro."', opts: ['usually read', 'read usually', 'am usually read', 'read a book usually'], ans: 'usually read', exp: 'El orden estándar es Sujeto + Adverbio + Verbo principal.', spoken: 'I usually read a book.' },
+    { q: 'Choose the correct sentence structure: "He ________ late on Monday."', es: 'Elige la estructura correcta: "Él a veces está atrasado el lunes."', opts: ['is sometimes', 'sometimes is', 'does sometimes', 'is sometimes be'], ans: 'is sometimes', exp: 'Verbo TO BE (is) + Adverbio (sometimes).', spoken: 'He is sometimes late on Monday.' }
   ];
 
-  for (const ex of E) {
-    const id = `CLASE_12_${ex.skill}_${String(ex.n).padStart(2, '0')}`;
-    const audioTTS = ex.audioTTS
-      ? { segments: [{ text: ex.audioTTS, lang: 'en', voiceGender: 'female' }] }
-      : null;
+  const readingItems = [
+    { q: 'How often does Alex wake up early in the morning?', es: '¿Con qué frecuencia se despierta temprano Alex?', opts: ['always', 'usually', 'sometimes', 'never'], ans: 'always', exp: 'Texto: "I always wake up early in the morning."', spoken: 'I always wake up early in the morning.' },
+    { q: 'Where does Alex usually study?', es: '¿Dónde estudia usualmente Alex?', opts: ['in the library', 'at the cafe', 'at home', 'in an office'], ans: 'in the library', exp: 'Texto: "I usually study in the library..."', spoken: 'I usually study in the library.' },
+    { q: 'What does Alex sometimes drink in the afternoon?', es: '¿Qué toma a veces Alex en la tarde?', opts: ['coffee', 'tea', 'water', 'juice'], ans: 'coffee', exp: 'Texto: "...I sometimes drink coffee at the cafe."', spoken: 'I sometimes drink coffee at the cafe.' },
+    { q: 'How often is Alex happy to learn English?', es: '¿Con qué frecuencia está feliz Alex de aprender inglés?', opts: ['always', 'sometimes', 'never', 'usually'], ans: 'always', exp: 'Texto: "I am always happy to learn English."', spoken: 'I am always happy to learn English.' },
+    { q: 'How often does Alex work on Sunday?', es: '¿Con qué frecuencia trabaja Alex el domingo?', opts: ['never', 'always', 'usually', 'sometimes'], ans: 'never', exp: 'Texto: "However, I never work on Sunday..."', spoken: 'I never work on Sunday.' },
+    { q: 'Why does Alex never work on Sunday?', es: '¿Por qué nunca trabaja Alex el domingo?', opts: ['because he rests with his family', 'because he is sick', 'because he studies in library', 'because of rain'], ans: 'because he rests with his family', exp: 'Texto: "...because I rest with my family."', spoken: 'I never work on Sunday because I rest with my family.' },
+    { q: 'Where is the adverb "always" placed relative to "am"?', es: '¿Dónde se ubica "always" con respecto a "am" en el texto?', opts: ['after am', 'before am', 'at the end', 'at the start'], ans: 'after am', exp: 'Texto: "I am always happy..." (después del verbo TO BE).', spoken: 'I am always happy.' },
+    { q: 'Where is the adverb "usually" placed relative to "study"?', es: '¿Dónde se ubica "usually" con respecto a "study"?', opts: ['before study', 'after study', 'at the end', 'after library'], ans: 'before study', exp: 'Texto: "I usually study..." (antes del verbo principal).', spoken: 'I usually study.' },
+    { q: 'Which adverb in the text represents 0% frequency?', es: '¿Qué adverbio en el texto representa 0% de frecuencia?', opts: ['never', 'always', 'usually', 'sometimes'], ans: 'never', exp: 'Never representa 0%.', spoken: 'I never work on Sunday.' },
+    { q: 'Which adverb in the text represents 100% frequency?', es: '¿Qué adverbio en el texto representa 100% de frecuencia?', opts: ['always', 'usually', 'sometimes', 'never'], ans: 'always', exp: 'Always representa 100%.', spoken: 'I always wake up early.' }
+  ];
 
-    await prisma.exercise.create({
-      data: {
-        id,
-        lessonId,
-        skill: ex.skill,
-        itemNumber: ex.n,
-        questionType: ex.type,
-        questionText: ex.q,
-        translationSentence: ex.es,
-        optionsJson: ex.opts,
-        correctAnswer: ex.ans,
-        explanation: ex.exp,
-        points: 10,
-        active: true,
-        audioTTS: audioTTS as any,
-      },
-    });
+  const listeningItems = grammarItems.map((item) => ({
+    q: `Listen: "${item.spoken}"`, es: item.es, opts: item.opts, ans: item.ans, exp: `Audio: ${item.exp}`, spoken: item.spoken
+  }));
+
+  const writingItems = grammarItems.map((item) => ({
+    q: `Translate: "${item.es}"`, es: item.es, opts: item.opts, ans: item.ans, exp: `Traducción: ${item.spoken}`, spoken: item.spoken
+  }));
+
+  const speakingItems = grammarItems.map((item) => ({
+    q: `Repeat: "${item.spoken}"`, es: item.es, opts: item.opts, ans: item.ans, exp: `Práctica oral: ${item.exp}`, spoken: item.spoken
+  }));
+
+  const skillsMap = [
+    { skill: Skill.GRAMMAR, list: grammarItems },
+    { skill: Skill.READING, list: readingItems },
+    { skill: Skill.LISTENING, list: listeningItems },
+    { skill: Skill.WRITING, list: writingItems },
+    { skill: Skill.SPEAKING, list: speakingItems }
+  ];
+
+  for (const { skill, list } of skillsMap) {
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const n = i + 1;
+      const id = `CLASE_12_${skill}_${String(n).padStart(2, '0')}`;
+      const audioObj = { segments: [{ text: item.spoken, lang: 'en', voiceGender: 'female' }] };
+      await prisma.exercise.create({
+        data: {
+          id, lessonId, skill, itemNumber: n, questionType: 'multiple_choice',
+          questionText: item.q, translationSentence: item.es, optionsJson: item.opts,
+          correctAnswer: item.ans, explanation: item.exp, points: 10, active: true,
+          audioTTS: audioObj as any,
+        },
+      });
+    }
   }
-  console.log(`🎉 50 ejercicios creados con audioTTS completo para CLASE_12`);
+  console.log(`🎉 50 ejercicios creados para CLASE_12 (Adverbios de Frecuencia) con audioTTS completo`);
 }
 
 main()
-  .catch((e) => {
-    console.error('❌ Error durante la siembra:', e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+  .catch((e) => { console.error('❌ Error durante la siembra:', e); process.exit(1); })
+  .finally(async () => { await prisma.$disconnect(); });

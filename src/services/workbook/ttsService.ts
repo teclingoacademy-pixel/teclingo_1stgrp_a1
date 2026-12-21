@@ -57,15 +57,99 @@ const stopCurrentAudioElement = () => {
 };
 
 /**
+ * Patrones de huecos/blanks usados en reactivos.
+ * Cubre: ___, ________, [___], [...], ..., …, [blank], {{blank}}, (blank), {blank}
+ */
+const BLANK_REGEX = /_{2,}(?:\s*_{2,})*|\[[\s._…-]*\]|\{[\s._…-]*\}|\.{3,}|…+|\((?:blank|espacio)\)/gi;
+
+/**
+ * Normaliza texto para TTS: colapsa espacios y limpia puntuación huérfana.
+ */
+const normalizeTtsWhitespace = (s: string): string =>
+  s
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([,.;:!?]){2,}/g, '$1')
+    .trim();
+
+/**
+ * Construye el texto que el TTS debe leer.
+ * - Reemplaza huecos/underscores por la respuesta correcta (si existe).
+ * - Si no hay respuesta, elimina los marcadores de hueco sin dejar basura.
+ * - Nunca devuelve "undefined"/"null" ni guiones bajos.
+ *
+ * Usar SIEMPRE este helper antes de llamar a playAudio() cuando el texto
+ * pueda contener blanks.
+ */
+export function buildSpokenPrompt(
+  optsOrText: { text?: string | null; answer?: string | null; fallbackText?: string | null } | string | null | undefined,
+  answerArg?: string | null,
+  fallbackArg?: string | null
+): string {
+  // Soporta ambas firmas:
+  //  - buildSpokenPrompt({ text, answer, fallbackText })  (uso interno)
+  //  - buildSpokenPrompt(text, answer)                     (compatibilidad)
+  const opts = (optsOrText && typeof optsOrText === 'object')
+    ? (optsOrText as { text?: string | null; answer?: string | null; fallbackText?: string | null })
+    : { text: (optsOrText as string | null | undefined), answer: answerArg, fallbackText: fallbackArg };
+
+  const raw = (opts.text ?? '').toString();
+  const answer = (opts.answer ?? '').toString().trim();
+  const fallback = (opts.fallbackText ?? '').toString().trim();
+
+  let out = raw;
+
+  // Quitar marcas de worksheet que no se deben leer
+  out = out.replace(/\*\*/g, '');
+  out = out.replace(/\/[^/]+\//g, '');
+
+  const hasBlank = BLANK_REGEX.test(out);
+  // reset lastIndex because of /g
+  BLANK_REGEX.lastIndex = 0;
+
+  if (hasBlank) {
+    if (answer) {
+      out = out.replace(BLANK_REGEX, answer);
+    } else {
+      // Sin respuesta: quitar el hueco y dejar la frase legible
+      out = out.replace(BLANK_REGEX, '');
+    }
+  }
+
+  // Limpieza final defensiva: cualquier underscore residual
+  out = out.replace(/_{1,}/g, ' ');
+  // Quitar marcadores literales residuales
+  out = out.replace(/\b(?:blank|null|undefined)\b/gi, '');
+
+  // Si al quitar paréntesis de instrucción ES quedaron artefactos tipo "Completa:"
+  // no los leemos aquí (la extracción se hace en el caller); solo normalizamos.
+  out = normalizeTtsWhitespace(out);
+
+  // Si quedó vacío (p. ej. el texto era solo "___"), usar fallback/answer
+  if (!out) {
+    const fb = answer || fallback;
+    return normalizeTtsWhitespace(fb.replace(/_{1,}/g, ' ').replace(/\*\*/g, ''));
+  }
+
+  return out;
+}
+
+/**
  * Limpia el texto: quita marcas de worksheet que no se deben leer.
+ * (Defensa de último nivel dentro del pipeline de TTS.)
  */
 const cleanSegment = (s: string): string =>
-  s
-    .replace(/\[\.\.\.\]/g, '')
-    .replace(/_{1,}(?:\s*_{1,})*/g, '')
-    .replace(/\/[^/]+\//g, '')
-    .replace(/\*\*/g, '') // quita bold markdown **...**
-    .trim();
+  normalizeTtsWhitespace(
+    s
+      .replace(/\[\.\.\.\]/g, '')
+      .replace(/\{[\s._…-]*\}/g, '')
+      .replace(/\((?:blank|espacio)\)/gi, '')
+      .replace(/_{1,}(?:\s*_{1,})*/g, ' ')
+      .replace(/\/[^/]+\//g, '')
+      .replace(/\*\*/g, '') // quita bold markdown **...**
+      .replace(/\.{3,}/g, '')
+      .replace(/…+/g, '')
+  );
 
 /**
  * Divide el texto en tramos bilingües:
@@ -443,8 +527,22 @@ export const playAudio = (
   const opts: PlayAudioOptions =
     typeof options === 'function' ? { onEnd: options } : options || {};
 
+  // DEFENSA GLOBAL: nunca leer huecos/underscores en voz alta.
+  // Los callers deben usar buildSpokenPrompt(text, answer) para INSERTAR la respuesta;
+  // esto solo evita que se filtren marcadores crudos al motor TTS.
+  const safeText = normalizeTtsWhitespace(
+    (text || '')
+      .replace(BLANK_REGEX, ' ')
+      .replace(/_{1,}/g, ' ')
+      .replace(/\b(?:blank|undefined|null)\b/gi, ' ')
+  );
+  if (!safeText) {
+    console.warn('TTS: Texto vacío o sin contenido reproducible.');
+    return;
+  }
+
   // FIX 2026-09-27: split bilingüe SIEMPRE (quotes = inglés, resto = español)
-  const segments = splitBilingual(text, opts.forceLang);
+  const segments = splitBilingual(safeText, opts.forceLang);
   if (segments.length === 0) {
     console.warn('TTS: Texto vacío o sin contenido reproducible.');
     return;

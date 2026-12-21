@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Volume2, VolumeX, CheckCircle2, AlertCircle, XCircle, Send, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import { apiUrl } from '@/services/apiConfig';
-import { playAudio, stopAudio, isValidEnglishForTTS } from '@/services/workbook/ttsService';
+import { playAudio, stopAudio, isValidEnglishForTTS, buildSpokenPrompt } from '@/services/workbook/ttsService';
 import { stopSpeech } from '@/utils/workbook/audioFeedback';
 
 /**
@@ -235,7 +235,13 @@ export const WritingExercise: React.FC<WritingExerciseProps> = ({
         <div className="mt-3 flex justify-center">
           <button
             type="button"
-            onClick={() => playAudio((reactivo.pregunta_texto || '').replace(/^[""]|[""]$/g, ''), { forceLang: promptLang === 'en' ? 'en-US' : 'es-MX' })}
+            onClick={() => {
+              const raw = (reactivo.pregunta_texto || '').replace(/^[""]|[""]$/g, '');
+              const spoken = promptLang === 'en'
+                ? buildSpokenPrompt({ text: raw, answer: reactivo.respuesta_correcta || '', fallbackText: englishTarget })
+                : raw;
+              playAudio(spoken, { forceLang: promptLang === 'en' ? 'en-US' : 'es-MX' });
+            }}
             className="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             title={promptLang === 'en' ? 'Escuchar enunciado en inglés' : 'Escuchar enunciado en español'}
           >

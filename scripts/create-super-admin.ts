@@ -1,8 +1,6 @@
 import 'dotenv/config';
 import crypto from 'crypto';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '../src/lib/prisma';
 
 async function main() {
   const email = String(process.argv[2] || '').toLowerCase().trim();

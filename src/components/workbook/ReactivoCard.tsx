@@ -19,7 +19,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircle2, AlertCircle, XCircle, ChevronRight, HelpCircle, BookOpen, Lightbulb, Volume2, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { stopSpeech } from '@/utils/workbook/audioFeedback';
-import { playAudio, stopAudio, isSpanishInstruction, isValidEnglishForTTS } from '@/services/workbook/ttsService';
+import { playAudio, stopAudio, isSpanishInstruction, isValidEnglishForTTS, buildSpokenPrompt } from '@/services/workbook/ttsService';
 import type { SheetTextoBaseRow } from '@/types/workbook/workbookRows';
 import { AudioControl } from './AudioControl';
 import { SpeakingExercise } from './SpeakingExercise';
@@ -184,12 +184,18 @@ export const ReactivoCard: React.FC<ReactivoCardProps> = ({
     // El componente WritingExercise maneja su propio audio (botones manuales).
     const skillLower = (reactivo.habilidad || '').toLowerCase();
     if (skillLower === 'writing') return '';
-    // 0. NUEVO (2026-09-25): Si el reactivo trae audioTTS desde Prisma, úsalo directamente.
-    //    Cubre LISTEN & SELECT, DICTATION, SHADOWING y cualquier tipo con audio explícito.
-    //    Formato esperado: { segments: [{ text: "...", lang: "en", voiceGender: "male" }] }
-    // ═══ FIX 2026-10-05: audioTTS PRIMERO y SIN procesar ═══
-    // Si Prisma ya trae el audio oficial, se devuelve tal cual (frase completa con artículos).
-    // No se le aplica cleanSegment ni sustituciones para no perder palabras cortas como "a"/"an"/"the".
+
+    const rawQuestion = reactivo.pregunta_texto || '';
+    const correctAnswer = (reactivo.respuesta_correcta || '').trim();
+    const blankRegex = /_{2,}(?:\s*_{2,})*|\[[\s._…-]*\]|\{[\s._…-]*\}|\.{3,}|…+|\((?:blank|espacio)\)/gi;
+    const hasBlank = () => {
+      blankRegex.lastIndex = 0;
+      return blankRegex.test(rawQuestion);
+    };
+
+    // 0. NUEVO (2026-09-25): Si el reactivo trae audioTTS desde Prisma, úsalo.
+    //    PERO: si el audio guardado trae huecos/underscores, se inserta la respuesta correcta
+    //    (buildSpokenPrompt NO quita artículos; solo reemplaza blanks y normaliza espacios).
     try {
       const raw = (reactivo as any).audioTTS;
       if (raw) {
@@ -198,13 +204,50 @@ export const ReactivoCard: React.FC<ReactivoCardProps> = ({
           const enSeg = parsed.segments.find((s: any) => s && typeof s.text === 'string' && (s.lang || '').startsWith('en'));
           const first = enSeg || parsed.segments[0];
           if (first && typeof first.text === 'string' && first.text.trim().length > 0) {
-            // ⚠️ NO llamar cleanSegment aquí: borra artículos de 1 letra.
-            return first.text.trim();
+            const ttsRaw = first.text.trim();
+            const ttsHasBlank = /_{2,}|\[[\s._…-]*\]|\{[\s._…-]*\}|\.{3,}|…+|\((?:blank|espacio)\)/i.test(ttsRaw);
+            if (ttsHasBlank) {
+              const spoken = buildSpokenPrompt({ text: ttsRaw, answer: correctAnswer, fallbackText: correctAnswer });
+              if (spoken) return spoken;
+            }
+            return ttsRaw;
           }
         }
       }
     } catch {
       // Fallback silencioso a la lógica original
+    }
+
+    // 0.1 REGLA GLOBAL: si hay hueco/underscore, leer la frase COMPLETA con la respuesta insertada.
+    //     Aplica a Grammar/Reading/Vocab/Use of English/etc. (no solo Listening).
+    if (hasBlank()) {
+      // Preferir la frase en inglés (entre comillas / sin instrucción ES / sin paréntesis ES)
+      let blankSource = rawQuestion;
+      const quotedBlank = blankSource.match(/["']([^"']*_{2,}[^"']*)["']/)
+        || blankSource.match(/["']([^"']*\[[\s._…-]*\][^"']*)["']/)
+        || blankSource.match(/["']([^"']*\.{3,}[^"']*)["']/);
+      if (quotedBlank && quotedBlank[1]) {
+        blankSource = quotedBlank[1];
+      } else {
+        // Quitar prefijos/instrucciones comunes y paréntesis en español
+        blankSource = blankSource
+          .replace(/^\s*(Audio|Question|Pregunta|Completa|Complete|Fill in the blank|Fill in|Write|Escribe|Selecciona|Select|Choose|Elige)[:\s]*/i, '')
+          .replace(/\s*\([^)]*\)\s*/g, ' ')
+          .trim();
+      }
+      let spoken = buildSpokenPrompt({ text: blankSource, answer: correctAnswer, fallbackText: correctAnswer });
+      // Fallback: si la extracción quedó rara, usar pregunta completa
+      if (!spoken || !isValidEnglishForTTS(spoken)) {
+        spoken = buildSpokenPrompt({ text: rawQuestion, answer: correctAnswer, fallbackText: correctAnswer });
+      }
+      const qTypeLower = (reactivo.tipo_pregunta || '').toLowerCase();
+      // Dictation/shadowing: repetir 2 veces para práctica auditiva
+      if ((qTypeLower === 'dictation' || qTypeLower === 'shadowing') && spoken && isValidEnglishForTTS(spoken)) {
+        return `${spoken}. ... ${spoken}.`;
+      }
+      if (spoken && isValidEnglishForTTS(spoken)) return spoken;
+      // Sin respuesta válida: devuelve limpio (sin underscores) para no leer "blank"
+      if (spoken) return spoken;
     }
 
     // 0.5 NUEVO (2026-09-25): Estrategia de MÁXIMO AUDIO para nivel A1.
@@ -262,9 +305,6 @@ export const ReactivoCard: React.FC<ReactivoCardProps> = ({
       }
     }
 
-    const rawQuestion = reactivo.pregunta_texto || '';
-    const correctAnswer = (reactivo.respuesta_correcta || '').trim();
-
     // 2. Lógica exclusiva para Listening Cloze:
     // Reemplaza ___ con respuesta_correcta para leer la oración completa (ej: "She is a teacher.")
     if (isListening) {
@@ -312,8 +352,6 @@ export const ReactivoCard: React.FC<ReactivoCardProps> = ({
       cleanSentence = quotedMatch[1].trim();
     }
 
-    const blankRegex = /_{1,}(?:\s*_{1,})*|\[_{1,}\]|\[\.\.\.\]|\.{3,}|\bblank\b/gi;
-
     // Si la oración contiene un espacio en blanco y tenemos respuesta correcta:
     // Reemplazar el espacio en blanco con la respuesta correcta (ej: "One ___ is here." -> "One child is here." o "One book is here.")
     if (cleanSentence && blankRegex.test(cleanSentence) && correctAnswer) {
@@ -346,17 +384,17 @@ export const ReactivoCard: React.FC<ReactivoCardProps> = ({
 
     // 5. Oración estándar en inglés
     if (cleanSentence && isValidEnglishForTTS(cleanSentence)) {
-      let text = cleanSentence
+      let textOut = cleanSentence
         .replace(/\s*(?:->|=>|→)\s*/g, '. ')
         .replace(/["']/g, '')
         .replace(/\s+/g, ' ')
         .trim();
-      return text;
+      return buildSpokenPrompt({ text: textOut, answer: correctAnswer });
     }
 
     // 6. Fallback a la respuesta correcta
     if (correctAnswer && isValidEnglishForTTS(correctAnswer)) {
-      return correctAnswer;
+      return buildSpokenPrompt({ text: correctAnswer, answer: correctAnswer });
     }
 
     return '';
