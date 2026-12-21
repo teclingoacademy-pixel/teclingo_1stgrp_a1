@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { 
   Sparkles, 
   Search, 
@@ -26,6 +26,9 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { GlassCard } from './GlassCard';
+import { useAppContext } from '../context/AppContext';
+import { apiUrl } from '../services/apiConfig';
+import { listarGruposIngles, obtenerMiembrosDeGrupo, obtenerAsistenciaGrupo } from '../services/identityService';
 
 interface StudentGradeData {
   id: string;
@@ -67,49 +70,6 @@ interface GroupMetrics {
   studentsInRisk: number;
   totalStudents: number;
 }
-
-const groupsList: GroupMetrics[] = [
-  {
-    id: 'GRP-SYS-4A',
-    name: 'Ing. Sistemas - 4º A',
-    career: 'Ingeniería en Sistemas Computacionales',
-    level: 'B1-Intermediate',
-    averageProgress: 82,
-    attendanceAvg: 94,
-    studentsInRisk: 2,
-    totalStudents: 8
-  },
-  {
-    id: 'GRP-IND-2B',
-    name: 'Ing. Industrial - 2º B',
-    career: 'Ingeniería Industrial',
-    level: 'A2-Elementary',
-    averageProgress: 75,
-    attendanceAvg: 88,
-    studentsInRisk: 5,
-    totalStudents: 6
-  },
-  {
-    id: 'GRP-CIV-1C',
-    name: 'Ing. Civil - 1º C',
-    career: 'Ingeniería Civil',
-    level: 'A1-Beginner',
-    averageProgress: 68,
-    attendanceAvg: 81,
-    studentsInRisk: 4,
-    totalStudents: 5
-  },
-  {
-    id: 'GRP-ADM-3A',
-    name: 'Lic. Administración - 3º A',
-    career: 'Licenciatura en Administración',
-    level: 'B2-Upper Intermediate',
-    averageProgress: 89,
-    attendanceAvg: 96,
-    studentsInRisk: 1,
-    totalStudents: 7
-  }
-];
 
 const initialStudentsGrades: Record<string, StudentGradeData[]> = {
   'GRP-SYS-4A': [
@@ -306,8 +266,11 @@ const initialStudentsGrades: Record<string, StudentGradeData[]> = {
 };
 
 export function TeacherGrades() {
-  const [selectedGroupId, setSelectedGroupId] = useState<string>('GRP-SYS-4A');
-  const [gradesData, setGradesData] = useState<Record<string, StudentGradeData[]>>(initialStudentsGrades);
+  const { userEmail } = useAppContext();
+  const [groupsList, setGroupsList] = useState<GroupMetrics[]>([]);
+  const [selectedGroupId, setSelectedGroupId] = useState<string>('');
+  const [gradesData, setGradesData] = useState<Record<string, StudentGradeData[]>>({});
+  const [loadingGrades, setLoadingGrades] = useState(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [layoutMode, setLayoutMode] = useState<'grid' | 'cards'>('grid');
   const [riskFilter, setRiskFilter] = useState<'ALL' | 'SAFE' | 'WARNING' | 'CRITICAL'>('ALL');
@@ -316,8 +279,138 @@ export function TeacherGrades() {
   // Drawer Auditoría State
   const [selectedStudentForAudit, setSelectedStudentForAudit] = useState<StudentGradeData | null>(null);
 
+  useEffect(() => {
+    if (!userEmail) {
+      setLoadingGrades(false);
+      return;
+    }
+    let cancelled = false;
+
+    const loadRealGrades = async () => {
+      setLoadingGrades(true);
+      try {
+        const groups = await listarGruposIngles(userEmail);
+        const nextGrades: Record<string, StudentGradeData[]> = {};
+        const nextMetrics: GroupMetrics[] = [];
+
+        for (const group of groups) {
+          const groupId = group.grupo_id;
+          const members = await obtenerMiembrosDeGrupo(userEmail, groupId);
+          const attendance = await obtenerAsistenciaGrupo(userEmail, groupId);
+
+          const students: StudentGradeData[] = [];
+          const lessonProgress: number[] = [];
+          let totalAttendance = 0;
+
+          for (const member of members) {
+            const progressResp = await fetch(
+              apiUrl('/api/progress/summary') + '?email=' + encodeURIComponent(member.email)
+            );
+            const progressJson = await progressResp.json().catch(() => null);
+            const progressData = progressJson?.success ? progressJson.data || {} : {};
+            const bySkill = progressJson?.bySkill || {};
+
+            const lessons = Object.values(progressData) as Array<{ porcentaje_avance?: number }>;
+            const averageLesson = lessons.length
+              ? Math.round(lessons.reduce((sum, lesson) => sum + Number(lesson.porcentaje_avance || 0), 0) / lessons.length)
+              : 0;
+            lessonProgress.push(averageLesson);
+
+            const memberAttendance = attendance.filter(record => record.user_id === member.user_id);
+            const presentCount = memberAttendance.filter(record =>
+              record.estado === 'PRESENTE' || record.estado === 'RETRASO'
+            ).length;
+            const attendancePercent = memberAttendance.length
+              ? Math.round((presentCount / memberAttendance.length) * 100)
+              : 0;
+            totalAttendance += attendancePercent;
+
+            const skillScore = (key: string) => {
+              const raw = Number(bySkill?.[key]?.percent || 0);
+              return Math.round(raw / 10 * 10) / 10;
+            };
+            const scores = {
+              speaking: skillScore('SPEAKING'),
+              listening: skillScore('LISTENING'),
+              reading: skillScore('READING'),
+              writing: skillScore('WRITING'),
+              grammar: skillScore('GRAMMAR'),
+            };
+            const aiProposed = Number((
+              (scores.speaking + scores.listening + scores.reading + scores.writing + scores.grammar) / 5
+            ).toFixed(1));
+            const riskStatus: StudentGradeData['riskStatus'] =
+              aiProposed < 6.5 ? 'CRITICAL' : aiProposed < 7.6 ? 'WARNING' : 'SAFE';
+
+            students.push({
+              id: member.numero_control || member.user_id,
+              name: member.nombre || member.email,
+              controlClass: group.nombre || group.grupo,
+              photo: member.avatar || '',
+              scores,
+              manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
+              aiProposed,
+              riskStatus,
+              aiBreakdown: {
+                speaking: `${scores.speaking}/10 según el progreso real de Speaking.`,
+                listening: `${scores.listening}/10 según el progreso real de Listening.`,
+                readingWriting: `Reading ${scores.reading}/10 y Writing ${scores.writing}/10 según el progreso real.`,
+                attendance: `${attendancePercent}% de asistencia en registros reales del grupo.`,
+                consistency: `${averageLesson}% de avance promedio en las lecciones ejecutadas.`,
+              },
+            });
+          }
+
+          const averageProgress = lessonProgress.length
+            ? Math.round(lessonProgress.reduce((sum, value) => sum + value, 0) / lessonProgress.length)
+            : 0;
+          const attendanceAvg = students.length
+            ? Math.round(totalAttendance / students.length)
+            : 0;
+          const studentsInRisk = students.filter(student => student.riskStatus !== 'SAFE').length;
+
+          nextGrades[groupId] = students;
+          nextMetrics.push({
+            id: groupId,
+            name: group.nombre || `Grupo ${group.grupo}`,
+            career: group.carrera || 'Inglés',
+            level: group.nivel || 'A1',
+            averageProgress,
+            attendanceAvg,
+            studentsInRisk,
+            totalStudents: students.length,
+          });
+        }
+
+        if (!cancelled) {
+          setGradesData(nextGrades);
+          setGroupsList(nextMetrics);
+          setSelectedGroupId(previous => previous && nextMetrics.some(group => group.id === previous)
+            ? previous
+            : (nextMetrics[0]?.id || ''));
+        }
+      } catch (error) {
+        console.warn('[TeacherGrades] Error loading real grades:', error);
+      } finally {
+        if (!cancelled) setLoadingGrades(false);
+      }
+    };
+
+    loadRealGrades();
+    return () => { cancelled = true; };
+  }, [userEmail]);
+
   // Helper values
-  const currentGroup = groupsList.find(g => g.id === selectedGroupId) || groupsList[0];
+  const currentGroup = groupsList.find(g => g.id === selectedGroupId) || groupsList[0] || {
+    id: '',
+    name: 'Sin grupos asignados',
+    career: 'Sin datos',
+    level: 'A1',
+    averageProgress: 0,
+    attendanceAvg: 0,
+    studentsInRisk: 0,
+    totalStudents: 0,
+  };
   const studentsOfCurrentGroup = gradesData[selectedGroupId] || [];
 
   // Filter student grades
@@ -624,11 +717,17 @@ export function TeacherGrades() {
                     <tr key={student.id} className="hover:bg-white/[0.01] transition-all group">
                       <td className="py-4 flex items-center gap-3">
                         <div className="relative">
-                          <img 
-                            src={student.photo} 
-                            className="w-9 h-9 rounded-xl object-cover border border-white/10" 
-                            alt={student.name} 
-                          />
+                          {student.photo ? (
+                            <img
+                              src={student.photo}
+                              className="w-9 h-9 rounded-xl object-cover border border-white/10"
+                              alt={student.name}
+                            />
+                          ) : (
+                            <div className="w-9 h-9 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-[8px] font-black text-white/60">
+                              {student.name.split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'AL'}
+                            </div>
+                          )}
                           <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-[3px] border-[#061a1a] flex items-center justify-center ${
                             student.riskStatus === 'SAFE' ? 'bg-[#4ADE80]' : student.riskStatus === 'WARNING' ? 'bg-amber-400' : 'bg-red-400'
                           }`} />
@@ -850,11 +949,17 @@ export function TeacherGrades() {
                     <div className="flex items-center justify-between gap-4 mb-5 pb-4 border-b border-white/5">
                       <div className="flex items-center gap-3">
                         <div className="relative">
-                          <img 
-                            src={student.photo} 
-                            className="w-10 h-10 rounded-xl object-cover border border-white/10" 
-                            alt={student.name} 
-                          />
+                          {student.photo ? (
+                            <img
+                              src={student.photo}
+                              className="w-10 h-10 rounded-xl object-cover border border-white/10"
+                              alt={student.name}
+                            />
+                          ) : (
+                            <div className="w-10 h-10 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-[9px] font-black text-white/60">
+                              {student.name.split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'AL'}
+                            </div>
+                          )}
                           <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-[3px] border-[#061a1a] flex items-center justify-center ${
                             student.riskStatus === 'SAFE' ? 'bg-[#4ADE80]' : student.riskStatus === 'WARNING' ? 'bg-amber-400' : 'bg-red-400'
                           }`} />

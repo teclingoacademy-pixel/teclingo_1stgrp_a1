@@ -157,7 +157,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
             id: m.user_id,
             name: m.nombre || m.email,
             present: false,
-            photo: `https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop`
+            photo: m.avatar || ''
           }));
           
           // Parse schedule from sesiones
@@ -714,7 +714,13 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                           {activeGroup.students.map((a) => (
                             <div key={a.id} className="relative group">
                               <div className={`w-full aspect-square rounded-xl md:rounded-2xl border-2 p-0.5 md:p-1 transition-all ${a.present ? 'border-[#4ADE80]' : 'border-white/5'}`}>
-                                  <img src={a.photo} className={`w-full h-full rounded-lg md:rounded-xl object-cover ${a.present ? 'opacity-100' : 'opacity-20'}`} alt="" />
+                                  {a.photo ? (
+                                    <img src={a.photo} className="w-full h-full rounded-lg md:rounded-xl object-cover" alt={a.name} />
+                                  ) : (
+                                    <div className="w-full h-full rounded-lg md:rounded-xl bg-white/5 flex items-center justify-center text-white/60 text-xs font-black">
+                                      {a.name.split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'AL'}
+                                    </div>
+                                  )}
                               </div>
                               {a.present && (
                                 <div className="absolute -top-1 -right-1 w-4 h-4 bg-[#4ADE80] rounded-full border-2 border-[#061a1a] flex items-center justify-center text-[10px] font-black">
