@@ -42,7 +42,7 @@ interface StudentRecord {
   id: string;
   name: string;
   email: string;
-  photo: string;
+  photo?: string;
 }
 
 export function GroupManagement({ onTakeAttendance }: { onTakeAttendance?: (group: string) => void }) {
@@ -217,7 +217,7 @@ export function GroupManagement({ onTakeAttendance }: { onTakeAttendance?: (grou
       id: userId,
       name: member?.nombre || userId,
       email: member?.email || '',
-      photo: `https://i.pravatar.cc/150?u=${userId}`,
+      photo: member?.avatar || undefined,
     };
   };
 
@@ -610,11 +610,17 @@ export function GroupManagement({ onTakeAttendance }: { onTakeAttendance?: (grou
                         >
                           <div className="flex items-center gap-5 shrink-0">
                             <div className="relative">
-                              <img
-                                src={student.photo}
-                                className={`w-14 h-14 rounded-full object-cover border-2 p-0.5 transition-all duration-300 ${statusBadgeConfig.ring}`}
-                                alt={student.name}
-                              />
+                              {student.photo ? (
+                                <img
+                                  src={student.photo}
+                                  className={`w-14 h-14 rounded-full object-cover border-2 p-0.5 transition-all duration-300 ${statusBadgeConfig.ring}`}
+                                  alt={student.name}
+                                />
+                              ) : (
+                                <div className={`w-14 h-14 rounded-full border-2 p-0.5 transition-all duration-300 flex items-center justify-center bg-white/5 text-white/70 text-sm font-black ${statusBadgeConfig.ring}`}>
+                                  {student.name.split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'AL'}
+                                </div>
+                              )}
                             </div>
 
                             <div className="space-y-1">
@@ -738,11 +744,17 @@ export function GroupManagement({ onTakeAttendance }: { onTakeAttendance?: (grou
                             <tr key={member.user_id} className="hover:bg-gray-900/40 transition-colors group">
                               <td className="py-3 px-6">
                                 <div className="flex items-center gap-3">
-                                  <img
-                                    src={student.photo}
-                                    className="w-8 h-8 rounded-full object-cover border border-white/10 shrink-0"
-                                    alt={student.name}
-                                  />
+                                  {student.photo ? (
+                                    <img
+                                      src={student.photo}
+                                      className="w-8 h-8 rounded-full object-cover border border-white/10 shrink-0"
+                                      alt={student.name}
+                                    />
+                                  ) : (
+                                    <div className="w-8 h-8 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-[8px] font-black text-white/60 shrink-0">
+                                      {student.name.split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join('') || 'AL'}
+                                    </div>
+                                  )}
                                   <span className="font-bold text-white group-hover:text-[#4ADE80] transition-colors uppercase tracking-tight text-xs leading-none">
                                     {student.name}
                                   </span>
