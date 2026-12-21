@@ -41,7 +41,6 @@ export function useAnalytics(userId: string | null | undefined): void {
     startedRef.current = true;
     startSession(userId).then((sid) => {
       if (sid) {
-        console.log('[analytics] Sesion iniciada:', sid);
         // Registrar page_view inicial
         trackEvent(userId, 'page_view', { path: window.location.pathname });
       }

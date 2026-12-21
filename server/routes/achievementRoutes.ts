@@ -17,6 +17,21 @@ async function getRoleByEmail(email: string) {
   };
 }
 
+async function getInstitutionCodeByEmail(email: string): Promise<string | null> {
+  if (!email) return null;
+  const user = await prisma.user.findUnique({
+    where: { email: email.toLowerCase().trim() },
+    include: { directorProfile: true, teacherProfile: true, studentProfile: true },
+  });
+  if (!user) return null;
+  return (
+    user.directorProfile?.institutionCode ||
+    user.teacherProfile?.institutionCode ||
+    user.studentProfile?.institutionCode ||
+    null
+  );
+}
+
 function mapAchievement(record: any) {
   return {
     id: record.id,
@@ -100,6 +115,31 @@ router.post('/achievements', async (req: Request, res: Response) => {
       },
       include: { user: { select: { email: true, name: true } } },
     });
+
+    // Publicar felicitación en el calendario institucional (visible para el alumno)
+    try {
+      const inst = (await getInstitutionCodeByEmail(granter.email)) || (await getInstitutionCodeByEmail(student.email));
+      if (inst) {
+        const now = new Date();
+        const studentLabel = student.name || student.email;
+        await prisma.calendarEvent.create({
+          data: {
+            day: now.getDate(),
+            month: now.getMonth() + 1,
+            year: now.getFullYear(),
+            title: `FELICITACIÓN: ${String(body.title).toUpperCase()}`,
+            type: 'TECLINGO',
+            description: `Reconocimiento otorgado a ${studentLabel}: ${String(body.description || '')}`.slice(0, 500),
+            time: '',
+            visibility: 'ALUMNO,DOCENTE',
+            createdBy: granter.email,
+            institutionCode: inst,
+          },
+        });
+      }
+    } catch (calErr) {
+      console.warn('[achievements/create] No se pudo publicar en calendario:', calErr);
+    }
 
     res.json({ success: true, data: mapAchievement(record) });
   } catch (error) {

@@ -108,14 +108,12 @@ export function AchievementWall() {
       try {
         if (userEmail) {
           const records = await obtenerLogrosDelAlumno(userEmail);
-          if (records.length > 0) {
-            setList(records.map((item) => ({ ...item, icon: iconFromName(item.iconName) })));
-            return;
-          }
+          setList(records.map((item) => ({ ...item, icon: iconFromName(item.iconName) })));
+          return;
         }
 
         const saved = localStorage.getItem('library_student_achievements');
-        const rawList: any[] = saved ? JSON.parse(saved) : defaultMockAchievements;
+        const rawList: any[] = saved ? JSON.parse(saved) : [];
         const seen = new Set<string>();
         const uniqueList = rawList.map((item) => {
           let id = item.id;

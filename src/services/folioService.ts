@@ -83,7 +83,6 @@ function getUserEmail(): string {
 }
 
 async function postAlFolio(payload: Record<string, unknown>, timeoutMs = 12000): Promise<any> {
-  console.log(`[Folio MOCK] action=${payload.action} — datos van a PostgreSQL`);
   return { ok: true, folios: [] };
 }
 
