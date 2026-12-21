@@ -1358,6 +1358,7 @@ export async function obtenerAsistenciaGrupo(
 ): Promise<RegistroAsistenciaBackend[]> {
   try {
     const params = new URLSearchParams();
+    params.set('email', email.toLowerCase().trim());
     if (fecha) params.set('fecha', fecha);
     const qs = params.toString();
     const resp = await fetch(`${LOCAL_API_URL}/api/attendance/${encodeURIComponent(grupoId)}${qs ? '?' + qs : ''}`);

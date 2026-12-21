@@ -1270,7 +1270,8 @@ app.post("/api/attendance", async (req: Request, res: Response) => {
 app.get("/api/attendance/:grupoId", async (req: Request, res: Response) => {
   try {
     const { grupoId } = req.params;
-    const email = String(req.query.email || '').toLowerCase().trim();
+    const authEmail = (req as Request & { auth?: { email?: string } }).auth?.email || '';
+    const email = String(req.query.email || authEmail).toLowerCase().trim();
     const ctx = await getUserRole(email);
     if (!ctx) return res.status(403).json({ ok: false, error: "email_requerido" });
 

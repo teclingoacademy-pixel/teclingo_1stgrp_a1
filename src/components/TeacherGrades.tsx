@@ -71,205 +71,12 @@ interface GroupMetrics {
   totalStudents: number;
 }
 
-const initialStudentsGrades: Record<string, StudentGradeData[]> = {
-  'GRP-SYS-4A': [
-    {
-      id: 'STU-001',
-      name: 'JEAN PÉREZ',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop',
-      scores: { speaking: 8.5, listening: 9.0, reading: 8.0, writing: 8.8, grammar: 8.2 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 8.5,
-      riskStatus: 'SAFE',
-      aiBreakdown: {
-        speaking: 'Completó 12 prácticas en Lab IA. Presenta una mejora del 15% en fluidez. Sigue arrastrando errores menores en pronunciación de verbos regulares en pasado (-ed).',
-        listening: '100% de acierto en los ejercicios de comprensión auditiva del Libro Virtual. Capta estructuras complejas y acentos variados sin dificultad.',
-        readingWriting: 'Entregó las 4 tareas de la plataforma. La IA detectó uso de vocabulario avanzado en su último ensayo, con fallas leves en estructura de párrafos.',
-        attendance: '95% de asistencia registrada en el Data Lake. Puntualidad impecable en check-ins de clase presencial.',
-        consistency: 'Ritmo de estudio constante. Activo principalmente los martes y jueves en plataforma sincrónica.'
-      }
-    },
-    {
-      id: 'STU-002',
-      name: 'MARÍA GARCÍA',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop',
-      scores: { speaking: 9.3, listening: 9.5, reading: 9.1, writing: 9.4, grammar: 9.0 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 9.3,
-      riskStatus: 'SAFE',
-      aiBreakdown: {
-        speaking: 'Fluidez nativa excepcional en discusiones de grupo de sistemas. Vocabulario técnico robusto asignado de forma proactiva.',
-        listening: 'Comprensión auditiva del 100% en audios de velocidad nativa acelerada (1.2x).',
-        readingWriting: 'Estilo de redacción coherente, uso sofisticado de nexos y oraciones subordinadas. Evaluaciones directas al 9.4.',
-        attendance: '98% de asistencia general. Solo una inasistencia justificada institucionalmente.',
-        consistency: 'Hábitos diarios excelentes. Completa lecciones diarias de forma consistente antes del mediodía.'
-      }
-    },
-    {
-      id: 'STU-003',
-      name: 'LUIS MARTÍNEZ',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop',
-      scores: { speaking: 5.8, listening: 6.2, reading: 6.8, writing: 5.5, grammar: 6.0 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 6.1,
-      riskStatus: 'CRITICAL',
-      aiBreakdown: {
-        speaking: 'Dificultad severa para entablar diálogos interactivos de nivel intermedio. Falta de práctica en la herramienta de IA (solo 1 de 12 sesiones realizadas).',
-        listening: 'Comprensión promedio baja en audios del Libro Virtual. Requiere repeticiones múltiples para captar palabras clave.',
-        readingWriting: 'Solo entregó 1 de 4 tareas de redacción. Errores sistemáticos en concordancia sujeto-verbo y tiempo futuro.',
-        attendance: '74% de asistencia. Acumula 4 retardos y 3 faltas en las últimas dos semanas.',
-        consistency: 'Baja actividad general. Solo accede a la plataforma minutos antes del límite de entrega.'
-      }
-    },
-    {
-      id: 'STU-004',
-      name: 'ANA SÁNCHEZ',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop',
-      scores: { speaking: 7.2, listening: 8.0, reading: 7.5, writing: 7.0, grammar: 7.6 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 7.5,
-      riskStatus: 'WARNING',
-      aiBreakdown: {
-        speaking: 'Nivel medio. Buena entonación pero vocabulario limitado. Muestra timidez al usar el feedback conversacional en tiempo real.',
-        listening: 'Nivel estable. Responde con soltura preguntas de opción múltiple, aunque flaquea en ejercicios de dictado libre.',
-        readingWriting: 'Entregó 3 de 4 ensayos. Ortografía aceptable, pero abusa de traductores automatizados en frases coloquiales.',
-        attendance: '85% de asistencia. Frecuentes salidas anticipadas reportadas por el sistema QR.',
-        consistency: 'Rachas discontinuas. Estudia intensamente los domingos por la noche.'
-      }
-    },
-    {
-      id: 'STU-005',
-      name: 'PEDRO RODRÍGUEZ',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop',
-      scores: { speaking: 8.0, listening: 8.2, reading: 7.9, writing: 8.0, grammar: 8.1 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 8.0,
-      riskStatus: 'SAFE',
-      aiBreakdown: {
-        speaking: 'Buen ritmo. Logra expresarse de forma coherente en temas informales. Se sugiere forzar interacciones técnicas sobre software.',
-        listening: '82% de aciertos generales en el simulador de comprensión de Teclingo.',
-        readingWriting: 'Cumplió con todas las entregas. Gramática prolija pero con redacción un tanto robótica y formal.',
-        attendance: '92% de asistencia. Puntualidad constante en bitácoras físicas y virtuales.',
-        consistency: 'Estudio balanceado. Horarios de estudio estables de lunes a miércoles.'
-      }
-    },
-    {
-      id: 'STU-006',
-      name: 'SOFÍA LÓPEZ',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop',
-      scores: { speaking: 7.8, listening: 7.4, reading: 8.2, writing: 7.5, grammar: 7.8 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 7.7,
-      riskStatus: 'SAFE',
-      aiBreakdown: {
-        speaking: 'Dominio intermedio en fonética. Participante activa en roleplays dinámicos guiados por el docente.',
-        listening: 'Comprensión correcta en diálogos normales. Requiere apoyo adicional en jerga o modismos regionales.',
-        readingWriting: 'Entrega en tiempo. Demuestra excelente comprensión lectora en resúmenes técnicos.',
-        attendance: '90% de asistencia. Cumple con el pase diario interactivo QR de manera diligente.',
-        consistency: 'Regular. Registra actividad constante los lunes y viernes.'
-      }
-    },
-    {
-      id: 'STU-007',
-      name: 'HÉCTOR VALENZUELA',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop',
-      scores: { speaking: 6.9, listening: 7.0, reading: 6.5, writing: 6.8, grammar: 6.4 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 6.7,
-      riskStatus: 'WARNING',
-      aiBreakdown: {
-        speaking: 'Muestra dificultad en articulación espontánea y fluida. Se sugiere asignar más diálogos cortos interactivos.',
-        listening: 'Habilidades de comprensión receptiva justas en conversaciones de nivel B1.',
-        readingWriting: 'Escritura simplificada. Utiliza estructuras gramaticales de nivel muy básico.',
-        attendance: '80% de asistencia. Un par de faltas no justificadas durante las prácticas.',
-        consistency: 'Poco constante. Pérdida notable de ritmo los fines de semana.'
-      }
-    },
-    {
-      id: 'STU-008',
-      name: 'ELENA DÍAZ',
-      controlClass: 'Ing. Sistemas - 4º A',
-      photo: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop',
-      scores: { speaking: 8.8, listening: 8.9, reading: 8.6, writing: 8.7, grammar: 8.4 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 8.7,
-      riskStatus: 'SAFE',
-      aiBreakdown: {
-        speaking: 'Excelente soltura e ingenio expresivo. Esfuerzo ejemplar en el laboratorio virtual de pronunciación.',
-        listening: 'Gran agudeza auditiva. Identifica rápidamente ideas principales e intenciones implícitas en audios rápidos.',
-        readingWriting: 'Excelente redacción de ensayos. Manejo correcto de tiempos progresivos y modales.',
-        attendance: '94% de asistencia grupal registrada.',
-        consistency: 'Ritmo estable de autoaprendizaje. Acceso diario de 30 minutos promedio en plataforma.'
-      }
-    }
-  ],
-  'GRP-IND-2B': [
-    {
-      id: 'STU-101',
-      name: 'ROBERTO GÓMEZ',
-      controlClass: 'Ing. Industrial - 2º B',
-      photo: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150&h=150&fit=crop',
-      scores: { speaking: 7.5, listening: 7.8, reading: 8.0, writing: 7.2, grammar: 7.4 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 7.6,
-      riskStatus: 'SAFE',
-      aiBreakdown: {
-        speaking: 'Fluidez acorde para el nivel elemental A2. Diálogo estructurado en oraciones cortas con pausas normales.',
-        listening: 'Comprensión correcta de audios sencillos con soporte visual en el Libro Virtual de Industrial.',
-        readingWriting: 'Escribe descripciones claras de procesos fabriles. Vocabulario básico bien cimentado.',
-        attendance: '90% de asistencia.',
-        consistency: 'Consistencia media en la realización de cuestionarios semanales de gramática.'
-      }
-    },
-    {
-      id: 'STU-102',
-      name: 'EMILY WEBER',
-      controlClass: 'Ing. Industrial - 2º B',
-      photo: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop',
-      scores: { speaking: 8.8, listening: 8.6, reading: 9.0, writing: 8.5, grammar: 8.7 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 8.7,
-      riskStatus: 'SAFE',
-      aiBreakdown: {
-        speaking: 'Muy participativa. Su fluidez y vocabulario superan el estándar grupal del segundo semestre.',
-        listening: 'Captura el sentido global de conversaciones rápidamente. Responde con soltura.',
-        readingWriting: 'Excelente gramática y orden. Sabe estructurar reportes de inventario y diagramas en inglés.',
-        attendance: '96% de asistencias.',
-        consistency: 'Gran compromiso de autogestión diaria. 15 horas mensuales totales en plataforma de tutorías.'
-      }
-    },
-    {
-      id: 'STU-103',
-      name: 'ALBERTO JUÁREZ',
-      controlClass: 'Ing. Industrial - 2º B',
-      photo: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop',
-      scores: { speaking: 5.0, listening: 5.5, reading: 6.0, writing: 4.8, grammar: 5.2 },
-      manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
-      aiProposed: 5.3,
-      riskStatus: 'CRITICAL',
-      aiBreakdown: {
-        speaking: 'Inhabilidad parcial para entablar las oraciones básicas requeridas en A2. No utiliza los audios auxiliares intermitentes.',
-        listening: 'Puntajes críticamente bajos en evaluaciones periódicas del Libro Virtual. No interactúa libremente.',
-        readingWriting: 'Tareas incompletas o idénticas a traductores en línea sin edición propia.',
-        attendance: '78% de asistencia virtual y presencial en los módulos.',
-        consistency: 'Estudio de último minuto con picos de estrés marcados de forma negativa.'
-      }
-    }
-  ]
-};
-
 export function TeacherGrades() {
   const { userEmail } = useAppContext();
   const [groupsList, setGroupsList] = useState<GroupMetrics[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState<string>('');
   const [gradesData, setGradesData] = useState<Record<string, StudentGradeData[]>>({});
+  const [baselineGradesData, setBaselineGradesData] = useState<Record<string, StudentGradeData[]>>({});
   const [loadingGrades, setLoadingGrades] = useState(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [layoutMode, setLayoutMode] = useState<'grid' | 'cards'>('grid');
@@ -383,6 +190,7 @@ export function TeacherGrades() {
         }
 
         if (!cancelled) {
+          setBaselineGradesData(nextGrades);
           setGradesData(nextGrades);
           setGroupsList(nextMetrics);
           setSelectedGroupId(previous => previous && nextMetrics.some(group => group.id === previous)
@@ -471,8 +279,7 @@ export function TeacherGrades() {
 
   // Reset override back to AI Suggestion
   const handleResetOverride = (studentId: string, skill: keyof StudentGradeData['scores']) => {
-    // find original suggested value
-    const originalPre = initialStudentsGrades[selectedGroupId]?.find(s => s.id === studentId);
+    const originalPre = baselineGradesData[selectedGroupId]?.find(s => s.id === studentId);
     if (!originalPre) return;
 
     const originalSuggestedScore = originalPre.scores[skill];
@@ -555,7 +362,19 @@ export function TeacherGrades() {
 
       {/* 1. Vista General: Ponderado por Grupos */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {groupsList.map((group) => {
+        {loadingGrades ? (
+          <div className="col-span-full py-10 text-center rounded-[2rem] border border-white/5 bg-white/[0.02]">
+            <p className="text-white/40 text-[9px] font-black uppercase tracking-[0.3em] animate-pulse">
+              Cargando grupos CLE reales...
+            </p>
+          </div>
+        ) : groupsList.length === 0 ? (
+          <div className="col-span-full py-10 text-center rounded-[2rem] border border-dashed border-white/10">
+            <p className="text-white/50 text-[10px] font-black uppercase tracking-widest">
+              No hay grupos CLE activos asignados a este docente
+            </p>
+          </div>
+        ) : groupsList.map((group) => {
           const isSelected = selectedGroupId === group.id;
           return (
             <div 
