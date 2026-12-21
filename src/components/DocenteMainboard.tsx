@@ -197,6 +197,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
   const [isScanning, setIsScanning] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [selectedGroupForAttendance, setSelectedGroupForAttendance] = useState<string | null>(null);
+  const [isLiveMonitorExpanded, setIsLiveMonitorExpanded] = useState(false);
 
   const handleNavigateToFullChat = (userId: string) => {
     setTargetChatId(userId);
@@ -710,8 +711,26 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                   {/* Monitor de Asistencia Live */}
                   <div className="col-span-1 md:col-span-2 lg:col-span-4">
                     <GlassCard title="Monitor en Vivo" icon={Users} accent={isAutoScheduleMode ? "green" : "cyan"}>
-                      <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-4 gap-3 md:gap-4 mb-6">
-                          {activeGroup.students.map((a) => (
+                      <div className="mb-5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-[8px] font-black uppercase tracking-widest text-white/30 shrink-0">Grupo:</span>
+                          <select
+                            value={String(currentGroupIdx)}
+                            onChange={(e) => setCurrentGroupIdx(Number(e.target.value))}
+                            className="min-w-0 max-w-[240px] flex-1 bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 text-[9px] font-black uppercase tracking-wider text-white outline-none focus:border-[#4ADE80]"
+                          >
+                            {groups.length === 0 && <option value="0">Sin grupos</option>}
+                            {groups.map((groupItem, gIdx) => (
+                              <option key={`live-${groupItem.id}`} value={gIdx} className="bg-[#0b1219]">
+                                {groupItem.id} — {groupItem.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <span className="text-[8px] font-mono font-black text-white/40 shrink-0">{totalStudentsCount} ALUM.</span>
+                      </div>
+                      <div className={`grid gap-3 md:gap-4 mb-6 ${isLiveMonitorExpanded ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6' : 'grid-cols-4 sm:grid-cols-4 md:grid-cols-4'}`}>
+                          {(isLiveMonitorExpanded ? activeGroup?.students || [] : (activeGroup?.students || []).slice(0, 8)).map((a) => (
                             <div key={a.id} className="relative group">
                               <div className={`w-full aspect-square rounded-xl md:rounded-2xl border-2 p-0.5 md:p-1 transition-all ${a.present ? 'border-[#4ADE80]' : 'border-white/5'}`}>
                                   {a.photo ? (
@@ -731,9 +750,17 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                             </div>
                           ))}
                       </div>
-                      <div className="pt-4 border-t border-white/5 flex items-center justify-between">
+                      {!activeGroup && (
+                        <p className="py-8 text-center text-[9px] font-black uppercase tracking-widest text-white/30">No hay grupos disponibles</p>
+                      )}
+                      <div className="pt-4 border-t border-white/5 flex items-center justify-between gap-3">
                           <span className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em]">Puntualidad de Sesión: {Math.round((presentCount / (totalStudentsCount || 1)) * 100)}%</span>
-                          <button className="text-[8px] font-black text-[#4ADE80] uppercase tracking-widest hover:underline">Ver Todos</button>
+                          <button
+                            onClick={() => setIsLiveMonitorExpanded((prev) => !prev)}
+                            className="text-[8px] font-black text-[#4ADE80] uppercase tracking-widest hover:underline shrink-0"
+                          >
+                            {isLiveMonitorExpanded ? 'Ver Menos' : 'Ver Todos'}
+                          </button>
                       </div>
                     </GlassCard>
                   </div>
