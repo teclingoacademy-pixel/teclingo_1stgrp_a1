@@ -6,16 +6,16 @@ import { spawn } from 'child_process';
 import helmet from "helmet";
 import cors from "cors";
 import crypto from "crypto";
-import contentRoutes from "./api/contentRoutes";
-import aiRoutes from "./api/aiRoutes";
-import toolRoutes from "./api/toolRoutes";
-import presentationRoutes from "./api/presentationRoutes";
-import pronunciationRoutes from "./api/pronunciationRoutes";
-import analyticsRoutes from "./api/analyticsRoutes";
-import notificationRoutes from "./api/notificationRoutes";
-import achievementRoutes from "./api/achievementRoutes";
-import { createPassRouter } from "./api/passRoutes";
-import { bearerToken, createSessionToken, isSuperAdminEmail, verifySessionToken } from "./api/authSession";
+import contentRoutes from "./server/routes/contentRoutes";
+import aiRoutes from "./server/routes/aiRoutes";
+import toolRoutes from "./server/routes/toolRoutes";
+import presentationRoutes from "./server/routes/presentationRoutes";
+import pronunciationRoutes from "./server/routes/pronunciationRoutes";
+import analyticsRoutes from "./server/routes/analyticsRoutes";
+import notificationRoutes from "./server/routes/notificationRoutes";
+import achievementRoutes from "./server/routes/achievementRoutes";
+import { createPassRouter } from "./server/routes/passRoutes";
+import { bearerToken, createSessionToken, isSuperAdminEmail, verifySessionToken } from "./server/routes/authSession";
 import { OAuth2Client } from "google-auth-library";
 import { prisma } from './src/lib/prisma';
 const app = express();
@@ -1225,7 +1225,7 @@ app.post("/api/attendance", async (req: Request, res: Response) => {
     // Verificar que el grupo pertenece al docente (o al director de su institución)
     const group = await prisma.englishGroup.findUnique({ where: { id: grupo_id } });
     if (!group) return res.status(404).json({ ok: false, error: "grupo_no_encontrado" });
-    if (group.docenteEmail !== ctx.email) {
+    if ((group.docenteEmail || '').toLowerCase().trim() !== ctx.email) {
       return res.status(403).json({ ok: false, error: "no_es_tu_grupo" });
     }
 
@@ -1279,7 +1279,7 @@ app.get("/api/attendance/:grupoId", async (req: Request, res: Response) => {
     if (!group) return res.status(404).json({ ok: false, error: "grupo_no_encontrado" });
 
     // Docente: solo sus grupos. Director: grupos de su institución.
-    if (ctx.roleEs === 'DOCENTE' && group.docenteEmail !== ctx.email) {
+    if (ctx.roleEs === 'DOCENTE' && (group.docenteEmail || '').toLowerCase().trim() !== ctx.email) {
       return res.status(403).json({ ok: false, error: "no_es_tu_grupo" });
     }
     if (ctx.roleEs === 'DIRECTOR') {
@@ -1487,7 +1487,7 @@ app.get("/api/attendance/stats/:grupoId", async (req: Request, res: Response) =>
         return res.status(403).json({ ok: false, error: "no_es_tu_institucion" });
       }
     } else if (ctx.roleEs === 'DOCENTE') {
-      if (group.docenteEmail !== ctx.email) {
+      if ((group.docenteEmail || '').toLowerCase().trim() !== ctx.email) {
         return res.status(403).json({ ok: false, error: "no_es_tu_grupo" });
       }
     } else {
@@ -1581,6 +1581,106 @@ app.get("/api/attendance/stats/:grupoId", async (req: Request, res: Response) =>
     });
   } catch (error) {
     console.error("Error al calcular stats:", error);
+    res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+// ============================================================
+// CALIFICACIONES (SACT / Seguimiento Integrado) — PostgreSQL
+// ============================================================
+
+// POST /api/grades/consolidate — DOCENTE consolida calificaciones de un grupo (upsert por alumno+periodo)
+app.post("/api/grades/consolidate", async (req: Request, res: Response) => {
+  try {
+    const { email, groupId, period, students } = req.body || {};
+    const ctx = await getUserRole(String(email || ''));
+    if (!ctx) return res.status(403).json({ ok: false, error: "email_requerido" });
+    if (ctx.roleEs !== 'DOCENTE' && ctx.roleEs !== 'DIRECTOR') {
+      return res.status(403).json({ ok: false, error: "rol_no_autorizado" });
+    }
+    if (!groupId || !Array.isArray(students)) {
+      return res.status(400).json({ ok: false, error: "groupId_y_students_requeridos" });
+    }
+    const group = await prisma.englishGroup.findUnique({ where: { id: String(groupId) } });
+    if (!group) return res.status(404).json({ ok: false, error: "grupo_no_encontrado" });
+    if (ctx.roleEs === 'DOCENTE' && (group.docenteEmail || '').toLowerCase().trim() !== ctx.email) {
+      return res.status(403).json({ ok: false, error: "no_es_tu_grupo" });
+    }
+    const per = String(period || 'CURRENT');
+    let saved = 0;
+    for (const st of students) {
+      const studentEmail = String(st.email || '').toLowerCase().trim();
+      if (!studentEmail) continue;
+      const user = await prisma.user.findFirst({ where: { email: studentEmail }, select: { id: true, name: true } });
+      const scores = st.scores || {};
+      const speaking = Number(scores.speaking || 0);
+      const listening = Number(scores.listening || 0);
+      const reading = Number(scores.reading || 0);
+      const writing = Number(scores.writing || 0);
+      const grammar = Number(scores.grammar || 0);
+      const finalScore = Number((st.finalScore ?? ((speaking + listening + reading + writing + grammar) / 5)).toFixed(2));
+      const riskStatus = String(st.riskStatus || (finalScore < 6.5 ? 'CRITICAL' : finalScore < 7.6 ? 'WARNING' : 'SAFE'));
+      await prisma.studentGradeRecord.upsert({
+        where: { groupId_studentEmail_period: { groupId: group.id, studentEmail, period: per } },
+        update: {
+          studentUserId: user?.id || null,
+          studentName: st.name || user?.name || null,
+          speaking, listening, reading, writing, grammar,
+          finalScore,
+          attendancePct: Math.round(Number(st.attendancePct || 0)),
+          progressPct: Math.round(Number(st.progressPct || 0)),
+          riskStatus,
+          aiBreakdown: st.aiBreakdown || undefined,
+          source: String(st.source || 'AI'),
+          consolidatedBy: ctx.email,
+          consolidatedAt: new Date(),
+        },
+        create: {
+          groupId: group.id,
+          studentUserId: user?.id || null,
+          studentEmail,
+          studentName: st.name || user?.name || null,
+          period: per,
+          speaking, listening, reading, writing, grammar,
+          finalScore,
+          attendancePct: Math.round(Number(st.attendancePct || 0)),
+          progressPct: Math.round(Number(st.progressPct || 0)),
+          riskStatus,
+          aiBreakdown: st.aiBreakdown || undefined,
+          source: String(st.source || 'AI'),
+          consolidatedBy: ctx.email,
+        },
+      });
+      saved++;
+    }
+    res.json({ ok: true, saved, groupId: group.id, period: per });
+  } catch (error) {
+    console.error("Error al consolidar calificaciones:", error);
+    res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+// GET /api/grades/:groupId — obtiene calificaciones consolidadas de un grupo
+app.get("/api/grades/:groupId", async (req: Request, res: Response) => {
+  try {
+    const { groupId } = req.params;
+    const email = String(req.query.email || (req as any).auth?.email || '').toLowerCase().trim();
+    const period = String(req.query.period || 'CURRENT');
+    const ctx = await getUserRole(email);
+    if (!ctx) return res.status(403).json({ ok: false, error: "email_requerido" });
+    const group = await prisma.englishGroup.findUnique({ where: { id: groupId } });
+    if (!group) return res.status(404).json({ ok: false, error: "grupo_no_encontrado" });
+    if (ctx.roleEs === 'DOCENTE' && (group.docenteEmail || '').toLowerCase().trim() !== ctx.email) {
+      return res.status(403).json({ ok: false, error: "no_es_tu_grupo" });
+    }
+    if (ctx.roleEs === 'ALUMNO') return res.status(403).json({ ok: false, error: "rol_no_autorizado" });
+    const records = await prisma.studentGradeRecord.findMany({
+      where: { groupId, period },
+      orderBy: { studentName: 'asc' },
+    });
+    res.json({ ok: true, grades: records });
+  } catch (error) {
+    console.error("Error al obtener calificaciones:", error);
     res.status(500).json({ ok: false, error: "Error interno del servidor" });
   }
 });

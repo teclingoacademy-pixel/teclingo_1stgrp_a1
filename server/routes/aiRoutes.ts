@@ -17,7 +17,7 @@
  */
 
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../src/lib/prisma';
 import {
   callOllama,
   OLLAMA_BASE_URL,
@@ -26,7 +26,6 @@ import {
   type OllamaMessage,
 } from './ollamaClient';
 
-const prisma = new PrismaClient();
 const router = Router();
 
 /**

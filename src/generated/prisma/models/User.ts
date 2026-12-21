@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/library"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -327,6 +327,7 @@ export type UserWhereInput = {
   credentials?: Prisma.XOR<Prisma.CredentialNullableScalarRelationFilter, Prisma.CredentialWhereInput> | null
   conversations?: Prisma.ConversationMemberListRelationFilter
   messages?: Prisma.MessageListRelationFilter
+  gradeRecords?: Prisma.StudentGradeRecordListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -365,6 +366,7 @@ export type UserOrderByWithRelationInput = {
   credentials?: Prisma.CredentialOrderByWithRelationInput
   conversations?: Prisma.ConversationMemberOrderByRelationAggregateInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
+  gradeRecords?: Prisma.StudentGradeRecordOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -406,6 +408,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   credentials?: Prisma.XOR<Prisma.CredentialNullableScalarRelationFilter, Prisma.CredentialWhereInput> | null
   conversations?: Prisma.ConversationMemberListRelationFilter
   messages?: Prisma.MessageListRelationFilter
+  gradeRecords?: Prisma.StudentGradeRecordListRelationFilter
 }, "id" | "email" | "sheetId">
 
 export type UserOrderByWithAggregationInput = {
@@ -490,6 +493,7 @@ export type UserCreateInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -528,6 +532,7 @@ export type UserUncheckedCreateInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -566,6 +571,7 @@ export type UserUpdateInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -604,6 +610,7 @@ export type UserUncheckedUpdateInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -733,6 +740,11 @@ export type UserSumOrderByAggregateInput = {
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -1033,6 +1045,22 @@ export type UserUpdateOneRequiredWithoutNotificationPreferenceNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationPreferenceInput, Prisma.UserUpdateWithoutNotificationPreferenceInput>, Prisma.UserUncheckedUpdateWithoutNotificationPreferenceInput>
 }
 
+export type UserCreateNestedOneWithoutGradeRecordsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGradeRecordsInput, Prisma.UserUncheckedCreateWithoutGradeRecordsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGradeRecordsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutGradeRecordsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGradeRecordsInput, Prisma.UserUncheckedCreateWithoutGradeRecordsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGradeRecordsInput
+  upsert?: Prisma.UserUpsertWithoutGradeRecordsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGradeRecordsInput, Prisma.UserUpdateWithoutGradeRecordsInput>, Prisma.UserUncheckedUpdateWithoutGradeRecordsInput>
+}
+
 export type UserCreateWithoutCredentialsInput = {
   id?: string
   email: string
@@ -1068,6 +1096,7 @@ export type UserCreateWithoutCredentialsInput = {
   achievements?: Prisma.AchievementCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCredentialsInput = {
@@ -1105,6 +1134,7 @@ export type UserUncheckedCreateWithoutCredentialsInput = {
   achievements?: Prisma.AchievementUncheckedCreateNestedManyWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCredentialsInput = {
@@ -1158,6 +1188,7 @@ export type UserUpdateWithoutCredentialsInput = {
   achievements?: Prisma.AchievementUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCredentialsInput = {
@@ -1195,6 +1226,7 @@ export type UserUncheckedUpdateWithoutCredentialsInput = {
   achievements?: Prisma.AchievementUncheckedUpdateManyWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUserProgressInput = {
@@ -1232,6 +1264,7 @@ export type UserCreateWithoutUserProgressInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserProgressInput = {
@@ -1269,6 +1302,7 @@ export type UserUncheckedCreateWithoutUserProgressInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserProgressInput = {
@@ -1322,6 +1356,7 @@ export type UserUpdateWithoutUserProgressInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserProgressInput = {
@@ -1359,6 +1394,7 @@ export type UserUncheckedUpdateWithoutUserProgressInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSubmissionsInput = {
@@ -1396,6 +1432,7 @@ export type UserCreateWithoutSubmissionsInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSubmissionsInput = {
@@ -1433,6 +1470,7 @@ export type UserUncheckedCreateWithoutSubmissionsInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSubmissionsInput = {
@@ -1486,6 +1524,7 @@ export type UserUpdateWithoutSubmissionsInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSubmissionsInput = {
@@ -1523,6 +1562,7 @@ export type UserUncheckedUpdateWithoutSubmissionsInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDirectorProfileInput = {
@@ -1560,6 +1600,7 @@ export type UserCreateWithoutDirectorProfileInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDirectorProfileInput = {
@@ -1597,6 +1638,7 @@ export type UserUncheckedCreateWithoutDirectorProfileInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDirectorProfileInput = {
@@ -1650,6 +1692,7 @@ export type UserUpdateWithoutDirectorProfileInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDirectorProfileInput = {
@@ -1687,6 +1730,7 @@ export type UserUncheckedUpdateWithoutDirectorProfileInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTeacherProfileInput = {
@@ -1724,6 +1768,7 @@ export type UserCreateWithoutTeacherProfileInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTeacherProfileInput = {
@@ -1761,6 +1806,7 @@ export type UserUncheckedCreateWithoutTeacherProfileInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTeacherProfileInput = {
@@ -1814,6 +1860,7 @@ export type UserUpdateWithoutTeacherProfileInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTeacherProfileInput = {
@@ -1851,6 +1898,7 @@ export type UserUncheckedUpdateWithoutTeacherProfileInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStudentProfileInput = {
@@ -1888,6 +1936,7 @@ export type UserCreateWithoutStudentProfileInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStudentProfileInput = {
@@ -1925,6 +1974,7 @@ export type UserUncheckedCreateWithoutStudentProfileInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStudentProfileInput = {
@@ -1978,6 +2028,7 @@ export type UserUpdateWithoutStudentProfileInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudentProfileInput = {
@@ -2015,6 +2066,7 @@ export type UserUncheckedUpdateWithoutStudentProfileInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGroupMembersInput = {
@@ -2052,6 +2104,7 @@ export type UserCreateWithoutGroupMembersInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGroupMembersInput = {
@@ -2089,6 +2142,7 @@ export type UserUncheckedCreateWithoutGroupMembersInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGroupMembersInput = {
@@ -2142,6 +2196,7 @@ export type UserUpdateWithoutGroupMembersInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGroupMembersInput = {
@@ -2179,6 +2234,7 @@ export type UserUncheckedUpdateWithoutGroupMembersInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAttendancesInput = {
@@ -2216,6 +2272,7 @@ export type UserCreateWithoutAttendancesInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAttendancesInput = {
@@ -2253,6 +2310,7 @@ export type UserUncheckedCreateWithoutAttendancesInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAttendancesInput = {
@@ -2306,6 +2364,7 @@ export type UserUpdateWithoutAttendancesInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttendancesInput = {
@@ -2343,6 +2402,7 @@ export type UserUncheckedUpdateWithoutAttendancesInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutGoalsInput = {
@@ -2380,6 +2440,7 @@ export type UserCreateWithoutGoalsInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutGoalsInput = {
@@ -2417,6 +2478,7 @@ export type UserUncheckedCreateWithoutGoalsInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutGoalsInput = {
@@ -2470,6 +2532,7 @@ export type UserUpdateWithoutGoalsInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGoalsInput = {
@@ -2507,6 +2570,7 @@ export type UserUncheckedUpdateWithoutGoalsInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAchievementsInput = {
@@ -2544,6 +2608,7 @@ export type UserCreateWithoutAchievementsInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAchievementsInput = {
@@ -2581,6 +2646,7 @@ export type UserUncheckedCreateWithoutAchievementsInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAchievementsInput = {
@@ -2634,6 +2700,7 @@ export type UserUpdateWithoutAchievementsInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAchievementsInput = {
@@ -2671,6 +2738,7 @@ export type UserUncheckedUpdateWithoutAchievementsInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConversationsInput = {
@@ -2708,6 +2776,7 @@ export type UserCreateWithoutConversationsInput = {
   achievements?: Prisma.AchievementCreateNestedManyWithoutUserInput
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInput = {
@@ -2745,6 +2814,7 @@ export type UserUncheckedCreateWithoutConversationsInput = {
   achievements?: Prisma.AchievementUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInput = {
@@ -2798,6 +2868,7 @@ export type UserUpdateWithoutConversationsInput = {
   achievements?: Prisma.AchievementUpdateManyWithoutUserNestedInput
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInput = {
@@ -2835,6 +2906,7 @@ export type UserUncheckedUpdateWithoutConversationsInput = {
   achievements?: Prisma.AchievementUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMessagesInput = {
@@ -2872,6 +2944,7 @@ export type UserCreateWithoutMessagesInput = {
   achievements?: Prisma.AchievementCreateNestedManyWithoutUserInput
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMessagesInput = {
@@ -2909,6 +2982,7 @@ export type UserUncheckedCreateWithoutMessagesInput = {
   achievements?: Prisma.AchievementUncheckedCreateNestedManyWithoutUserInput
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMessagesInput = {
@@ -2962,6 +3036,7 @@ export type UserUpdateWithoutMessagesInput = {
   achievements?: Prisma.AchievementUpdateManyWithoutUserNestedInput
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMessagesInput = {
@@ -2999,6 +3074,7 @@ export type UserUncheckedUpdateWithoutMessagesInput = {
   achievements?: Prisma.AchievementUncheckedUpdateManyWithoutUserNestedInput
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutExamResultsInput = {
@@ -3036,6 +3112,7 @@ export type UserCreateWithoutExamResultsInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutExamResultsInput = {
@@ -3073,6 +3150,7 @@ export type UserUncheckedCreateWithoutExamResultsInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutExamResultsInput = {
@@ -3126,6 +3204,7 @@ export type UserUpdateWithoutExamResultsInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExamResultsInput = {
@@ -3163,6 +3242,7 @@ export type UserUncheckedUpdateWithoutExamResultsInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStudentPresentationInput = {
@@ -3200,6 +3280,7 @@ export type UserCreateWithoutStudentPresentationInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStudentPresentationInput = {
@@ -3237,6 +3318,7 @@ export type UserUncheckedCreateWithoutStudentPresentationInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStudentPresentationInput = {
@@ -3290,6 +3372,7 @@ export type UserUpdateWithoutStudentPresentationInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStudentPresentationInput = {
@@ -3327,6 +3410,7 @@ export type UserUncheckedUpdateWithoutStudentPresentationInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPronunciationAttemptsInput = {
@@ -3364,6 +3448,7 @@ export type UserCreateWithoutPronunciationAttemptsInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPronunciationAttemptsInput = {
@@ -3401,6 +3486,7 @@ export type UserUncheckedCreateWithoutPronunciationAttemptsInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPronunciationAttemptsInput = {
@@ -3454,6 +3540,7 @@ export type UserUpdateWithoutPronunciationAttemptsInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPronunciationAttemptsInput = {
@@ -3491,6 +3578,7 @@ export type UserUncheckedUpdateWithoutPronunciationAttemptsInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUserSessionsInput = {
@@ -3528,6 +3616,7 @@ export type UserCreateWithoutUserSessionsInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserSessionsInput = {
@@ -3565,6 +3654,7 @@ export type UserUncheckedCreateWithoutUserSessionsInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserSessionsInput = {
@@ -3618,6 +3708,7 @@ export type UserUpdateWithoutUserSessionsInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserSessionsInput = {
@@ -3655,6 +3746,7 @@ export type UserUncheckedUpdateWithoutUserSessionsInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutUserActivitiesInput = {
@@ -3692,6 +3784,7 @@ export type UserCreateWithoutUserActivitiesInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutUserActivitiesInput = {
@@ -3729,6 +3822,7 @@ export type UserUncheckedCreateWithoutUserActivitiesInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutUserActivitiesInput = {
@@ -3782,6 +3876,7 @@ export type UserUpdateWithoutUserActivitiesInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserActivitiesInput = {
@@ -3819,6 +3914,7 @@ export type UserUncheckedUpdateWithoutUserActivitiesInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPushSubscriptionsInput = {
@@ -3856,6 +3952,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
@@ -3893,6 +3990,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPushSubscriptionsInput = {
@@ -3946,6 +4044,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
@@ -3983,6 +4082,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNotificationPreferenceInput = {
@@ -4020,6 +4120,7 @@ export type UserCreateWithoutNotificationPreferenceInput = {
   credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
@@ -4057,6 +4158,7 @@ export type UserUncheckedCreateWithoutNotificationPreferenceInput = {
   credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
   conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNotificationPreferenceInput = {
@@ -4110,6 +4212,7 @@ export type UserUpdateWithoutNotificationPreferenceInput = {
   credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
@@ -4147,6 +4250,175 @@ export type UserUncheckedUpdateWithoutNotificationPreferenceInput = {
   credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
   conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
   messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutGradeRecordsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  streakDays?: number
+  totalXp?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sheetId?: string | null
+  metodo?: string | null
+  nikName?: string | null
+  nivel?: string | null
+  avatar?: string | null
+  lastAccess?: Date | string | null
+  active?: boolean
+  examResults?: Prisma.ExamResultCreateNestedManyWithoutUserInput
+  studentPresentation?: Prisma.StudentPresentationCreateNestedOneWithoutUserInput
+  pronunciationAttempts?: Prisma.PronunciationAttemptCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  userActivities?: Prisma.UserActivityCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceCreateNestedOneWithoutUserInput
+  directorProfile?: Prisma.DirectorProfileCreateNestedOneWithoutUserInput
+  teacherProfile?: Prisma.TeacherProfileCreateNestedOneWithoutUserInput
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutUserInput
+  groupMembers?: Prisma.GroupMemberCreateNestedManyWithoutUserInput
+  submissions?: Prisma.SubmissionCreateNestedManyWithoutUserInput
+  userProgress?: Prisma.UserProgressCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalCreateNestedManyWithoutUserInput
+  achievements?: Prisma.AchievementCreateNestedManyWithoutUserInput
+  credentials?: Prisma.CredentialCreateNestedOneWithoutUserInput
+  conversations?: Prisma.ConversationMemberCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageCreateNestedManyWithoutSenderInput
+}
+
+export type UserUncheckedCreateWithoutGradeRecordsInput = {
+  id?: string
+  email: string
+  name?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  streakDays?: number
+  totalXp?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sheetId?: string | null
+  metodo?: string | null
+  nikName?: string | null
+  nivel?: string | null
+  avatar?: string | null
+  lastAccess?: Date | string | null
+  active?: boolean
+  examResults?: Prisma.ExamResultUncheckedCreateNestedManyWithoutUserInput
+  studentPresentation?: Prisma.StudentPresentationUncheckedCreateNestedOneWithoutUserInput
+  pronunciationAttempts?: Prisma.PronunciationAttemptUncheckedCreateNestedManyWithoutUserInput
+  userSessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  userActivities?: Prisma.UserActivityUncheckedCreateNestedManyWithoutUserInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedCreateNestedOneWithoutUserInput
+  directorProfile?: Prisma.DirectorProfileUncheckedCreateNestedOneWithoutUserInput
+  teacherProfile?: Prisma.TeacherProfileUncheckedCreateNestedOneWithoutUserInput
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutUserInput
+  groupMembers?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutUserInput
+  submissions?: Prisma.SubmissionUncheckedCreateNestedManyWithoutUserInput
+  userProgress?: Prisma.UserProgressUncheckedCreateNestedManyWithoutUserInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutUserInput
+  goals?: Prisma.GoalUncheckedCreateNestedManyWithoutUserInput
+  achievements?: Prisma.AchievementUncheckedCreateNestedManyWithoutUserInput
+  credentials?: Prisma.CredentialUncheckedCreateNestedOneWithoutUserInput
+  conversations?: Prisma.ConversationMemberUncheckedCreateNestedManyWithoutUserInput
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutSenderInput
+}
+
+export type UserCreateOrConnectWithoutGradeRecordsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGradeRecordsInput, Prisma.UserUncheckedCreateWithoutGradeRecordsInput>
+}
+
+export type UserUpsertWithoutGradeRecordsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGradeRecordsInput, Prisma.UserUncheckedUpdateWithoutGradeRecordsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGradeRecordsInput, Prisma.UserUncheckedCreateWithoutGradeRecordsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGradeRecordsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGradeRecordsInput, Prisma.UserUncheckedUpdateWithoutGradeRecordsInput>
+}
+
+export type UserUpdateWithoutGradeRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  streakDays?: Prisma.IntFieldUpdateOperationsInput | number
+  totalXp?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sheetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metodo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nikName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nivel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastAccess?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examResults?: Prisma.ExamResultUpdateManyWithoutUserNestedInput
+  studentPresentation?: Prisma.StudentPresentationUpdateOneWithoutUserNestedInput
+  pronunciationAttempts?: Prisma.PronunciationAttemptUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  userActivities?: Prisma.UserActivityUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUpdateOneWithoutUserNestedInput
+  directorProfile?: Prisma.DirectorProfileUpdateOneWithoutUserNestedInput
+  teacherProfile?: Prisma.TeacherProfileUpdateOneWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutUserNestedInput
+  groupMembers?: Prisma.GroupMemberUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.SubmissionUpdateManyWithoutUserNestedInput
+  userProgress?: Prisma.UserProgressUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.AchievementUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.CredentialUpdateOneWithoutUserNestedInput
+  conversations?: Prisma.ConversationMemberUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutSenderNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGradeRecordsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  streakDays?: Prisma.IntFieldUpdateOperationsInput | number
+  totalXp?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sheetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metodo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nikName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nivel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastAccess?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examResults?: Prisma.ExamResultUncheckedUpdateManyWithoutUserNestedInput
+  studentPresentation?: Prisma.StudentPresentationUncheckedUpdateOneWithoutUserNestedInput
+  pronunciationAttempts?: Prisma.PronunciationAttemptUncheckedUpdateManyWithoutUserNestedInput
+  userSessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  userActivities?: Prisma.UserActivityUncheckedUpdateManyWithoutUserNestedInput
+  pushSubscriptions?: Prisma.PushSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  notificationPreference?: Prisma.NotificationPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  directorProfile?: Prisma.DirectorProfileUncheckedUpdateOneWithoutUserNestedInput
+  teacherProfile?: Prisma.TeacherProfileUncheckedUpdateOneWithoutUserNestedInput
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutUserNestedInput
+  groupMembers?: Prisma.GroupMemberUncheckedUpdateManyWithoutUserNestedInput
+  submissions?: Prisma.SubmissionUncheckedUpdateManyWithoutUserNestedInput
+  userProgress?: Prisma.UserProgressUncheckedUpdateManyWithoutUserNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutUserNestedInput
+  goals?: Prisma.GoalUncheckedUpdateManyWithoutUserNestedInput
+  achievements?: Prisma.AchievementUncheckedUpdateManyWithoutUserNestedInput
+  credentials?: Prisma.CredentialUncheckedUpdateOneWithoutUserNestedInput
+  conversations?: Prisma.ConversationMemberUncheckedUpdateManyWithoutUserNestedInput
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutSenderNestedInput
 }
 
 
@@ -4168,6 +4440,7 @@ export type UserCountOutputType = {
   achievements: number
   conversations: number
   messages: number
+  gradeRecords: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4184,6 +4457,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   achievements?: boolean | UserCountOutputTypeCountAchievementsArgs
   conversations?: boolean | UserCountOutputTypeCountConversationsArgs
   messages?: boolean | UserCountOutputTypeCountMessagesArgs
+  gradeRecords?: boolean | UserCountOutputTypeCountGradeRecordsArgs
 }
 
 /**
@@ -4287,6 +4561,13 @@ export type UserCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.MessageWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGradeRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StudentGradeRecordWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4324,6 +4605,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   credentials?: boolean | Prisma.User$credentialsArgs<ExtArgs>
   conversations?: boolean | Prisma.User$conversationsArgs<ExtArgs>
   messages?: boolean | Prisma.User$messagesArgs<ExtArgs>
+  gradeRecords?: boolean | Prisma.User$gradeRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4405,6 +4687,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   credentials?: boolean | Prisma.User$credentialsArgs<ExtArgs>
   conversations?: boolean | Prisma.User$conversationsArgs<ExtArgs>
   messages?: boolean | Prisma.User$messagesArgs<ExtArgs>
+  gradeRecords?: boolean | Prisma.User$gradeRecordsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -4432,6 +4715,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     credentials: Prisma.$CredentialPayload<ExtArgs> | null
     conversations: Prisma.$ConversationMemberPayload<ExtArgs>[]
     messages: Prisma.$MessagePayload<ExtArgs>[]
+    gradeRecords: Prisma.$StudentGradeRecordPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4863,6 +5147,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   credentials<T extends Prisma.User$credentialsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$credentialsArgs<ExtArgs>>): Prisma.Prisma__CredentialClient<runtime.Types.Result.GetResult<Prisma.$CredentialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   conversations<T extends Prisma.User$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   messages<T extends Prisma.User$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  gradeRecords<T extends Prisma.User$gradeRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$gradeRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentGradeRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5104,11 +5389,6 @@ export type UserFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Skip the first `n` Users.
    */
   skip?: number
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-   * 
-   * Filter by unique combinations of Users.
-   */
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
@@ -5724,6 +6004,30 @@ export type User$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * User.gradeRecords
+ */
+export type User$gradeRecordsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentGradeRecord
+   */
+  select?: Prisma.StudentGradeRecordSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudentGradeRecord
+   */
+  omit?: Prisma.StudentGradeRecordOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentGradeRecordInclude<ExtArgs> | null
+  where?: Prisma.StudentGradeRecordWhereInput
+  orderBy?: Prisma.StudentGradeRecordOrderByWithRelationInput | Prisma.StudentGradeRecordOrderByWithRelationInput[]
+  cursor?: Prisma.StudentGradeRecordWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StudentGradeRecordScalarFieldEnum | Prisma.StudentGradeRecordScalarFieldEnum[]
 }
 
 /**

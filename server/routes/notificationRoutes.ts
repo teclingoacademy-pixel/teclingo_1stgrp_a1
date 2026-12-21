@@ -6,11 +6,10 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../src/lib/prisma';
 import webpush from 'web-push';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // Configurar VAPID
 const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';

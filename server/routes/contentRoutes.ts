@@ -20,9 +20,8 @@
  */
 
 import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../src/lib/prisma';
 
-const prisma = new PrismaClient();
 const router = Router();
 
 const LEVEL_CODE = 'S01';

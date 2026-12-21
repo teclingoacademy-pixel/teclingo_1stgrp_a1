@@ -6,10 +6,9 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../src/lib/prisma';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 // POST /api/pronunciation/attempt
 router.post('/pronunciation/attempt', async (req: Request, res: Response) => {

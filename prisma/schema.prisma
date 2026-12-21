@@ -52,6 +52,7 @@ model User {
   credentials      Credential?
   conversations ConversationMember[]
   messages      Message[]
+  gradeRecords  StudentGradeRecord[]
 }
 
 model Credential {
@@ -353,10 +354,11 @@ model EnglishGroup {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  members     GroupMember[]
-  attendances Attendance[]
-  schedules   EnglishGroupSchedule[]
+  members      GroupMember[]
+  attendances  Attendance[]
+  schedules    EnglishGroupSchedule[]
   conversations Conversation[]
+  gradeRecords StudentGradeRecord[]
 }
 
 model EnglishGroupSchedule {
@@ -976,4 +978,35 @@ model NotificationPreference {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StudentGradeRecord {
+  id             String   @id @default(uuid())
+  groupId        String
+  studentUserId  String?
+  studentEmail   String
+  studentName    String?
+  period         String   @default("CURRENT")
+  speaking       Float    @default(0)
+  listening      Float    @default(0)
+  reading        Float    @default(0)
+  writing        Float    @default(0)
+  grammar        Float    @default(0)
+  finalScore     Float    @default(0)
+  attendancePct  Int      @default(0)
+  progressPct    Int      @default(0)
+  riskStatus     String   @default("SAFE")
+  aiBreakdown    Json?
+  source         String   @default("AI")
+  consolidatedBy String?
+  consolidatedAt DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  group EnglishGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User?        @relation(fields: [studentUserId], references: [id], onDelete: SetNull)
+
+  @@unique([groupId, studentEmail, period])
+  @@index([groupId, period])
+  @@index([studentEmail])
 }

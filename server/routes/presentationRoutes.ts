@@ -6,11 +6,10 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../src/lib/prisma';
 import { callOllama, OllamaMessage } from './ollamaClient';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 const TRANSLATION_PROMPT = `You are a translation assistant for A1 English students.
 Translate the following Spanish text to natural, simple English at A1 level.

@@ -282,3 +282,8 @@ export type PushSubscription = Prisma.PushSubscriptionModel
  * 
  */
 export type NotificationPreference = Prisma.NotificationPreferenceModel
+/**
+ * Model StudentGradeRecord
+ * 
+ */
+export type StudentGradeRecord = Prisma.StudentGradeRecordModel

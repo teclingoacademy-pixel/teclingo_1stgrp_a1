@@ -8,7 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
-import type * as runtime from "@prisma/client/runtime/client"
+import type * as runtime from "@prisma/client/runtime/library"
 import type * as $Enums from "../enums.ts"
 import type * as Prisma from "../internal/prismaNamespace.ts"
 
@@ -1260,11 +1260,6 @@ export type StudyLevelFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Skip the first `n` StudyLevels.
    */
   skip?: number
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-   * 
-   * Filter by unique combinations of StudyLevels.
-   */
   distinct?: Prisma.StudyLevelScalarFieldEnum | Prisma.StudyLevelScalarFieldEnum[]
 }
 

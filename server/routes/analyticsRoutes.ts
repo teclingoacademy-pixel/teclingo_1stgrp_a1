@@ -5,10 +5,9 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../../src/lib/prisma';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 async function resolveUser(userIdOrEmail: string) {
   const key = String(userIdOrEmail).toLowerCase().trim();

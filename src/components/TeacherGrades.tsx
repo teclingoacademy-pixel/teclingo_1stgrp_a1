@@ -32,6 +32,7 @@ import { listarGruposIngles, obtenerMiembrosDeGrupo, obtenerAsistenciaGrupo } fr
 
 interface StudentGradeData {
   id: string;
+  email: string;
   name: string;
   controlClass: string;
   photo: string;
@@ -50,6 +51,8 @@ interface StudentGradeData {
     grammar: boolean;
   };
   aiProposed: number;
+  attendancePct: number;
+  progressPct: number;
   riskStatus: 'SAFE' | 'WARNING' | 'CRITICAL';
   aiBreakdown: {
     speaking: string;
@@ -82,6 +85,7 @@ export function TeacherGrades() {
   const [layoutMode, setLayoutMode] = useState<'grid' | 'cards'>('grid');
   const [riskFilter, setRiskFilter] = useState<'ALL' | 'SAFE' | 'WARNING' | 'CRITICAL'>('ALL');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [savingGrades, setSavingGrades] = useState(false);
   
   // Drawer Auditoría State
   const [selectedStudentForAudit, setSelectedStudentForAudit] = useState<StudentGradeData | null>(null);
@@ -151,12 +155,15 @@ export function TeacherGrades() {
 
             students.push({
               id: member.numero_control || member.user_id,
+              email: member.email,
               name: member.nombre || member.email,
               controlClass: group.nombre || group.grupo,
               photo: member.avatar || '',
               scores,
               manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
               aiProposed,
+              attendancePct: attendancePercent,
+              progressPct: averageLesson,
               riskStatus,
               aiBreakdown: {
                 speaking: `${scores.speaking}/10 según el progreso real de Speaking.`,
@@ -323,8 +330,41 @@ export function TeacherGrades() {
     }, 4000);
   };
 
-  const saveAllGrades = () => {
-    showToast(`¡Calificaciones consolidadas y sincronizadas con el Data Lake de forma exitosa!`);
+  const saveAllGrades = async () => {
+    if (!userEmail || !selectedGroupId) return;
+    const students = (gradesData[selectedGroupId] || []).map(s => ({
+      email: s.email,
+      name: s.name,
+      scores: s.scores,
+      finalScore: Number(((s.scores.speaking + s.scores.listening + s.scores.reading + s.scores.writing + s.scores.grammar) / 5).toFixed(2)),
+      attendancePct: s.attendancePct,
+      progressPct: s.progressPct,
+      riskStatus: s.riskStatus,
+      aiBreakdown: s.aiBreakdown,
+      source: Object.values(s.manualOverrides).some(Boolean) ? 'MIXED' : 'AI',
+    }));
+    if (students.length === 0) {
+      showToast('No hay alumnos para consolidar en este grupo.');
+      return;
+    }
+    setSavingGrades(true);
+    try {
+      const resp = await fetch(apiUrl('/api/grades/consolidate'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: userEmail, groupId: selectedGroupId, period: 'CURRENT', students }),
+      });
+      const data = await resp.json().catch(() => null);
+      if (resp.ok && data?.ok) {
+        showToast(`¡${data.saved} calificaciones consolidadas y guardadas en la base de datos!`);
+      } else {
+        showToast(`Error al consolidar: ${data?.error || 'intenta de nuevo'}`);
+      }
+    } catch {
+      showToast('Error de red al consolidar calificaciones.');
+    } finally {
+      setSavingGrades(false);
+    }
   };
 
   return (
@@ -352,10 +392,11 @@ export function TeacherGrades() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
           <button 
             onClick={saveAllGrades}
-            className="px-6 py-3.5 rounded-2xl bg-[#4ADE80] text-[#061a1a] font-black uppercase text-[10px] tracking-widest hover:shadow-[0_0_30px_rgba(74,222,128,0.25)] transition-all flex items-center justify-center gap-2"
+            disabled={savingGrades}
+            className="px-6 py-3.5 rounded-2xl bg-[#4ADE80] text-[#061a1a] font-black uppercase text-[10px] tracking-widest hover:shadow-[0_0_30px_rgba(74,222,128,0.25)] transition-all flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <BookOpenCheck size={14} />
-            CONSOLIDAR SACT
+            {savingGrades ? 'CONSOLIDANDO...' : 'CONSOLIDAR SACT'}
           </button>
         </div>
       </header>
