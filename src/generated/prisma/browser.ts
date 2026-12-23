@@ -297,3 +297,13 @@ export type AdvisorAvailability = Prisma.AdvisorAvailabilityModel
  * 
  */
 export type EvidenceRecord = Prisma.EvidenceRecordModel
+/**
+ * Model Task
+ * 
+ */
+export type Task = Prisma.TaskModel
+/**
+ * Model TaskAttachment
+ * 
+ */
+export type TaskAttachment = Prisma.TaskAttachmentModel

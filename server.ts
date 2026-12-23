@@ -3695,8 +3695,219 @@ app.post("/api/cloudinary-upload", upload.single('file'), async (req: Request, r
   }
 });
 
+// ENDPOINTS /api/tasks
+
+interface TaskAttachmentInput {
+  fileName: string;
+  fileUrl: string;
+  fileMimeType: string;
+  fileSize: number;
+}
+
+function parseTaskDueDate(value: unknown): Date | null {
+  if (!value) return null;
+  const date = new Date(String(value));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function parseTaskAttachments(value: unknown): TaskAttachmentInput[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item: any) => ({
+      fileName: String(item?.fileName || item?.file_name || "archivo").trim() || "archivo",
+      fileUrl: String(item?.fileUrl || item?.file_url || "").trim(),
+      fileMimeType: String(item?.fileMimeType || item?.file_mime_type || "application/octet-stream").trim(),
+      fileSize: Number(item?.fileSize || item?.file_size || 0) || 0,
+    }))
+    .filter((item) => item.fileUrl);
+}
+
+const taskInclude = { attachments: { orderBy: { createdAt: "asc" as const } } };
+
+app.get("/api/tasks", async (req: Request, res: Response) => {
+  try {
+    const grupoId = String(req.query.grupo_id || "");
+    const teacherEmail = String(req.query.teacher_email || "").toLowerCase().trim();
+    const studentEmail = String(req.query.student_email || "").toLowerCase().trim();
+    const where: any = {
+      ...(grupoId ? { groupId: grupoId } : {}),
+      ...(teacherEmail ? { teacherEmail } : {}),
+    };
+    if (studentEmail) {
+      const user = await prisma.user.findUnique({ where: { email: studentEmail } });
+      if (user) {
+        const memberships = await prisma.groupMember.findMany({
+          where: { userId: user.id, activo: true },
+          select: { groupId: true },
+        });
+        const groupIds = memberships.map((m) => m.groupId);
+        where.groupId = grupoId ? (groupIds.includes(grupoId) ? grupoId : "__sin_grupo__") : { in: groupIds };
+      } else {
+        where.groupId = "__sin_grupo__";
+      }
+    }
+    const tasks = await prisma.task.findMany({
+      where,
+      include: taskInclude,
+      orderBy: [{ createdAt: "desc" }],
+    });
+    return res.json({ ok: true, tasks });
+  } catch (error) {
+    console.error("Error listando tareas:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.get("/api/tasks/:id/download", async (req: Request, res: Response) => {
+  try {
+    const attachmentId = String(req.query.attachmentId || "").trim();
+    const task = await prisma.task.findUnique({
+      where: { id: String(req.params.id) },
+      include: taskInclude,
+    });
+    if (!task) return res.status(404).json({ ok: false, error: "Tarea no encontrada" });
+    const attachment = attachmentId
+      ? task.attachments.find((a) => a.id === attachmentId)
+      : task.attachments[0];
+    const fileUrl = attachment?.fileUrl || task.fileUrl;
+    const fileName = attachment?.fileName || task.fileName || "archivo";
+    const mimeType = attachment?.fileMimeType || task.fileMimeType || "application/octet-stream";
+    if (!fileUrl) return res.status(404).json({ ok: false, error: "Archivo no disponible" });
+
+    const upstream = await fetch(fileUrl);
+    if (!upstream.ok) {
+      return res.status(502).json({ ok: false, error: "No se pudo descargar el archivo" });
+    }
+    const buffer = Buffer.from(await upstream.arrayBuffer());
+    const safeName = fileName.replace(/[\r\n"\\]/g, "_");
+    res.setHeader("Content-Type", mimeType);
+    res.setHeader("Content-Disposition", `attachment; filename*=UTF-8''${encodeURIComponent(safeName)}`);
+    res.setHeader("Content-Length", String(buffer.length));
+    return res.send(buffer);
+  } catch (error) {
+    console.error("Error descargando archivo de tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.post("/api/tasks", async (req: Request, res: Response) => {
+  try {
+    const title = String(req.body.title || "").trim();
+    const groupId = String(req.body.groupId || req.body.group_id || "").trim();
+    const teacherEmail = String(req.body.teacherEmail || req.body.teacher_email || "").toLowerCase().trim();
+    if (!title || !groupId || !teacherEmail) {
+      return res.status(400).json({ ok: false, error: "title_groupId_teacherEmail_requeridos" });
+    }
+    const attachments = parseTaskAttachments(req.body.attachments);
+    const primary = attachments[0];
+    const task = await prisma.task.create({
+      data: {
+        title,
+        description: req.body.description ? String(req.body.description) : null,
+        fileName: String(req.body.fileName || req.body.file_name || primary?.fileName || "archivo.pdf"),
+        fileUrl: String(req.body.fileUrl || req.body.file_url || primary?.fileUrl || ""),
+        fileMimeType: String(req.body.fileMimeType || req.body.file_mime_type || primary?.fileMimeType || "application/pdf"),
+        dueDate: parseTaskDueDate(req.body.dueDate || req.body.due_date),
+        groupId,
+        teacherEmail,
+        status: String(req.body.status || "PENDING"),
+        attachments: {
+          create: attachments,
+        },
+      },
+      include: taskInclude,
+    });
+    return res.json({ ok: true, task });
+  } catch (error) {
+    console.error("Error creando tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.put("/api/tasks/:id", async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    const replaceAttachments = Array.isArray(req.body.attachments);
+    const attachments = parseTaskAttachments(req.body.attachments);
+    const primary = attachments[0];
+    const task = await prisma.task.update({
+      where: { id },
+      data: {
+        ...(req.body.title !== undefined ? { title: String(req.body.title) } : {}),
+        ...(req.body.description !== undefined ? { description: req.body.description ? String(req.body.description) : null } : {}),
+        ...(req.body.fileName !== undefined ? { fileName: String(req.body.fileName) } : primary ? { fileName: primary.fileName } : {}),
+        ...(req.body.fileUrl !== undefined ? { fileUrl: String(req.body.fileUrl) } : primary ? { fileUrl: primary.fileUrl } : {}),
+        ...(req.body.fileMimeType !== undefined ? { fileMimeType: String(req.body.fileMimeType) } : primary ? { fileMimeType: primary.fileMimeType } : {}),
+        ...(req.body.dueDate !== undefined ? { dueDate: parseTaskDueDate(req.body.dueDate) } : {}),
+        ...(req.body.status !== undefined ? { status: String(req.body.status) } : {}),
+        ...(replaceAttachments ? { attachments: { deleteMany: {}, create: attachments } } : {}),
+      },
+      include: taskInclude,
+    });
+    return res.json({ ok: true, task });
+  } catch (error) {
+    console.error("Error actualizando tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.delete("/api/tasks/:id", async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    await prisma.task.delete({ where: { id } });
+    return res.json({ ok: true });
+  } catch (error) {
+    console.error("Error eliminando tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.patch("/api/tasks/:id/status", async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    const status = String(req.body.status || "").trim();
+    if (!status) {
+      return res.status(400).json({ ok: false, error: "status_requerido" });
+    }
+    const task = await prisma.task.update({
+      where: { id },
+      data: { status },
+    });
+    return res.json({ ok: true, task });
+  } catch (error) {
+    console.error("Error cambiando estado de tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+// FIN ENDPOINTS /api/tasks
+
+app.get("/api/health", (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    service: "teclingo-backend",
+    project: "Teclingo",
+    status: "running",
+    message: "Backend de Teclingo ENCENDIDO. Este servicio es parte del proyecto Teclingo.",
+    port: Number(PORT),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+app.get("/", (_req: Request, res: Response) => {
+  res.type("text/plain").send(
+    "TECLINGO BACKEND ENCENDIDO\nEste servidor es parte del proyecto Teclingo.\nEstado: activo\n",
+  );
+});
+
 app.listen(PORT, () => {
-  console.log(`🚀 Servidor Teclingo ejecutándose en http://localhost:${PORT}`);
+  console.log("==================================================");
+  console.log("⚠️  AVISO: BACKEND DE TECLINGO ENCENDIDO");
+  console.log("   Proyecto: Teclingo");
+  console.log(`   URL: http://localhost:${PORT}`);
+  console.log(`   Health: http://localhost:${PORT}/api/health`);
+  console.log("   Este servicio pertenece al proyecto Teclingo.");
+  console.log("==================================================");
   // Arranca la voz neuronal local (Piper) en segundo plano.
   ensurePiperRunning();
 });

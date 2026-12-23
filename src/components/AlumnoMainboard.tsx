@@ -36,6 +36,7 @@ import {
   BellRing,
   AlertCircle,
   Loader2,
+  Download,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sidebar, SidebarItem } from './Sidebar';
@@ -54,6 +55,7 @@ import { StudentGroup } from './StudentGroup';
 import { UnirseGrupoCard } from './UnirseGrupoCard';
 import { PDPModule } from './PDPModule';
 import { StudentTasks } from './StudentTasks';
+import { fetchTasks, taskDownloadUrl, type Task } from '../services/taskService';
 import { StudentGrades } from './StudentGrades';
 import { StudentFolios } from './StudentFolios';
 import { MessagingModule } from './MessagingModule';
@@ -98,6 +100,7 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
     userEmail
   } = useAppContext();
   const [currentView, setCurrentView] = useState('dashboard');
+  const [dashboardTasks, setDashboardTasks] = useState<Task[]>([]);
   const [preselectedChatId, setPreselectedChatId] = useState<string | undefined>(undefined);
   const [prefilledMessageText, setPrefilledMessageText] = useState<string | undefined>(undefined);
   const [showADNTest, setShowADNTest] = useState(false);
@@ -183,6 +186,15 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
     })();
     return () => { cancelled = true; };
   }, [userEmail]);
+
+  useEffect(() => {
+    if (!userEmail) return;
+    let cancelled = false;
+    fetchTasks(undefined, undefined, userEmail).then((res) => {
+      if (!cancelled && res.ok && res.tasks) setDashboardTasks(res.tasks);
+    });
+    return () => { cancelled = true; };
+  }, [userEmail, currentView]);
 
   // FASE 1: cargar próxima clase del alumno
   useEffect(() => {
@@ -743,23 +755,55 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                                 </>
                              )}
                              
-                             <div className="space-y-4">
-                                <p className="text-white/40 text-[9px] font-black uppercase tracking-widest">Tareas por Completar:</p>
-                                <div className="space-y-3">
-                                   {[
-                                     { t: 'Review Airport Vocab', c: true },
-                                     { t: 'Practice "The Bridge" AI', c: false },
-                                     { t: 'Upload Passport Evidence', c: false }
-                                   ].map((task, i) => (
-                                     <div key={i} className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
-                                        <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${task.c ? 'bg-[#4ADE80] border-[#4ADE80] text-[#061a1a]' : 'border-white/10'}`}>
-                                           {task.c && <CheckCircle2 size={12} strokeWidth={3} />}
-                                        </div>
-                                        <span className={`text-[9px] font-bold uppercase tracking-tight truncate ${task.c ? 'text-white/60 line-through' : 'text-white'}`}>{task.t}</span>
-                                     </div>
-                                   ))}
-                                </div>
-                             </div>
+                              <div className="space-y-4">
+                                 <div className="flex items-center justify-between gap-2">
+                                    <p className="text-white/40 text-[9px] font-black uppercase tracking-widest">Tareas por Completar:</p>
+                                    <button
+                                      type="button"
+                                      onClick={() => setCurrentView('tareas')}
+                                      className="text-[9px] font-black uppercase tracking-widest text-[#DEFF9A] hover:underline"
+                                    >
+                                      Ver todas
+                                    </button>
+                                 </div>
+                                 <div className="space-y-3">
+                                    {dashboardTasks.length === 0 ? (
+                                       <p className="p-4 rounded-2xl bg-white/[0.02] border border-white/5 text-white/30 text-[9px] font-bold uppercase tracking-widest">
+                                          No hay tareas asignadas
+                                       </p>
+                                    ) : (
+                                       dashboardTasks.slice(0, 3).map((task) => {
+                                          const completed = task.status === 'COMPLETED' || task.status === 'GRADED';
+                                          const firstAttachment = task.attachments?.[0];
+                                          const downloadHref = firstAttachment
+                                             ? taskDownloadUrl(task.id, firstAttachment.id)
+                                             : task.fileUrl
+                                                ? taskDownloadUrl(task.id)
+                                                : null;
+                                          return (
+                                             <div key={task.id} className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.02] border border-white/5">
+                                                <div className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${completed ? 'bg-[#4ADE80] border-[#4ADE80] text-[#061a1a]' : 'border-white/10'}`}>
+                                                   {completed && <CheckCircle2 size={12} strokeWidth={3} />}
+                                                </div>
+                                                <span className={`flex-1 min-w-0 text-[9px] font-bold uppercase tracking-tight truncate ${completed ? 'text-white/60 line-through' : 'text-white'}`}>
+                                                   {task.title}
+                                                </span>
+                                                {downloadHref && (
+                                                   <a
+                                                      href={downloadHref}
+                                                      download={firstAttachment?.fileName || task.fileName}
+                                                      title={`Descargar ${firstAttachment?.fileName || task.fileName}`}
+                                                      className="p-1.5 rounded-lg text-[#DEFF9A] hover:bg-[#DEFF9A]/10 shrink-0"
+                                                   >
+                                                      <Download size={13} />
+                                                   </a>
+                                                )}
+                                             </div>
+                                          );
+                                       })
+                                    )}
+                                 </div>
+                              </div>
 
                              <button className="w-full py-4 bg-[#22D3EE]/10 border border-[#22D3EE]/20 text-[#22D3EE] rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#22D3EE] hover:text-[#061a1a] transition-all">
                                 Ir a Laboratorio IA <ChevronRight size={14} />
@@ -832,7 +876,7 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
               ) : currentView === 'ai-support' ? (
                 <AISkillsSupport />
               ) : currentView === 'tareas' ? (
-                <StudentTasks />
+                <StudentTasks userEmail={userEmail || undefined} />
               ) : currentView === 'notas' ? (
                 <StudentGrades />
               ) : currentView === 'calendario' ? (

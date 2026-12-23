@@ -305,6 +305,7 @@ export type EnglishGroupWhereInput = {
   schedules?: Prisma.EnglishGroupScheduleListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
   gradeRecords?: Prisma.StudentGradeRecordListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }
 
 export type EnglishGroupOrderByWithRelationInput = {
@@ -328,6 +329,7 @@ export type EnglishGroupOrderByWithRelationInput = {
   schedules?: Prisma.EnglishGroupScheduleOrderByRelationAggregateInput
   conversations?: Prisma.ConversationOrderByRelationAggregateInput
   gradeRecords?: Prisma.StudentGradeRecordOrderByRelationAggregateInput
+  tasks?: Prisma.TaskOrderByRelationAggregateInput
 }
 
 export type EnglishGroupWhereUniqueInput = Prisma.AtLeast<{
@@ -354,6 +356,7 @@ export type EnglishGroupWhereUniqueInput = Prisma.AtLeast<{
   schedules?: Prisma.EnglishGroupScheduleListRelationFilter
   conversations?: Prisma.ConversationListRelationFilter
   gradeRecords?: Prisma.StudentGradeRecordListRelationFilter
+  tasks?: Prisma.TaskListRelationFilter
 }, "id" | "codeId">
 
 export type EnglishGroupOrderByWithAggregationInput = {
@@ -421,6 +424,7 @@ export type EnglishGroupCreateInput = {
   schedules?: Prisma.EnglishGroupScheduleCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupUncheckedCreateInput = {
@@ -444,6 +448,7 @@ export type EnglishGroupUncheckedCreateInput = {
   schedules?: Prisma.EnglishGroupScheduleUncheckedCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupUpdateInput = {
@@ -467,6 +472,7 @@ export type EnglishGroupUpdateInput = {
   schedules?: Prisma.EnglishGroupScheduleUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupUncheckedUpdateInput = {
@@ -490,6 +496,7 @@ export type EnglishGroupUncheckedUpdateInput = {
   schedules?: Prisma.EnglishGroupScheduleUncheckedUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupCreateManyInput = {
@@ -692,6 +699,20 @@ export type EnglishGroupUpdateOneRequiredWithoutGradeRecordsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.EnglishGroupUpdateToOneWithWhereWithoutGradeRecordsInput, Prisma.EnglishGroupUpdateWithoutGradeRecordsInput>, Prisma.EnglishGroupUncheckedUpdateWithoutGradeRecordsInput>
 }
 
+export type EnglishGroupCreateNestedOneWithoutTasksInput = {
+  create?: Prisma.XOR<Prisma.EnglishGroupCreateWithoutTasksInput, Prisma.EnglishGroupUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.EnglishGroupCreateOrConnectWithoutTasksInput
+  connect?: Prisma.EnglishGroupWhereUniqueInput
+}
+
+export type EnglishGroupUpdateOneRequiredWithoutTasksNestedInput = {
+  create?: Prisma.XOR<Prisma.EnglishGroupCreateWithoutTasksInput, Prisma.EnglishGroupUncheckedCreateWithoutTasksInput>
+  connectOrCreate?: Prisma.EnglishGroupCreateOrConnectWithoutTasksInput
+  upsert?: Prisma.EnglishGroupUpsertWithoutTasksInput
+  connect?: Prisma.EnglishGroupWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EnglishGroupUpdateToOneWithWhereWithoutTasksInput, Prisma.EnglishGroupUpdateWithoutTasksInput>, Prisma.EnglishGroupUncheckedUpdateWithoutTasksInput>
+}
+
 export type EnglishGroupCreateWithoutSchedulesInput = {
   id?: string
   codeId: string
@@ -712,6 +733,7 @@ export type EnglishGroupCreateWithoutSchedulesInput = {
   attendances?: Prisma.AttendanceCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupUncheckedCreateWithoutSchedulesInput = {
@@ -734,6 +756,7 @@ export type EnglishGroupUncheckedCreateWithoutSchedulesInput = {
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupCreateOrConnectWithoutSchedulesInput = {
@@ -772,6 +795,7 @@ export type EnglishGroupUpdateWithoutSchedulesInput = {
   attendances?: Prisma.AttendanceUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupUncheckedUpdateWithoutSchedulesInput = {
@@ -794,6 +818,7 @@ export type EnglishGroupUncheckedUpdateWithoutSchedulesInput = {
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupCreateWithoutMembersInput = {
@@ -816,6 +841,7 @@ export type EnglishGroupCreateWithoutMembersInput = {
   schedules?: Prisma.EnglishGroupScheduleCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupUncheckedCreateWithoutMembersInput = {
@@ -838,6 +864,7 @@ export type EnglishGroupUncheckedCreateWithoutMembersInput = {
   schedules?: Prisma.EnglishGroupScheduleUncheckedCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupCreateOrConnectWithoutMembersInput = {
@@ -876,6 +903,7 @@ export type EnglishGroupUpdateWithoutMembersInput = {
   schedules?: Prisma.EnglishGroupScheduleUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupUncheckedUpdateWithoutMembersInput = {
@@ -898,6 +926,7 @@ export type EnglishGroupUncheckedUpdateWithoutMembersInput = {
   schedules?: Prisma.EnglishGroupScheduleUncheckedUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupCreateWithoutAttendancesInput = {
@@ -920,6 +949,7 @@ export type EnglishGroupCreateWithoutAttendancesInput = {
   schedules?: Prisma.EnglishGroupScheduleCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupUncheckedCreateWithoutAttendancesInput = {
@@ -942,6 +972,7 @@ export type EnglishGroupUncheckedCreateWithoutAttendancesInput = {
   schedules?: Prisma.EnglishGroupScheduleUncheckedCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupCreateOrConnectWithoutAttendancesInput = {
@@ -980,6 +1011,7 @@ export type EnglishGroupUpdateWithoutAttendancesInput = {
   schedules?: Prisma.EnglishGroupScheduleUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupUncheckedUpdateWithoutAttendancesInput = {
@@ -1002,6 +1034,7 @@ export type EnglishGroupUncheckedUpdateWithoutAttendancesInput = {
   schedules?: Prisma.EnglishGroupScheduleUncheckedUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupCreateWithoutConversationsInput = {
@@ -1024,6 +1057,7 @@ export type EnglishGroupCreateWithoutConversationsInput = {
   attendances?: Prisma.AttendanceCreateNestedManyWithoutGroupInput
   schedules?: Prisma.EnglishGroupScheduleCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupUncheckedCreateWithoutConversationsInput = {
@@ -1046,6 +1080,7 @@ export type EnglishGroupUncheckedCreateWithoutConversationsInput = {
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGroupInput
   schedules?: Prisma.EnglishGroupScheduleUncheckedCreateNestedManyWithoutGroupInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupCreateOrConnectWithoutConversationsInput = {
@@ -1084,6 +1119,7 @@ export type EnglishGroupUpdateWithoutConversationsInput = {
   attendances?: Prisma.AttendanceUpdateManyWithoutGroupNestedInput
   schedules?: Prisma.EnglishGroupScheduleUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupUncheckedUpdateWithoutConversationsInput = {
@@ -1106,6 +1142,7 @@ export type EnglishGroupUncheckedUpdateWithoutConversationsInput = {
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutGroupNestedInput
   schedules?: Prisma.EnglishGroupScheduleUncheckedUpdateManyWithoutGroupNestedInput
   gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupCreateWithoutGradeRecordsInput = {
@@ -1128,6 +1165,7 @@ export type EnglishGroupCreateWithoutGradeRecordsInput = {
   attendances?: Prisma.AttendanceCreateNestedManyWithoutGroupInput
   schedules?: Prisma.EnglishGroupScheduleCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupUncheckedCreateWithoutGradeRecordsInput = {
@@ -1150,6 +1188,7 @@ export type EnglishGroupUncheckedCreateWithoutGradeRecordsInput = {
   attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGroupInput
   schedules?: Prisma.EnglishGroupScheduleUncheckedCreateNestedManyWithoutGroupInput
   conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutGroupInput
+  tasks?: Prisma.TaskUncheckedCreateNestedManyWithoutGroupInput
 }
 
 export type EnglishGroupCreateOrConnectWithoutGradeRecordsInput = {
@@ -1188,6 +1227,7 @@ export type EnglishGroupUpdateWithoutGradeRecordsInput = {
   attendances?: Prisma.AttendanceUpdateManyWithoutGroupNestedInput
   schedules?: Prisma.EnglishGroupScheduleUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUpdateManyWithoutGroupNestedInput
 }
 
 export type EnglishGroupUncheckedUpdateWithoutGradeRecordsInput = {
@@ -1210,6 +1250,115 @@ export type EnglishGroupUncheckedUpdateWithoutGradeRecordsInput = {
   attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutGroupNestedInput
   schedules?: Prisma.EnglishGroupScheduleUncheckedUpdateManyWithoutGroupNestedInput
   conversations?: Prisma.ConversationUncheckedUpdateManyWithoutGroupNestedInput
+  tasks?: Prisma.TaskUncheckedUpdateManyWithoutGroupNestedInput
+}
+
+export type EnglishGroupCreateWithoutTasksInput = {
+  id?: string
+  codeId: string
+  nombre: string
+  grupo: string
+  nivel: string
+  carrera?: string | null
+  turno?: string | null
+  docenteEmail?: string | null
+  capacidad?: number
+  alumnosInscritos?: number
+  status?: string
+  directorEmail: string
+  institutionCode?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.GroupMemberCreateNestedManyWithoutGroupInput
+  attendances?: Prisma.AttendanceCreateNestedManyWithoutGroupInput
+  schedules?: Prisma.EnglishGroupScheduleCreateNestedManyWithoutGroupInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutGroupInput
+  gradeRecords?: Prisma.StudentGradeRecordCreateNestedManyWithoutGroupInput
+}
+
+export type EnglishGroupUncheckedCreateWithoutTasksInput = {
+  id?: string
+  codeId: string
+  nombre: string
+  grupo: string
+  nivel: string
+  carrera?: string | null
+  turno?: string | null
+  docenteEmail?: string | null
+  capacidad?: number
+  alumnosInscritos?: number
+  status?: string
+  directorEmail: string
+  institutionCode?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  members?: Prisma.GroupMemberUncheckedCreateNestedManyWithoutGroupInput
+  attendances?: Prisma.AttendanceUncheckedCreateNestedManyWithoutGroupInput
+  schedules?: Prisma.EnglishGroupScheduleUncheckedCreateNestedManyWithoutGroupInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutGroupInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedCreateNestedManyWithoutGroupInput
+}
+
+export type EnglishGroupCreateOrConnectWithoutTasksInput = {
+  where: Prisma.EnglishGroupWhereUniqueInput
+  create: Prisma.XOR<Prisma.EnglishGroupCreateWithoutTasksInput, Prisma.EnglishGroupUncheckedCreateWithoutTasksInput>
+}
+
+export type EnglishGroupUpsertWithoutTasksInput = {
+  update: Prisma.XOR<Prisma.EnglishGroupUpdateWithoutTasksInput, Prisma.EnglishGroupUncheckedUpdateWithoutTasksInput>
+  create: Prisma.XOR<Prisma.EnglishGroupCreateWithoutTasksInput, Prisma.EnglishGroupUncheckedCreateWithoutTasksInput>
+  where?: Prisma.EnglishGroupWhereInput
+}
+
+export type EnglishGroupUpdateToOneWithWhereWithoutTasksInput = {
+  where?: Prisma.EnglishGroupWhereInput
+  data: Prisma.XOR<Prisma.EnglishGroupUpdateWithoutTasksInput, Prisma.EnglishGroupUncheckedUpdateWithoutTasksInput>
+}
+
+export type EnglishGroupUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  codeId?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  grupo?: Prisma.StringFieldUpdateOperationsInput | string
+  nivel?: Prisma.StringFieldUpdateOperationsInput | string
+  carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capacidad?: Prisma.IntFieldUpdateOperationsInput | number
+  alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  directorEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  institutionCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.GroupMemberUpdateManyWithoutGroupNestedInput
+  attendances?: Prisma.AttendanceUpdateManyWithoutGroupNestedInput
+  schedules?: Prisma.EnglishGroupScheduleUpdateManyWithoutGroupNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutGroupNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUpdateManyWithoutGroupNestedInput
+}
+
+export type EnglishGroupUncheckedUpdateWithoutTasksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  codeId?: Prisma.StringFieldUpdateOperationsInput | string
+  nombre?: Prisma.StringFieldUpdateOperationsInput | string
+  grupo?: Prisma.StringFieldUpdateOperationsInput | string
+  nivel?: Prisma.StringFieldUpdateOperationsInput | string
+  carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  capacidad?: Prisma.IntFieldUpdateOperationsInput | number
+  alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  directorEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  institutionCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  members?: Prisma.GroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+  attendances?: Prisma.AttendanceUncheckedUpdateManyWithoutGroupNestedInput
+  schedules?: Prisma.EnglishGroupScheduleUncheckedUpdateManyWithoutGroupNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutGroupNestedInput
+  gradeRecords?: Prisma.StudentGradeRecordUncheckedUpdateManyWithoutGroupNestedInput
 }
 
 
@@ -1223,6 +1372,7 @@ export type EnglishGroupCountOutputType = {
   schedules: number
   conversations: number
   gradeRecords: number
+  tasks: number
 }
 
 export type EnglishGroupCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1231,6 +1381,7 @@ export type EnglishGroupCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   schedules?: boolean | EnglishGroupCountOutputTypeCountSchedulesArgs
   conversations?: boolean | EnglishGroupCountOutputTypeCountConversationsArgs
   gradeRecords?: boolean | EnglishGroupCountOutputTypeCountGradeRecordsArgs
+  tasks?: boolean | EnglishGroupCountOutputTypeCountTasksArgs
 }
 
 /**
@@ -1278,6 +1429,13 @@ export type EnglishGroupCountOutputTypeCountGradeRecordsArgs<ExtArgs extends run
   where?: Prisma.StudentGradeRecordWhereInput
 }
 
+/**
+ * EnglishGroupCountOutputType without action
+ */
+export type EnglishGroupCountOutputTypeCountTasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskWhereInput
+}
+
 
 export type EnglishGroupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1300,6 +1458,7 @@ export type EnglishGroupSelect<ExtArgs extends runtime.Types.Extensions.Internal
   schedules?: boolean | Prisma.EnglishGroup$schedulesArgs<ExtArgs>
   conversations?: boolean | Prisma.EnglishGroup$conversationsArgs<ExtArgs>
   gradeRecords?: boolean | Prisma.EnglishGroup$gradeRecordsArgs<ExtArgs>
+  tasks?: boolean | Prisma.EnglishGroup$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.EnglishGroupCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["englishGroup"]>
 
@@ -1364,6 +1523,7 @@ export type EnglishGroupInclude<ExtArgs extends runtime.Types.Extensions.Interna
   schedules?: boolean | Prisma.EnglishGroup$schedulesArgs<ExtArgs>
   conversations?: boolean | Prisma.EnglishGroup$conversationsArgs<ExtArgs>
   gradeRecords?: boolean | Prisma.EnglishGroup$gradeRecordsArgs<ExtArgs>
+  tasks?: boolean | Prisma.EnglishGroup$tasksArgs<ExtArgs>
   _count?: boolean | Prisma.EnglishGroupCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EnglishGroupIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1377,6 +1537,7 @@ export type $EnglishGroupPayload<ExtArgs extends runtime.Types.Extensions.Intern
     schedules: Prisma.$EnglishGroupSchedulePayload<ExtArgs>[]
     conversations: Prisma.$ConversationPayload<ExtArgs>[]
     gradeRecords: Prisma.$StudentGradeRecordPayload<ExtArgs>[]
+    tasks: Prisma.$TaskPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1793,6 +1954,7 @@ export interface Prisma__EnglishGroupClient<T, Null = never, ExtArgs extends run
   schedules<T extends Prisma.EnglishGroup$schedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnglishGroup$schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnglishGroupSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   conversations<T extends Prisma.EnglishGroup$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnglishGroup$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   gradeRecords<T extends Prisma.EnglishGroup$gradeRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnglishGroup$gradeRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentGradeRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tasks<T extends Prisma.EnglishGroup$tasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnglishGroup$tasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2342,6 +2504,30 @@ export type EnglishGroup$gradeRecordsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.StudentGradeRecordScalarFieldEnum | Prisma.StudentGradeRecordScalarFieldEnum[]
+}
+
+/**
+ * EnglishGroup.tasks
+ */
+export type EnglishGroup$tasksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Task
+   */
+  select?: Prisma.TaskSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Task
+   */
+  omit?: Prisma.TaskOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskInclude<ExtArgs> | null
+  where?: Prisma.TaskWhereInput
+  orderBy?: Prisma.TaskOrderByWithRelationInput | Prisma.TaskOrderByWithRelationInput[]
+  cursor?: Prisma.TaskWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskScalarFieldEnum | Prisma.TaskScalarFieldEnum[]
 }
 
 /**

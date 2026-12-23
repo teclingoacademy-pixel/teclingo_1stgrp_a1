@@ -104,7 +104,9 @@ export const ModelName = {
   NotificationPreference: 'NotificationPreference',
   StudentGradeRecord: 'StudentGradeRecord',
   AdvisorAvailability: 'AdvisorAvailability',
-  EvidenceRecord: 'EvidenceRecord'
+  EvidenceRecord: 'EvidenceRecord',
+  Task: 'Task',
+  TaskAttachment: 'TaskAttachment'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1065,6 +1067,37 @@ export const EvidenceRecordScalarFieldEnum = {
 } as const
 
 export type EvidenceRecordScalarFieldEnum = (typeof EvidenceRecordScalarFieldEnum)[keyof typeof EvidenceRecordScalarFieldEnum]
+
+
+export const TaskScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  fileName: 'fileName',
+  fileUrl: 'fileUrl',
+  fileMimeType: 'fileMimeType',
+  dueDate: 'dueDate',
+  groupId: 'groupId',
+  teacherEmail: 'teacherEmail',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const TaskAttachmentScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  fileName: 'fileName',
+  fileUrl: 'fileUrl',
+  fileMimeType: 'fileMimeType',
+  fileSize: 'fileSize',
+  createdAt: 'createdAt'
+} as const
+
+export type TaskAttachmentScalarFieldEnum = (typeof TaskAttachmentScalarFieldEnum)[keyof typeof TaskAttachmentScalarFieldEnum]
 
 
 export const SortOrder = {

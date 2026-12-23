@@ -829,7 +829,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
               ) : currentView === 'calificaciones' ? (
                 <TeacherGrades />
               ) : currentView === 'tareas' ? (
-                <TeacherTasks />
+                <TeacherTasks userEmail={userEmail || undefined} />
               ) : currentView === 'asistencias' ? (
                 <DocenteAsistenciasOverview onRegisterAttendance={(grupoId) => setSelectedGroupForAttendance(grupoId)} />
               ) : currentView === 'mensajes' ? (

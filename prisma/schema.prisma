@@ -7,77 +7,78 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-   datasource db {
-     provider = "postgresql"
-     url      = env("DATABASE_URL")
-   }
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
 // ═══════════════════════════════════════════════════════════════
 // USUARIOS Y AUTENTICACIÓN
 // ═══════════════════════════════════════════════════════════════
 
 model User {
-  examResults   ExamResult[]
-  studentPresentation StudentPresentation?
-  pronunciationAttempts PronunciationAttempt[]
-  userSessions UserSession[]
-  userActivities UserActivity[]
-  pushSubscriptions PushSubscription[]
+  examResults            ExamResult[]
+  studentPresentation    StudentPresentation?
+  pronunciationAttempts  PronunciationAttempt[]
+  userSessions           UserSession[]
+  userActivities         UserActivity[]
+  pushSubscriptions      PushSubscription[]
   notificationPreference NotificationPreference?
-  id              String           @id @default(uuid())
-  email           String           @unique
-  name            String?
-  password        String?
-  role            Role             @default(STUDENT)
-  streakDays      Int              @default(0)
-  totalXp         Int              @default(0)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  sheetId         String?          @unique
-  metodo          String?
-  nikName         String?
-  nivel           String?
-  avatar          String?
-  lastAccess      DateTime?
-  active          Boolean          @default(true)
-  directorProfile DirectorProfile?
-  teacherProfile  TeacherProfile?
-  studentProfile  StudentProfile?
-  groupMembers    GroupMember[]
-  submissions     Submission[]
-  userProgress    UserProgress[]
-  attendances     Attendance[]
-  goals           Goal[]
-  achievements    Achievement[]
-  credentials      Credential?
-  conversations ConversationMember[]
-  messages      Message[]
-  gradeRecords  StudentGradeRecord[]
+  id                     String                  @id @default(uuid())
+  email                  String                  @unique
+  name                   String?
+  password               String?
+  role                   Role                    @default(STUDENT)
+  streakDays             Int                     @default(0)
+  totalXp                Int                     @default(0)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  sheetId                String?                 @unique
+  metodo                 String?
+  nikName                String?
+  nivel                  String?
+  avatar                 String?
+  lastAccess             DateTime?
+  active                 Boolean                 @default(true)
+  directorProfile        DirectorProfile?
+  teacherProfile         TeacherProfile?
+  studentProfile         StudentProfile?
+  groupMembers           GroupMember[]
+  submissions            Submission[]
+  userProgress           UserProgress[]
+  attendances            Attendance[]
+  goals                  Goal[]
+  achievements           Achievement[]
+  credentials            Credential?
+  conversations          ConversationMember[]
+  messages               Message[]
+  gradeRecords           StudentGradeRecord[]
+  tasks                  Task[]
 }
 
 model Credential {
-  id               String   @id @default(uuid())
-  userId           String   @unique
-  avatarUrl        String?
-  controlValue     String?
-  nivel            String?
-  grupo            String?
-  career           String?
-  semestre         String?
-  modulo           String?
-  modalidad        String?
-  institutionCode  String?
-  institutionName  String?
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  avatarUrl          String?
+  controlValue       String?
+  nivel              String?
+  grupo              String?
+  career             String?
+  semestre           String?
+  modulo             String?
+  modalidad          String?
+  institutionCode    String?
+  institutionName    String?
   institutionLogoUrl String?
-  slogan           String?
-  curp             String?
-  email            String?
-  roleLabel        String?
-  chips            String[]
-  qrValue          String?
-  issuedAt         DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slogan             String?
+  curp               String?
+  email              String?
+  roleLabel          String?
+  chips              String[]
+  qrValue            String?
+  issuedAt           DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model AccessPass {
@@ -118,36 +119,36 @@ model PassGrant {
 // ═══════════════════════════════════════════════════════════════
 
 model Lesson {
-  id           String         @id
-  level        String
-  title        String
-  description  String?
-  order        Int            @default(1)
-  isPublished  Boolean        @default(true)
-  createdAt    DateTime       @default(now())
-  weekId       String?
-  week         StudyWeek?     @relation(fields: [weekId], references: [id], onDelete: SetNull)
-  exercises    Exercise[]
-  userProgress UserProgress[]
-  texts        TextBase[]
-  vocabulary   VocabularyItem[]
-  teacherScript TeacherScript?
-  theorySections   LessonTheorySection[]
-  knowledgeMap     ClassKnowledgeMap?
-  contract         LessonContract?
-  curriculum       LessonCurriculum?
-  grammarTips      LessonGrammarTip[]
-  quickVocab       LessonQuickVocab[]
-  mallaWeeks       MallaWeek[]           @relation("MallaWeekLessons")
+  id             String                @id
+  level          String
+  title          String
+  description    String?
+  order          Int                   @default(1)
+  isPublished    Boolean               @default(true)
+  createdAt      DateTime              @default(now())
+  weekId         String?
+  week           StudyWeek?            @relation(fields: [weekId], references: [id], onDelete: SetNull)
+  exercises      Exercise[]
+  userProgress   UserProgress[]
+  texts          TextBase[]
+  vocabulary     VocabularyItem[]
+  teacherScript  TeacherScript?
+  theorySections LessonTheorySection[]
+  knowledgeMap   ClassKnowledgeMap?
+  contract       LessonContract?
+  curriculum     LessonCurriculum?
+  grammarTips    LessonGrammarTip[]
+  quickVocab     LessonQuickVocab[]
+  mallaWeeks     MallaWeek[]           @relation("MallaWeekLessons")
+  videoUrl       String?
+  tituloVideo    String?
+  temaPrincipal  String?
+  tipoContenido  String?
+  duracionMin    Int?
+  semana         Int?
+  sesion         String?
 
   @@index([weekId])
-  videoUrl        String?
-  tituloVideo     String?
-  temaPrincipal   String?
-  tipoContenido   String?
-  duracionMin     Int?
-  semana          Int?
-  sesion          String?
 }
 
 model StudyLevel {
@@ -188,8 +189,8 @@ model StudyWeek {
 // ═══════════════════════════════════════════════════════════════
 
 model Exercise {
-  examQuestions   ExamQuestion[]
-  id                  String       @id
+  examQuestions       ExamQuestion[]
+  id                  String               @id
   lessonId            String
   skill               Skill
   itemNumber          Int
@@ -204,24 +205,24 @@ model Exercise {
   explanation         String?
   vocabularyHint      String?
   audioUrl            String?
-  points              Int          @default(10)
-  timeLimitSec        Int          @default(30)
-  difficulty          Int          @default(1)
-  active              Boolean      @default(true)
+  points              Int                  @default(10)
+  timeLimitSec        Int                  @default(30)
+  difficulty          Int                  @default(1)
+  active              Boolean              @default(true)
   uiDisplay           String?
   instructionTTS      Json?
   audioUI             String?
   audioTTS            Json?
-  acceptedAnswers     String[]     @default([])
-  aiToolTags          String[]     @default([])
-  voz                 String       @default("female")
+  acceptedAnswers     String[]             @default([])
+  aiToolTags          String[]             @default([])
+  voz                 String               @default("female")
   vocabLinks          ExerciseVocabulary[]
-  perfil              String       @default("")
-  fase                String       @default("F1")
-  parrafos            Int          @default(1)
+  perfil              String               @default("")
+  fase                String               @default("F1")
+  parrafos            Int                  @default(1)
 
-  lesson              Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  submissions         Submission[]
+  lesson      Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  submissions Submission[]
 }
 
 model UserProgress {
@@ -289,48 +290,48 @@ model DirectorProfile {
   semestres             String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model TeacherProfile {
-  id               String   @id @default(uuid())
-  userId           String   @unique
-  idEmpleado       String?
-  phone            String?
-  bio              String?
-  curp             String?
-  birthDate        DateTime?
-  degree           String?
-  experienceYears  Int      @default(0)
-  specialties      String?
-  certifications   String?
-  institutionCode  String?
-  directorEmail    String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  idEmpleado      String?
+  phone           String?
+  bio             String?
+  curp            String?
+  birthDate       DateTime?
+  degree          String?
+  experienceYears Int       @default(0)
+  specialties     String?
+  certifications  String?
+  institutionCode String?
+  directorEmail   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model StudentProfile {
-  id               String   @id @default(uuid())
-  userId           String   @unique
-  studentId        String?
-  phone            String?
-  bio              String?
-  curp             String?
-  birthDate        DateTime?
-  experienceYears  Int      @default(0)
-  numeroControl    String?
-  carrera          String?
-  turno            String?
-  semestre         String?
-  moduloTec        String?
-  nivelIngles      String?
-  institutionCode  String?
-  directorEmail    String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  studentId       String?
+  phone           String?
+  bio             String?
+  curp            String?
+  birthDate       DateTime?
+  experienceYears Int       @default(0)
+  numeroControl   String?
+  carrera         String?
+  turno           String?
+  semestre        String?
+  moduloTec       String?
+  nivelIngles     String?
+  institutionCode String?
+  directorEmail   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -338,73 +339,77 @@ model StudentProfile {
 // ═══════════════════════════════════════════════════════════════
 
 model EnglishGroup {
-  id                String   @id @default(uuid())
-  codeId            String   @unique
-  nombre            String
-  grupo             String
-  nivel             String
-  carrera           String?
-  turno             String?
-  docenteEmail      String?
-  capacidad         Int      @default(30)
-  alumnosInscritos  Int      @default(0)
-  status            String   @default("ACTIVE")
-  directorEmail     String
-  institutionCode   String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  id               String   @id @default(uuid())
+  codeId           String   @unique
+  nombre           String
+  grupo            String
+  nivel            String
+  carrera          String?
+  turno            String?
+  docenteEmail     String?
+  capacidad        Int      @default(30)
+  alumnosInscritos Int      @default(0)
+  status           String   @default("ACTIVE")
+  directorEmail    String
+  institutionCode  String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  members      GroupMember[]
-  attendances  Attendance[]
-  schedules    EnglishGroupSchedule[]
+  members       GroupMember[]
+  attendances   Attendance[]
+  schedules     EnglishGroupSchedule[]
   conversations Conversation[]
-  gradeRecords StudentGradeRecord[]
+  gradeRecords  StudentGradeRecord[]
+  tasks         Task[]
 }
 
 model EnglishGroupSchedule {
-  id        String   @id @default(uuid())
-  groupId   String
+  id         String       @id @default(uuid())
+  groupId    String
   horaInicio String
   horaFin    String
   dias       String
-  orden      Int      @default(1)
-  createdAt  DateTime @default(now())
-  group EnglishGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  orden      Int          @default(1)
+  createdAt  DateTime     @default(now())
+  group      EnglishGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
   @@unique([groupId, orden])
 }
 
 model GroupMember {
-  id              String   @id @default(uuid())
+  id              String       @id @default(uuid())
   groupId         String
   userId          String
   email           String
   nombre          String?
-  rolEnGrupo      String   @default("ALUMNO")
-  fechaAsignacion DateTime @default(now())
+  rolEnGrupo      String       @default("ALUMNO")
+  fechaAsignacion DateTime     @default(now())
   asignadoPor     String?
-  activo          Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  group EnglishGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activo          Boolean      @default(true)
+  createdAt       DateTime     @default(now())
+  group           EnglishGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([groupId, userId])
 }
 
 model Attendance {
-  id           String   @id @default(uuid())
-  groupId      String
-  userId       String
-  email        String
-  nombre       String?
-  fecha        DateTime
-  estado       String   @default("PRESENTE")
-  horaEntrada  String?
-  metodo       String?  @default("MANUAL")
+  id            String       @id @default(uuid())
+  groupId       String
+  userId        String
+  email         String
+  nombre        String?
+  fecha         DateTime
+  estado        String       @default("PRESENTE")
+  horaEntrada   String?
+  metodo        String?      @default("MANUAL")
   registradoPor String?
-  docenteEmail String?
-  tipoLectura  String?  @default("ENTRADA")
-  createdAt    DateTime @default(now())
-  group EnglishGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  docenteEmail  String?
+  tipoLectura   String?      @default("ENTRADA")
+  createdAt     DateTime     @default(now())
+  group         EnglishGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([groupId, userId, fecha])
   @@index([groupId, fecha])
   @@index([userId, fecha])
@@ -415,16 +420,16 @@ model Attendance {
 // ═══════════════════════════════════════════════════════════════
 
 model Goal {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   userId      String
   title       String
   description String?
   targetDate  DateTime?
-  progress    Int      @default(0)
-  status      String   @default("ACTIVE")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  progress    Int       @default(0)
+  status      String    @default("ACTIVE")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Achievement {
@@ -443,7 +448,7 @@ model Achievement {
   revokedAt      DateTime?
   unlockedAt     DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model CalendarEvent {
@@ -460,6 +465,7 @@ model CalendarEvent {
   institutionCode String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
   @@index([year, month])
   @@index([institutionCode])
 }
@@ -469,55 +475,58 @@ model CalendarEvent {
 // ═══════════════════════════════════════════════════════════════
 
 model Conversation {
-  id             String           @id
-  type           ConversationType @default(GLOBAL)
+  id             String               @id
+  type           ConversationType     @default(GLOBAL)
   name           String?
   groupId        String?
   createdById    String?
   createdByEmail String?
   lastMessage    String?
   lastMessageAt  DateTime?
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  group    EnglishGroup?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
-  members  ConversationMember[]
-  messages Message[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  group          EnglishGroup?        @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  members        ConversationMember[]
+  messages       Message[]
+
   @@index([type])
   @@index([groupId])
   @@index([lastMessageAt])
 }
 
 model ConversationMember {
-  id             String    @id @default(uuid())
+  id             String       @id @default(uuid())
   conversationId String
   userId         String
   email          String
   name           String?
-  role           String    @default("MEMBER")
+  role           String       @default("MEMBER")
   lastReadAt     DateTime?
-  joinedAt       DateTime  @default(now())
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt       DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([conversationId, userId])
   @@index([userId])
   @@index([email])
 }
 
 model Message {
-  id             String    @id @default(uuid())
+  id             String       @id @default(uuid())
   conversationId String
   senderId       String
   senderEmail    String
   senderName     String?
   senderRole     String?
   content        String
-  isDirector     Boolean   @default(false)
-  visibleTo      String[]  @default([])
-  createdAt      DateTime  @default(now())
+  isDirector     Boolean      @default(false)
+  visibleTo      String[]     @default([])
+  createdAt      DateTime     @default(now())
   editedAt       DateTime?
   deletedAt      DateTime?
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
   @@index([conversationId, createdAt])
   @@index([senderId])
 }
@@ -552,20 +561,21 @@ enum Skill {
 // ═══════════════════════════════════════════════════════════════
 
 model VocabularyItem {
-  id              String   @id @default(uuid())
+  id              String               @id @default(uuid())
   lessonId        String
   term            String
   translation     String
   type            String
   ttsText         String
-  lang            String   @default("en")
+  lang            String               @default("en")
   pronunciationAf String?
   exampleUse      String?
-  tags            String[] @default([])
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  tags            String[]             @default([])
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  lesson          Lesson               @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   exercises       ExerciseVocabulary[]
+
   @@index([lessonId])
   @@index([term])
 }
@@ -575,6 +585,7 @@ model ExerciseVocabulary {
   vocabularyId String
   exercise     Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
   vocabulary   VocabularyItem @relation(fields: [vocabularyId], references: [id], onDelete: Cascade)
+
   @@id([exerciseId, vocabularyId])
 }
 
@@ -593,10 +604,11 @@ model TextBase {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   lesson       Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  @@index([lessonId])
   perfil       String   @default("")
   fase         String   @default("F1")
   parrafos     Int      @default(1)
+
+  @@index([lessonId])
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -611,8 +623,8 @@ enum ExamType {
 
 model Exam {
   questions       ExamQuestion[]
-  id              String   @id @default(uuid())
-  code            String   @unique
+  id              String         @id @default(uuid())
+  code            String         @unique
   title           String
   type            ExamType
   weekNumber      Int?
@@ -622,39 +634,42 @@ model Exam {
   coverageFrom    String?
   coverageTo      String?
   description     String?
-  isPublished     Boolean  @default(true)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  isPublished     Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
   results         ExamResult[]
+
   @@index([type])
   @@index([weekNumber])
 }
 
 model ExamResult {
-  id           String   @id @default(uuid())
-  userId       String
-  examId       String
-  score        Float
-  percentage   Float
-  passed       Boolean
-  completedAt  DateTime @default(now())
-  exam         Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String   @id @default(uuid())
+  userId      String
+  examId      String
+  score       Float
+  percentage  Float
+  passed      Boolean
+  completedAt DateTime @default(now())
+  exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId, examId])
   @@index([userId])
   @@index([examId])
 }
 
 model ExamQuestion {
-  id          String   @id @default(uuid())
-  examId      String
-  exerciseId  String
-  skill       Skill
-  order       Int      @default(0)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
-  exercise    Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid())
+  examId     String
+  exerciseId String
+  skill      Skill
+  order      Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  exam       Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
   @@unique([examId, exerciseId])
   @@index([examId, skill])
   @@index([exerciseId])
@@ -665,14 +680,14 @@ model ExamQuestion {
 // ═══════════════════════════════════════════════════════════════
 
 model TeacherScript {
-  id         String   @id @default(uuid())
-  lessonId   String   @unique
-  title      String
-  content    String
-  contentEn  String?
-  duration   Int      @default(120)
-  updatedAt  DateTime @updatedAt
-  lesson     Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  lessonId  String   @unique
+  title     String
+  content   String
+  contentEn String?
+  duration  Int      @default(120)
+  updatedAt DateTime @updatedAt
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@index([lessonId])
 }
@@ -690,6 +705,7 @@ model LessonTheorySection {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
   @@unique([lessonId, order])
   @@index([lessonId])
 }
@@ -709,7 +725,7 @@ model SkillTutorial {
 }
 
 model GrammarTopic {
-  id          String   @id
+  id          String           @id
   title       String
   titleEn     String
   mcer        String
@@ -717,12 +733,13 @@ model GrammarTopic {
   summary     String
   explanation String
   structure   String
-  keywords    String[] @default([])
-  order       Int      @default(0)
-  active      Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  keywords    String[]         @default([])
+  order       Int              @default(0)
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   examples    GrammarExample[]
+
   @@index([mcer])
   @@index([category])
 }
@@ -735,6 +752,7 @@ model GrammarExample {
   es      String
   note    String?
   topic   GrammarTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
   @@index([topicId])
 }
 
@@ -759,6 +777,7 @@ model MallaWeek {
   mcer          String?
   grammarFocus  String?
   lessons       Lesson[] @relation("MallaWeekLessons")
+
   @@unique([levelCode, weekNumber])
   @@index([levelCode])
 }
@@ -796,6 +815,7 @@ model SemesterSkill {
   accreditation String
   description   String
   semester      ProgramSemester @relation(fields: [semesterCode], references: [code], onDelete: Cascade)
+
   @@unique([semesterCode, skill])
   @@index([semesterCode])
 }
@@ -833,6 +853,7 @@ model VocabBlock {
   source String
   label  String
   words  String[] @default([])
+
   @@index([source])
 }
 
@@ -861,17 +882,19 @@ model LessonCurriculum {
   keyStructures   String[] @default([])
   suggestedPrompt String
   lesson          Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
   @@index([lessonId])
 }
 
 model LessonGrammarTip {
-  id            String   @id @default(uuid())
+  id            String  @id @default(uuid())
   lessonId      String
   title         String
   rule          String
   commonMistake String?
   examples      Json
-  lesson        Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson        Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
   @@index([lessonId])
 }
 
@@ -882,6 +905,7 @@ model LessonQuickVocab {
   word        String
   translation String
   lesson      Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
   @@unique([lessonId, order])
   @@index([lessonId])
 }
@@ -891,25 +915,26 @@ model LessonQuickVocab {
 // ═══════════════════════════════════════════════════════════════
 
 model StudentPresentation {
-  id              String   @id @default(uuid())
-  userId          String
-  section1Spanish String?
-  section2Spanish String?
-  section3Spanish String?
-  section4Spanish String?
-  section5Spanish String?
-  section1English String?
-  section2English String?
-  section3English String?
-  section4English String?
-  section5English String?
+  id               String    @id @default(uuid())
+  userId           String
+  section1Spanish  String?
+  section2Spanish  String?
+  section3Spanish  String?
+  section4Spanish  String?
+  section5Spanish  String?
+  section1English  String?
+  section2English  String?
+  section3English  String?
+  section4English  String?
+  section5English  String?
   fullPresentation String?
-  status          String   @default("draft")
-  timesPracticed  Int      @default(0)
-  lastPracticedAt DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status           String    @default("draft")
+  timesPracticed   Int       @default(0)
+  lastPracticedAt  DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([userId])
   @@index([userId])
 }
@@ -925,6 +950,7 @@ model PronunciationAttempt {
   missedWords  String[] @default([])
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, createdAt])
   @@index([source])
   @@index([userId, source])
@@ -938,6 +964,7 @@ model UserSession {
   durationSec Int       @default(0)
   device      String?
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, startedAt])
   @@index([startedAt])
 }
@@ -950,34 +977,36 @@ model UserActivity {
   eventData Json?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, createdAt])
   @@index([eventType, createdAt])
 }
 
 model PushSubscription {
-  id         String   @id @default(uuid())
-  userId     String
-  endpoint   String   @unique
-  p256dh     String
-  auth       String
-  userAgent  String?
-  createdAt  DateTime @default(now())
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
 model NotificationPreference {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  enabled     Boolean  @default(false)
-  daysOfWeek  Int[]    @default([])
-  hour        Int      @default(20)
-  minute      Int      @default(0)
-  timezone    String   @default("America/Mexico_City")
-  lastSentAt  DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String    @id @default(uuid())
+  userId     String    @unique
+  enabled    Boolean   @default(false)
+  daysOfWeek Int[]     @default([])
+  hour       Int       @default(20)
+  minute     Int       @default(0)
+  timezone   String    @default("America/Mexico_City")
+  lastSentAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model StudentGradeRecord {
@@ -1012,18 +1041,18 @@ model StudentGradeRecord {
 }
 
 model AdvisorAvailability {
-  id                     String   @id @default(uuid())
-  docenteEmail           String
-  dia                    String
-  hora                   String
-  plataforma             String   @default("GOOGLE_MEET")
-  lugar                  String   @default("")
-  duracionMinutos        Int      @default(45)
-  maxAlumnosPorSlot      Int      @default(1)
-  anticipacionHorasMin   Int      @default(24)
-  estado                 String   @default("AVAILABLE")
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  id                   String   @id @default(uuid())
+  docenteEmail         String
+  dia                  String
+  hora                 String
+  plataforma           String   @default("GOOGLE_MEET")
+  lugar                String   @default("")
+  duracionMinutos      Int      @default(45)
+  maxAlumnosPorSlot    Int      @default(1)
+  anticipacionHorasMin Int      @default(24)
+  estado               String   @default("AVAILABLE")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   @@index([docenteEmail, estado])
   @@index([docenteEmail, dia])
@@ -1041,7 +1070,40 @@ model EvidenceRecord {
   fileId    String   @default("")
   mimeType  String   @default("image/jpeg")
   createdAt DateTime @default(now())
+}
 
-  @@index([grupoId, fecha])
-  @@index([email])
+model Task {
+  id           String            @id @default(uuid())
+  title        String
+  description  String?
+  fileName     String
+  fileUrl      String
+  fileMimeType String
+  dueDate      DateTime?
+  groupId      String
+  teacherEmail String
+  status       String            @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, GRADED
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  group       EnglishGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user        User              @relation(fields: [teacherEmail], references: [email], onDelete: Cascade)
+  attachments TaskAttachment[]
+
+  @@index([groupId])
+  @@index([status])
+}
+
+model TaskAttachment {
+  id           String   @id @default(uuid())
+  taskId       String
+  fileName     String
+  fileUrl      String
+  fileMimeType String
+  fileSize     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
 }
