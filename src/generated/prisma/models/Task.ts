@@ -20,8 +20,22 @@ export type TaskModel = runtime.Types.Result.DefaultSelection<Prisma.$TaskPayloa
 
 export type AggregateTask = {
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
+}
+
+export type TaskAvgAggregateOutputType = {
+  value: number | null
+  deliveryPercentage: number | null
+  weekNumber: number | null
+}
+
+export type TaskSumAggregateOutputType = {
+  value: number | null
+  deliveryPercentage: number | null
+  weekNumber: number | null
 }
 
 export type TaskMinAggregateOutputType = {
@@ -32,6 +46,16 @@ export type TaskMinAggregateOutputType = {
   fileUrl: string | null
   fileMimeType: string | null
   dueDate: Date | null
+  value: number | null
+  deliveryPercentage: number | null
+  explanation: string | null
+  activityType: string | null
+  weekNumber: number | null
+  semesterCode: string | null
+  moduleCode: string | null
+  aiGenerated: boolean | null
+  aiPrompt: string | null
+  aiResponse: string | null
   groupId: string | null
   teacherEmail: string | null
   status: string | null
@@ -47,6 +71,16 @@ export type TaskMaxAggregateOutputType = {
   fileUrl: string | null
   fileMimeType: string | null
   dueDate: Date | null
+  value: number | null
+  deliveryPercentage: number | null
+  explanation: string | null
+  activityType: string | null
+  weekNumber: number | null
+  semesterCode: string | null
+  moduleCode: string | null
+  aiGenerated: boolean | null
+  aiPrompt: string | null
+  aiResponse: string | null
   groupId: string | null
   teacherEmail: string | null
   status: string | null
@@ -62,6 +96,16 @@ export type TaskCountAggregateOutputType = {
   fileUrl: number
   fileMimeType: number
   dueDate: number
+  value: number
+  deliveryPercentage: number
+  explanation: number
+  activityType: number
+  weekNumber: number
+  semesterCode: number
+  moduleCode: number
+  aiGenerated: number
+  aiPrompt: number
+  aiResponse: number
   groupId: number
   teacherEmail: number
   status: number
@@ -71,6 +115,18 @@ export type TaskCountAggregateOutputType = {
 }
 
 
+export type TaskAvgAggregateInputType = {
+  value?: true
+  deliveryPercentage?: true
+  weekNumber?: true
+}
+
+export type TaskSumAggregateInputType = {
+  value?: true
+  deliveryPercentage?: true
+  weekNumber?: true
+}
+
 export type TaskMinAggregateInputType = {
   id?: true
   title?: true
@@ -79,6 +135,16 @@ export type TaskMinAggregateInputType = {
   fileUrl?: true
   fileMimeType?: true
   dueDate?: true
+  value?: true
+  deliveryPercentage?: true
+  explanation?: true
+  activityType?: true
+  weekNumber?: true
+  semesterCode?: true
+  moduleCode?: true
+  aiGenerated?: true
+  aiPrompt?: true
+  aiResponse?: true
   groupId?: true
   teacherEmail?: true
   status?: true
@@ -94,6 +160,16 @@ export type TaskMaxAggregateInputType = {
   fileUrl?: true
   fileMimeType?: true
   dueDate?: true
+  value?: true
+  deliveryPercentage?: true
+  explanation?: true
+  activityType?: true
+  weekNumber?: true
+  semesterCode?: true
+  moduleCode?: true
+  aiGenerated?: true
+  aiPrompt?: true
+  aiResponse?: true
   groupId?: true
   teacherEmail?: true
   status?: true
@@ -109,6 +185,16 @@ export type TaskCountAggregateInputType = {
   fileUrl?: true
   fileMimeType?: true
   dueDate?: true
+  value?: true
+  deliveryPercentage?: true
+  explanation?: true
+  activityType?: true
+  weekNumber?: true
+  semesterCode?: true
+  moduleCode?: true
+  aiGenerated?: true
+  aiPrompt?: true
+  aiResponse?: true
   groupId?: true
   teacherEmail?: true
   status?: true
@@ -155,6 +241,18 @@ export type TaskAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: TaskAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: TaskSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: TaskMinAggregateInputType
@@ -185,6 +283,8 @@ export type TaskGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: TaskCountAggregateInputType | true
+  _avg?: TaskAvgAggregateInputType
+  _sum?: TaskSumAggregateInputType
   _min?: TaskMinAggregateInputType
   _max?: TaskMaxAggregateInputType
 }
@@ -197,12 +297,24 @@ export type TaskGroupByOutputType = {
   fileUrl: string
   fileMimeType: string
   dueDate: Date | null
+  value: number
+  deliveryPercentage: number
+  explanation: string | null
+  activityType: string | null
+  weekNumber: number | null
+  semesterCode: string | null
+  moduleCode: string | null
+  aiGenerated: boolean
+  aiPrompt: string | null
+  aiResponse: string | null
   groupId: string
   teacherEmail: string
   status: string
   createdAt: Date
   updatedAt: Date
   _count: TaskCountAggregateOutputType | null
+  _avg: TaskAvgAggregateOutputType | null
+  _sum: TaskSumAggregateOutputType | null
   _min: TaskMinAggregateOutputType | null
   _max: TaskMaxAggregateOutputType | null
 }
@@ -233,6 +345,16 @@ export type TaskWhereInput = {
   fileUrl?: Prisma.StringFilter<"Task"> | string
   fileMimeType?: Prisma.StringFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  value?: Prisma.IntFilter<"Task"> | number
+  deliveryPercentage?: Prisma.IntFilter<"Task"> | number
+  explanation?: Prisma.StringNullableFilter<"Task"> | string | null
+  activityType?: Prisma.StringNullableFilter<"Task"> | string | null
+  weekNumber?: Prisma.IntNullableFilter<"Task"> | number | null
+  semesterCode?: Prisma.StringNullableFilter<"Task"> | string | null
+  moduleCode?: Prisma.StringNullableFilter<"Task"> | string | null
+  aiGenerated?: Prisma.BoolFilter<"Task"> | boolean
+  aiPrompt?: Prisma.StringNullableFilter<"Task"> | string | null
+  aiResponse?: Prisma.StringNullableFilter<"Task"> | string | null
   groupId?: Prisma.StringFilter<"Task"> | string
   teacherEmail?: Prisma.StringFilter<"Task"> | string
   status?: Prisma.StringFilter<"Task"> | string
@@ -241,6 +363,7 @@ export type TaskWhereInput = {
   group?: Prisma.XOR<Prisma.EnglishGroupScalarRelationFilter, Prisma.EnglishGroupWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   attachments?: Prisma.TaskAttachmentListRelationFilter
+  completions?: Prisma.TaskCompletionListRelationFilter
 }
 
 export type TaskOrderByWithRelationInput = {
@@ -251,6 +374,16 @@ export type TaskOrderByWithRelationInput = {
   fileUrl?: Prisma.SortOrder
   fileMimeType?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  value?: Prisma.SortOrder
+  deliveryPercentage?: Prisma.SortOrder
+  explanation?: Prisma.SortOrderInput | Prisma.SortOrder
+  activityType?: Prisma.SortOrderInput | Prisma.SortOrder
+  weekNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  semesterCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  moduleCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiGenerated?: Prisma.SortOrder
+  aiPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiResponse?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrder
   teacherEmail?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -259,6 +392,7 @@ export type TaskOrderByWithRelationInput = {
   group?: Prisma.EnglishGroupOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   attachments?: Prisma.TaskAttachmentOrderByRelationAggregateInput
+  completions?: Prisma.TaskCompletionOrderByRelationAggregateInput
 }
 
 export type TaskWhereUniqueInput = Prisma.AtLeast<{
@@ -272,6 +406,16 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   fileUrl?: Prisma.StringFilter<"Task"> | string
   fileMimeType?: Prisma.StringFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  value?: Prisma.IntFilter<"Task"> | number
+  deliveryPercentage?: Prisma.IntFilter<"Task"> | number
+  explanation?: Prisma.StringNullableFilter<"Task"> | string | null
+  activityType?: Prisma.StringNullableFilter<"Task"> | string | null
+  weekNumber?: Prisma.IntNullableFilter<"Task"> | number | null
+  semesterCode?: Prisma.StringNullableFilter<"Task"> | string | null
+  moduleCode?: Prisma.StringNullableFilter<"Task"> | string | null
+  aiGenerated?: Prisma.BoolFilter<"Task"> | boolean
+  aiPrompt?: Prisma.StringNullableFilter<"Task"> | string | null
+  aiResponse?: Prisma.StringNullableFilter<"Task"> | string | null
   groupId?: Prisma.StringFilter<"Task"> | string
   teacherEmail?: Prisma.StringFilter<"Task"> | string
   status?: Prisma.StringFilter<"Task"> | string
@@ -280,6 +424,7 @@ export type TaskWhereUniqueInput = Prisma.AtLeast<{
   group?: Prisma.XOR<Prisma.EnglishGroupScalarRelationFilter, Prisma.EnglishGroupWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   attachments?: Prisma.TaskAttachmentListRelationFilter
+  completions?: Prisma.TaskCompletionListRelationFilter
 }, "id">
 
 export type TaskOrderByWithAggregationInput = {
@@ -290,14 +435,26 @@ export type TaskOrderByWithAggregationInput = {
   fileUrl?: Prisma.SortOrder
   fileMimeType?: Prisma.SortOrder
   dueDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  value?: Prisma.SortOrder
+  deliveryPercentage?: Prisma.SortOrder
+  explanation?: Prisma.SortOrderInput | Prisma.SortOrder
+  activityType?: Prisma.SortOrderInput | Prisma.SortOrder
+  weekNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  semesterCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  moduleCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiGenerated?: Prisma.SortOrder
+  aiPrompt?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiResponse?: Prisma.SortOrderInput | Prisma.SortOrder
   groupId?: Prisma.SortOrder
   teacherEmail?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TaskCountOrderByAggregateInput
+  _avg?: Prisma.TaskAvgOrderByAggregateInput
   _max?: Prisma.TaskMaxOrderByAggregateInput
   _min?: Prisma.TaskMinOrderByAggregateInput
+  _sum?: Prisma.TaskSumOrderByAggregateInput
 }
 
 export type TaskScalarWhereWithAggregatesInput = {
@@ -311,6 +468,16 @@ export type TaskScalarWhereWithAggregatesInput = {
   fileUrl?: Prisma.StringWithAggregatesFilter<"Task"> | string
   fileMimeType?: Prisma.StringWithAggregatesFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Task"> | Date | string | null
+  value?: Prisma.IntWithAggregatesFilter<"Task"> | number
+  deliveryPercentage?: Prisma.IntWithAggregatesFilter<"Task"> | number
+  explanation?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  activityType?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  weekNumber?: Prisma.IntNullableWithAggregatesFilter<"Task"> | number | null
+  semesterCode?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  moduleCode?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  aiGenerated?: Prisma.BoolWithAggregatesFilter<"Task"> | boolean
+  aiPrompt?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
+  aiResponse?: Prisma.StringNullableWithAggregatesFilter<"Task"> | string | null
   groupId?: Prisma.StringWithAggregatesFilter<"Task"> | string
   teacherEmail?: Prisma.StringWithAggregatesFilter<"Task"> | string
   status?: Prisma.StringWithAggregatesFilter<"Task"> | string
@@ -326,12 +493,23 @@ export type TaskCreateInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.EnglishGroupCreateNestedOneWithoutTasksInput
   user: Prisma.UserCreateNestedOneWithoutTasksInput
   attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput
+  completions?: Prisma.TaskCompletionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateInput = {
@@ -342,12 +520,23 @@ export type TaskUncheckedCreateInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   groupId: string
   teacherEmail: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.TaskAttachmentUncheckedCreateNestedManyWithoutTaskInput
+  completions?: Prisma.TaskCompletionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUpdateInput = {
@@ -358,12 +547,23 @@ export type TaskUpdateInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.EnglishGroupUpdateOneRequiredWithoutTasksNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput
   attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput
+  completions?: Prisma.TaskCompletionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateInput = {
@@ -374,12 +574,23 @@ export type TaskUncheckedUpdateInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherEmail?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.TaskAttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  completions?: Prisma.TaskCompletionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateManyInput = {
@@ -390,6 +601,16 @@ export type TaskCreateManyInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   groupId: string
   teacherEmail: string
   status?: string
@@ -405,6 +626,16 @@ export type TaskUpdateManyMutationInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +649,16 @@ export type TaskUncheckedUpdateManyInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherEmail?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -443,11 +684,27 @@ export type TaskCountOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   fileMimeType?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
+  value?: Prisma.SortOrder
+  deliveryPercentage?: Prisma.SortOrder
+  explanation?: Prisma.SortOrder
+  activityType?: Prisma.SortOrder
+  weekNumber?: Prisma.SortOrder
+  semesterCode?: Prisma.SortOrder
+  moduleCode?: Prisma.SortOrder
+  aiGenerated?: Prisma.SortOrder
+  aiPrompt?: Prisma.SortOrder
+  aiResponse?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   teacherEmail?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type TaskAvgOrderByAggregateInput = {
+  value?: Prisma.SortOrder
+  deliveryPercentage?: Prisma.SortOrder
+  weekNumber?: Prisma.SortOrder
 }
 
 export type TaskMaxOrderByAggregateInput = {
@@ -458,6 +715,16 @@ export type TaskMaxOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   fileMimeType?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
+  value?: Prisma.SortOrder
+  deliveryPercentage?: Prisma.SortOrder
+  explanation?: Prisma.SortOrder
+  activityType?: Prisma.SortOrder
+  weekNumber?: Prisma.SortOrder
+  semesterCode?: Prisma.SortOrder
+  moduleCode?: Prisma.SortOrder
+  aiGenerated?: Prisma.SortOrder
+  aiPrompt?: Prisma.SortOrder
+  aiResponse?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   teacherEmail?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -473,11 +740,27 @@ export type TaskMinOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   fileMimeType?: Prisma.SortOrder
   dueDate?: Prisma.SortOrder
+  value?: Prisma.SortOrder
+  deliveryPercentage?: Prisma.SortOrder
+  explanation?: Prisma.SortOrder
+  activityType?: Prisma.SortOrder
+  weekNumber?: Prisma.SortOrder
+  semesterCode?: Prisma.SortOrder
+  moduleCode?: Prisma.SortOrder
+  aiGenerated?: Prisma.SortOrder
+  aiPrompt?: Prisma.SortOrder
+  aiResponse?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   teacherEmail?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type TaskSumOrderByAggregateInput = {
+  value?: Prisma.SortOrder
+  deliveryPercentage?: Prisma.SortOrder
+  weekNumber?: Prisma.SortOrder
 }
 
 export type TaskScalarRelationFilter = {
@@ -569,6 +852,20 @@ export type TaskUncheckedUpdateManyWithoutGroupNestedInput = {
   deleteMany?: Prisma.TaskScalarWhereInput | Prisma.TaskScalarWhereInput[]
 }
 
+export type TaskCreateNestedOneWithoutCompletionsInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutCompletionsInput, Prisma.TaskUncheckedCreateWithoutCompletionsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutCompletionsInput
+  connect?: Prisma.TaskWhereUniqueInput
+}
+
+export type TaskUpdateOneRequiredWithoutCompletionsNestedInput = {
+  create?: Prisma.XOR<Prisma.TaskCreateWithoutCompletionsInput, Prisma.TaskUncheckedCreateWithoutCompletionsInput>
+  connectOrCreate?: Prisma.TaskCreateOrConnectWithoutCompletionsInput
+  upsert?: Prisma.TaskUpsertWithoutCompletionsInput
+  connect?: Prisma.TaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TaskUpdateToOneWithWhereWithoutCompletionsInput, Prisma.TaskUpdateWithoutCompletionsInput>, Prisma.TaskUncheckedUpdateWithoutCompletionsInput>
+}
+
 export type TaskCreateNestedOneWithoutAttachmentsInput = {
   create?: Prisma.XOR<Prisma.TaskCreateWithoutAttachmentsInput, Prisma.TaskUncheckedCreateWithoutAttachmentsInput>
   connectOrCreate?: Prisma.TaskCreateOrConnectWithoutAttachmentsInput
@@ -591,11 +888,22 @@ export type TaskCreateWithoutUserInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.EnglishGroupCreateNestedOneWithoutTasksInput
   attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput
+  completions?: Prisma.TaskCompletionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutUserInput = {
@@ -606,11 +914,22 @@ export type TaskUncheckedCreateWithoutUserInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   groupId: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.TaskAttachmentUncheckedCreateNestedManyWithoutTaskInput
+  completions?: Prisma.TaskCompletionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutUserInput = {
@@ -650,6 +969,16 @@ export type TaskScalarWhereInput = {
   fileUrl?: Prisma.StringFilter<"Task"> | string
   fileMimeType?: Prisma.StringFilter<"Task"> | string
   dueDate?: Prisma.DateTimeNullableFilter<"Task"> | Date | string | null
+  value?: Prisma.IntFilter<"Task"> | number
+  deliveryPercentage?: Prisma.IntFilter<"Task"> | number
+  explanation?: Prisma.StringNullableFilter<"Task"> | string | null
+  activityType?: Prisma.StringNullableFilter<"Task"> | string | null
+  weekNumber?: Prisma.IntNullableFilter<"Task"> | number | null
+  semesterCode?: Prisma.StringNullableFilter<"Task"> | string | null
+  moduleCode?: Prisma.StringNullableFilter<"Task"> | string | null
+  aiGenerated?: Prisma.BoolFilter<"Task"> | boolean
+  aiPrompt?: Prisma.StringNullableFilter<"Task"> | string | null
+  aiResponse?: Prisma.StringNullableFilter<"Task"> | string | null
   groupId?: Prisma.StringFilter<"Task"> | string
   teacherEmail?: Prisma.StringFilter<"Task"> | string
   status?: Prisma.StringFilter<"Task"> | string
@@ -665,11 +994,22 @@ export type TaskCreateWithoutGroupInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutTasksInput
   attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput
+  completions?: Prisma.TaskCompletionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutGroupInput = {
@@ -680,11 +1020,22 @@ export type TaskUncheckedCreateWithoutGroupInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   teacherEmail: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   attachments?: Prisma.TaskAttachmentUncheckedCreateNestedManyWithoutTaskInput
+  completions?: Prisma.TaskCompletionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutGroupInput = {
@@ -713,6 +1064,126 @@ export type TaskUpdateManyWithWhereWithoutGroupInput = {
   data: Prisma.XOR<Prisma.TaskUpdateManyMutationInput, Prisma.TaskUncheckedUpdateManyWithoutGroupInput>
 }
 
+export type TaskCreateWithoutCompletionsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fileName: string
+  fileUrl: string
+  fileMimeType: string
+  dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  group: Prisma.EnglishGroupCreateNestedOneWithoutTasksInput
+  user: Prisma.UserCreateNestedOneWithoutTasksInput
+  attachments?: Prisma.TaskAttachmentCreateNestedManyWithoutTaskInput
+}
+
+export type TaskUncheckedCreateWithoutCompletionsInput = {
+  id?: string
+  title: string
+  description?: string | null
+  fileName: string
+  fileUrl: string
+  fileMimeType: string
+  dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
+  groupId: string
+  teacherEmail: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  attachments?: Prisma.TaskAttachmentUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type TaskCreateOrConnectWithoutCompletionsInput = {
+  where: Prisma.TaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.TaskCreateWithoutCompletionsInput, Prisma.TaskUncheckedCreateWithoutCompletionsInput>
+}
+
+export type TaskUpsertWithoutCompletionsInput = {
+  update: Prisma.XOR<Prisma.TaskUpdateWithoutCompletionsInput, Prisma.TaskUncheckedUpdateWithoutCompletionsInput>
+  create: Prisma.XOR<Prisma.TaskCreateWithoutCompletionsInput, Prisma.TaskUncheckedCreateWithoutCompletionsInput>
+  where?: Prisma.TaskWhereInput
+}
+
+export type TaskUpdateToOneWithWhereWithoutCompletionsInput = {
+  where?: Prisma.TaskWhereInput
+  data: Prisma.XOR<Prisma.TaskUpdateWithoutCompletionsInput, Prisma.TaskUncheckedUpdateWithoutCompletionsInput>
+}
+
+export type TaskUpdateWithoutCompletionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  group?: Prisma.EnglishGroupUpdateOneRequiredWithoutTasksNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput
+  attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput
+}
+
+export type TaskUncheckedUpdateWithoutCompletionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  groupId?: Prisma.StringFieldUpdateOperationsInput | string
+  teacherEmail?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  attachments?: Prisma.TaskAttachmentUncheckedUpdateManyWithoutTaskNestedInput
+}
+
 export type TaskCreateWithoutAttachmentsInput = {
   id?: string
   title: string
@@ -721,11 +1192,22 @@ export type TaskCreateWithoutAttachmentsInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.EnglishGroupCreateNestedOneWithoutTasksInput
   user: Prisma.UserCreateNestedOneWithoutTasksInput
+  completions?: Prisma.TaskCompletionCreateNestedManyWithoutTaskInput
 }
 
 export type TaskUncheckedCreateWithoutAttachmentsInput = {
@@ -736,11 +1218,22 @@ export type TaskUncheckedCreateWithoutAttachmentsInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   groupId: string
   teacherEmail: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  completions?: Prisma.TaskCompletionUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type TaskCreateOrConnectWithoutAttachmentsInput = {
@@ -767,11 +1260,22 @@ export type TaskUpdateWithoutAttachmentsInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.EnglishGroupUpdateOneRequiredWithoutTasksNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput
+  completions?: Prisma.TaskCompletionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutAttachmentsInput = {
@@ -782,11 +1286,22 @@ export type TaskUncheckedUpdateWithoutAttachmentsInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   teacherEmail?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completions?: Prisma.TaskCompletionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskCreateManyUserInput = {
@@ -797,6 +1312,16 @@ export type TaskCreateManyUserInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   groupId: string
   status?: string
   createdAt?: Date | string
@@ -811,11 +1336,22 @@ export type TaskUpdateWithoutUserInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.EnglishGroupUpdateOneRequiredWithoutTasksNestedInput
   attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput
+  completions?: Prisma.TaskCompletionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutUserInput = {
@@ -826,11 +1362,22 @@ export type TaskUncheckedUpdateWithoutUserInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.TaskAttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  completions?: Prisma.TaskCompletionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutUserInput = {
@@ -841,6 +1388,16 @@ export type TaskUncheckedUpdateManyWithoutUserInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   groupId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -855,6 +1412,16 @@ export type TaskCreateManyGroupInput = {
   fileUrl: string
   fileMimeType: string
   dueDate?: Date | string | null
+  value?: number
+  deliveryPercentage?: number
+  explanation?: string | null
+  activityType?: string | null
+  weekNumber?: number | null
+  semesterCode?: string | null
+  moduleCode?: string | null
+  aiGenerated?: boolean
+  aiPrompt?: string | null
+  aiResponse?: string | null
   teacherEmail: string
   status?: string
   createdAt?: Date | string
@@ -869,11 +1436,22 @@ export type TaskUpdateWithoutGroupInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutTasksNestedInput
   attachments?: Prisma.TaskAttachmentUpdateManyWithoutTaskNestedInput
+  completions?: Prisma.TaskCompletionUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateWithoutGroupInput = {
@@ -884,11 +1462,22 @@ export type TaskUncheckedUpdateWithoutGroupInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   teacherEmail?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attachments?: Prisma.TaskAttachmentUncheckedUpdateManyWithoutTaskNestedInput
+  completions?: Prisma.TaskCompletionUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type TaskUncheckedUpdateManyWithoutGroupInput = {
@@ -899,6 +1488,16 @@ export type TaskUncheckedUpdateManyWithoutGroupInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileMimeType?: Prisma.StringFieldUpdateOperationsInput | string
   dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  value?: Prisma.IntFieldUpdateOperationsInput | number
+  deliveryPercentage?: Prisma.IntFieldUpdateOperationsInput | number
+  explanation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  activityType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semesterCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moduleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aiPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aiResponse?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   teacherEmail?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -912,10 +1511,12 @@ export type TaskUncheckedUpdateManyWithoutGroupInput = {
 
 export type TaskCountOutputType = {
   attachments: number
+  completions: number
 }
 
 export type TaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attachments?: boolean | TaskCountOutputTypeCountAttachmentsArgs
+  completions?: boolean | TaskCountOutputTypeCountCompletionsArgs
 }
 
 /**
@@ -935,6 +1536,13 @@ export type TaskCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Type
   where?: Prisma.TaskAttachmentWhereInput
 }
 
+/**
+ * TaskCountOutputType without action
+ */
+export type TaskCountOutputTypeCountCompletionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TaskCompletionWhereInput
+}
+
 
 export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -944,6 +1552,16 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   fileUrl?: boolean
   fileMimeType?: boolean
   dueDate?: boolean
+  value?: boolean
+  deliveryPercentage?: boolean
+  explanation?: boolean
+  activityType?: boolean
+  weekNumber?: boolean
+  semesterCode?: boolean
+  moduleCode?: boolean
+  aiGenerated?: boolean
+  aiPrompt?: boolean
+  aiResponse?: boolean
   groupId?: boolean
   teacherEmail?: boolean
   status?: boolean
@@ -952,6 +1570,7 @@ export type TaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   group?: boolean | Prisma.EnglishGroupDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>
+  completions?: boolean | Prisma.Task$completionsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["task"]>
 
@@ -963,6 +1582,16 @@ export type TaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   fileUrl?: boolean
   fileMimeType?: boolean
   dueDate?: boolean
+  value?: boolean
+  deliveryPercentage?: boolean
+  explanation?: boolean
+  activityType?: boolean
+  weekNumber?: boolean
+  semesterCode?: boolean
+  moduleCode?: boolean
+  aiGenerated?: boolean
+  aiPrompt?: boolean
+  aiResponse?: boolean
   groupId?: boolean
   teacherEmail?: boolean
   status?: boolean
@@ -980,6 +1609,16 @@ export type TaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   fileUrl?: boolean
   fileMimeType?: boolean
   dueDate?: boolean
+  value?: boolean
+  deliveryPercentage?: boolean
+  explanation?: boolean
+  activityType?: boolean
+  weekNumber?: boolean
+  semesterCode?: boolean
+  moduleCode?: boolean
+  aiGenerated?: boolean
+  aiPrompt?: boolean
+  aiResponse?: boolean
   groupId?: boolean
   teacherEmail?: boolean
   status?: boolean
@@ -997,6 +1636,16 @@ export type TaskSelectScalar = {
   fileUrl?: boolean
   fileMimeType?: boolean
   dueDate?: boolean
+  value?: boolean
+  deliveryPercentage?: boolean
+  explanation?: boolean
+  activityType?: boolean
+  weekNumber?: boolean
+  semesterCode?: boolean
+  moduleCode?: boolean
+  aiGenerated?: boolean
+  aiPrompt?: boolean
+  aiResponse?: boolean
   groupId?: boolean
   teacherEmail?: boolean
   status?: boolean
@@ -1004,11 +1653,12 @@ export type TaskSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "fileName" | "fileUrl" | "fileMimeType" | "dueDate" | "groupId" | "teacherEmail" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
+export type TaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "fileName" | "fileUrl" | "fileMimeType" | "dueDate" | "value" | "deliveryPercentage" | "explanation" | "activityType" | "weekNumber" | "semesterCode" | "moduleCode" | "aiGenerated" | "aiPrompt" | "aiResponse" | "groupId" | "teacherEmail" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["task"]>
 export type TaskInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.EnglishGroupDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   attachments?: boolean | Prisma.Task$attachmentsArgs<ExtArgs>
+  completions?: boolean | Prisma.Task$completionsArgs<ExtArgs>
   _count?: boolean | Prisma.TaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1026,6 +1676,7 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     group: Prisma.$EnglishGroupPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
     attachments: Prisma.$TaskAttachmentPayload<ExtArgs>[]
+    completions: Prisma.$TaskCompletionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1035,6 +1686,16 @@ export type $TaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     fileUrl: string
     fileMimeType: string
     dueDate: Date | null
+    value: number
+    deliveryPercentage: number
+    explanation: string | null
+    activityType: string | null
+    weekNumber: number | null
+    semesterCode: string | null
+    moduleCode: string | null
+    aiGenerated: boolean
+    aiPrompt: string | null
+    aiResponse: string | null
     groupId: string
     teacherEmail: string
     status: string
@@ -1437,6 +2098,7 @@ export interface Prisma__TaskClient<T, Null = never, ExtArgs extends runtime.Typ
   group<T extends Prisma.EnglishGroupDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.EnglishGroupDefaultArgs<ExtArgs>>): Prisma.Prisma__EnglishGroupClient<runtime.Types.Result.GetResult<Prisma.$EnglishGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   attachments<T extends Prisma.Task$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskAttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  completions<T extends Prisma.Task$completionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Task$completionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskCompletionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1473,6 +2135,16 @@ export interface TaskFieldRefs {
   readonly fileUrl: Prisma.FieldRef<"Task", 'String'>
   readonly fileMimeType: Prisma.FieldRef<"Task", 'String'>
   readonly dueDate: Prisma.FieldRef<"Task", 'DateTime'>
+  readonly value: Prisma.FieldRef<"Task", 'Int'>
+  readonly deliveryPercentage: Prisma.FieldRef<"Task", 'Int'>
+  readonly explanation: Prisma.FieldRef<"Task", 'String'>
+  readonly activityType: Prisma.FieldRef<"Task", 'String'>
+  readonly weekNumber: Prisma.FieldRef<"Task", 'Int'>
+  readonly semesterCode: Prisma.FieldRef<"Task", 'String'>
+  readonly moduleCode: Prisma.FieldRef<"Task", 'String'>
+  readonly aiGenerated: Prisma.FieldRef<"Task", 'Boolean'>
+  readonly aiPrompt: Prisma.FieldRef<"Task", 'String'>
+  readonly aiResponse: Prisma.FieldRef<"Task", 'String'>
   readonly groupId: Prisma.FieldRef<"Task", 'String'>
   readonly teacherEmail: Prisma.FieldRef<"Task", 'String'>
   readonly status: Prisma.FieldRef<"Task", 'String'>
@@ -1895,6 +2567,30 @@ export type Task$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.TaskAttachmentScalarFieldEnum | Prisma.TaskAttachmentScalarFieldEnum[]
+}
+
+/**
+ * Task.completions
+ */
+export type Task$completionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TaskCompletion
+   */
+  select?: Prisma.TaskCompletionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TaskCompletion
+   */
+  omit?: Prisma.TaskCompletionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaskCompletionInclude<ExtArgs> | null
+  where?: Prisma.TaskCompletionWhereInput
+  orderBy?: Prisma.TaskCompletionOrderByWithRelationInput | Prisma.TaskCompletionOrderByWithRelationInput[]
+  cursor?: Prisma.TaskCompletionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TaskCompletionScalarFieldEnum | Prisma.TaskCompletionScalarFieldEnum[]
 }
 
 /**

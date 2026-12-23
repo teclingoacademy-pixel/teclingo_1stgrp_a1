@@ -18,6 +18,7 @@ import { createPassRouter } from "./server/routes/passRoutes";
 import { bearerToken, createSessionToken, isSuperAdminEmail, verifySessionToken } from "./server/routes/authSession";
 import { OAuth2Client } from "google-auth-library";
 import { prisma } from './src/lib/prisma';
+import { callOllama, OLLAMA_MODEL } from './server/routes/ollamaClient';
 const app = express();
 
 /**
@@ -3722,7 +3723,166 @@ function parseTaskAttachments(value: unknown): TaskAttachmentInput[] {
     .filter((item) => item.fileUrl);
 }
 
-const taskInclude = { attachments: { orderBy: { createdAt: "asc" as const } } };
+function parseTaskNumber(value: unknown, fallback: number, min: number, max: number): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function parseTaskAiFields(body: any): Record<string, any> {
+  const optionalText = (key: string) =>
+    body[key] === undefined || body[key] === null ? undefined : body[key] === "" ? null : String(body[key]);
+  return {
+    ...(body.value !== undefined ? { value: parseTaskNumber(body.value, 10, 1, 1000) } : {}),
+    ...(body.deliveryPercentage !== undefined ? { deliveryPercentage: parseTaskNumber(body.deliveryPercentage, 100, 0, 100) } : {}),
+    ...(body.explanation !== undefined ? { explanation: optionalText("explanation") } : {}),
+    ...(body.activityType !== undefined ? { activityType: optionalText("activityType") } : {}),
+    ...(body.weekNumber !== undefined ? { weekNumber: body.weekNumber === null || body.weekNumber === "" ? null : parseTaskNumber(body.weekNumber, 1, 1, 52) } : {}),
+    ...(body.semesterCode !== undefined ? { semesterCode: optionalText("semesterCode") } : {}),
+    ...(body.moduleCode !== undefined ? { moduleCode: optionalText("moduleCode") } : {}),
+    ...(body.aiGenerated !== undefined ? { aiGenerated: Boolean(body.aiGenerated) } : {}),
+    ...(body.aiPrompt !== undefined ? { aiPrompt: optionalText("aiPrompt") } : {}),
+    ...(body.aiResponse !== undefined ? { aiResponse: optionalText("aiResponse") } : {}),
+  };
+}
+
+const taskInclude = {
+  attachments: { orderBy: { createdAt: "asc" as const } },
+  completions: true,
+};
+
+const SPANISH_MONTHS: Record<string, number> = {
+  ene: 0, enero: 0, feb: 1, febrero: 1, mar: 2, marzo: 2, abr: 3, abril: 3,
+  may: 4, mayo: 4, jun: 5, junio: 5, jul: 6, julio: 6, ago: 7, agosto: 7,
+  sep: 8, sept: 8, septiembre: 8, oct: 9, octubre: 9, nov: 10, noviembre: 10,
+  dic: 11, diciembre: 11,
+};
+
+function suggestedCourseWeek(weeks: Array<{ weekNumber: number; fechas: string }>): number {
+  if (!weeks.length) return 1;
+  const first = weeks[0];
+  const match = String(first.fechas || "").match(/(\d{1,2})\s+([a-zA-Záéíóú]+)/i);
+  if (!match) return weeks[weeks.length - 1].weekNumber;
+  const month = SPANISH_MONTHS[match[2].toLowerCase()];
+  if (month === undefined) return weeks[weeks.length - 1].weekNumber;
+  const now = new Date();
+  let start = new Date(now.getFullYear(), month, Number(match[1]));
+  if (start.getTime() > now.getTime()) start = new Date(now.getFullYear() - 1, month, Number(match[1]));
+  const elapsed = Math.floor((now.getTime() - start.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
+  return Math.min(Math.max(elapsed, 1), weeks[weeks.length - 1].weekNumber);
+}
+
+async function loadPlanningContext(weekNumber?: number) {
+  const levels = await prisma.studyLevel.findMany({ orderBy: { order: "asc" } });
+  const level = levels[0] || null;
+  const weeks = await prisma.studyWeek.findMany({
+    where: level ? { levelId: level.id } : undefined,
+    orderBy: { weekNumber: "asc" },
+  });
+  const suggestedWeek = suggestedCourseWeek(weeks);
+  const targetWeek = weekNumber ? Math.min(Math.max(Number(weekNumber) || suggestedWeek, 1), 52) : suggestedWeek;
+  const studyWeek = weeks.find((w) => w.weekNumber === targetWeek) || weeks[weeks.length - 1] || null;
+  const mallas = await prisma.mallaWeek.findMany({ orderBy: { weekNumber: "asc" } });
+  const mallaWeek = mallas.find((m) => m.weekNumber === (studyWeek?.weekNumber ?? targetWeek)) || null;
+  return {
+    level,
+    weeks,
+    suggestedWeek,
+    studyWeek,
+    mallaWeek,
+    semesterCode: level?.semester || "Semestre 01",
+    moduleCode: mallas[0]?.levelCode || "S01",
+  };
+}
+
+function buildActivityPrompt(ctx: Awaited<ReturnType<typeof loadPlanningContext>>, notes?: string): string {
+  const w = ctx.studyWeek;
+  return `Agente Académico Teclingo. Semana ${w?.weekNumber ?? ctx.suggestedWeek}, ${ctx.semesterCode} (${ctx.level?.cefrTag || "A1.1"}), módulo ${ctx.moduleCode}. Tema: ${w?.ejeTematico || ctx.mallaWeek?.title || "N/A"}. Libro: ${w?.unidadLibro || "N/A"} ${w?.paginas || ""}. KPI: ${w?.kpi || "N/A"}. Confirma weekTheme y propón 3 tipos distintos de actividad (READING/WRITING/SPEAKING/LISTENING/PROJECT/EXAM) con título corto, value (5-20) y deliveryPercentage (100).${notes ? ` Notas: ${notes}.` : ""} Responde SOLO JSON: {"weekTheme":"...","activities":[{"type":"READING","title":"...","value":10,"deliveryPercentage":100}]}`;
+}
+
+function expandActivityFromPlanning(a: any, ctx: Awaited<ReturnType<typeof loadPlanningContext>>, fallbackDue: string) {
+  const w = ctx.studyWeek;
+  const type = String(a?.type || "READING").toUpperCase().slice(0, 30);
+  const title = String(a?.title || "Actividad académica").trim();
+  const theme = w?.ejeTematico || ctx.mallaWeek?.title || "el tema de la semana";
+  const material = `${w?.unidadLibro || "material de la biblioteca académica"} (${w?.paginas || "páginas asignadas"})`;
+  const descriptions: Record<string, string> = {
+    READING: `Leer ${material} y responder las preguntas de comprensión sobre ${theme}.`,
+    WRITING: `Redactar una producción escrita aplicando ${ctx.mallaWeek?.grammarFocus || theme} en el nivel ${ctx.level?.cefrTag || "A1.1"}.`,
+    SPEAKING: `Grabar una intervención oral de 1 minuto sobre ${theme} usando las estructuras de la semana ${w?.weekNumber ?? ctx.suggestedWeek}.`,
+    LISTENING: `Escuchar el audio de la unidad y completar el cuadro de escucha activa sobre ${theme}.`,
+    PROJECT: `Elaborar un producto integrador que dé respuesta al KPI: ${w?.kpi || theme}.`,
+    EXAM: `Resolver la evaluación de la semana ${w?.weekNumber ?? ctx.suggestedWeek} sobre ${theme} y ${ctx.mallaWeek?.grammarFocus || "los contenidos vistos"}.`,
+  };
+  const due = String(a?.dueDate || "").slice(0, 10);
+  const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(due) ? new Date(`${due}T23:59:00.000Z`) : new Date(`${fallbackDue}T23:59:00.000Z`);
+  return {
+    type,
+    title,
+    description: String(a?.description || descriptions[type] || descriptions.READING).trim(),
+    explanation: String(a?.explanation || `Propuesta del Agente de Diseño Académico alineada a la planeación de ${ctx.semesterCode}, semana ${w?.weekNumber ?? ctx.suggestedWeek} (KPI: ${w?.kpi || theme}).`).trim(),
+    dueDate,
+    value: parseTaskNumber(a?.value, 10, 1, 1000),
+    deliveryPercentage: parseTaskNumber(a?.deliveryPercentage, 100, 0, 100),
+  };
+}
+
+function parseOllamaActivities(raw: string, ctx: Awaited<ReturnType<typeof loadPlanningContext>>) {
+  const cleaned = raw.replace(/```(?:json)?/gi, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  const parsed = JSON.parse(start >= 0 && end > start ? cleaned.slice(start, end + 1) : cleaned);
+  const fallbackDue = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const activities = (Array.isArray(parsed?.activities) ? parsed.activities : [])
+    .slice(0, 3)
+    .map((a: any) => expandActivityFromPlanning(a, ctx, fallbackDue))
+    .filter((a: any) => a.title);
+  return {
+    weekTheme: String(parsed?.weekTheme || ctx.studyWeek?.ejeTematico || "Tema de la semana"),
+    activities,
+  };
+}
+
+function fallbackActivities(ctx: Awaited<ReturnType<typeof loadPlanningContext>>) {
+  const theme = ctx.studyWeek?.ejeTematico || ctx.mallaWeek?.title || "Tema de la semana";
+  const fallbackDue = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return {
+    weekTheme: theme,
+    activities: [
+      expandActivityFromPlanning({ type: "READING", title: `Lectura guiada: ${theme}`, value: 10, deliveryPercentage: 100 }, ctx, fallbackDue),
+      expandActivityFromPlanning({ type: "WRITING", title: `Producción escrita: ${theme}`, value: 10, deliveryPercentage: 100 }, ctx, fallbackDue),
+      expandActivityFromPlanning({ type: "SPEAKING", title: `Práctica oral: ${theme}`, value: 10, deliveryPercentage: 100 }, ctx, fallbackDue),
+    ],
+  };
+}
+
+async function createTaskRecord(body: any) {
+  const title = String(body.title || "").trim();
+  const groupId = String(body.groupId || body.group_id || "").trim();
+  const teacherEmail = String(body.teacherEmail || body.teacher_email || "").toLowerCase().trim();
+  if (!title || !groupId || !teacherEmail) {
+    return { error: "title_groupId_teacherEmail_requeridos" as const };
+  }
+  const attachments = parseTaskAttachments(body.attachments);
+  const primary = attachments[0];
+  const task = await prisma.task.create({
+    data: {
+      title,
+      description: body.description ? String(body.description) : null,
+      fileName: String(body.fileName || body.file_name || primary?.fileName || "archivo.pdf"),
+      fileUrl: String(body.fileUrl || body.file_url || primary?.fileUrl || ""),
+      fileMimeType: String(body.fileMimeType || body.file_mime_type || primary?.fileMimeType || "application/pdf"),
+      dueDate: parseTaskDueDate(body.dueDate || body.due_date),
+      ...parseTaskAiFields(body),
+      groupId,
+      teacherEmail,
+      status: String(body.status || "PENDING"),
+      attachments: { create: attachments },
+    },
+    include: taskInclude,
+  });
+  return { task };
+}
 
 app.get("/api/tasks", async (req: Request, res: Response) => {
   try {
@@ -3748,12 +3908,131 @@ app.get("/api/tasks", async (req: Request, res: Response) => {
     }
     const tasks = await prisma.task.findMany({
       where,
-      include: taskInclude,
+      include: {
+        attachments: { orderBy: { createdAt: "asc" as const } },
+        completions: studentEmail ? { where: { studentEmail } } : true,
+      },
       orderBy: [{ createdAt: "desc" }],
     });
     return res.json({ ok: true, tasks });
   } catch (error) {
     console.error("Error listando tareas:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.get("/api/tasks/planning", async (req: Request, res: Response) => {
+  try {
+    const weekNumber = req.query.weekNumber ? Number(req.query.weekNumber) : undefined;
+    const ctx = await loadPlanningContext(weekNumber);
+    return res.json({
+      ok: true,
+      currentDate: new Date().toISOString().slice(0, 10),
+      suggestedWeek: ctx.suggestedWeek,
+      semesterCode: ctx.semesterCode,
+      moduleCode: ctx.moduleCode,
+      level: ctx.level,
+      weeks: ctx.weeks.map((w) => ({
+        weekNumber: w.weekNumber,
+        phase: w.phase,
+        fechas: w.fechas,
+        ejeTematico: w.ejeTematico,
+        unidadLibro: w.unidadLibro,
+        paginas: w.paginas,
+        kpi: w.kpi,
+        horasJson: w.horasJson,
+      })),
+      selectedWeek: ctx.studyWeek,
+      mallaWeek: ctx.mallaWeek,
+    });
+  } catch (error) {
+    console.error("Error consultando planeación de tareas:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.post("/api/tasks/generate", async (req: Request, res: Response) => {
+  try {
+    const ctx = await loadPlanningContext(req.body?.weekNumber ? Number(req.body.weekNumber) : undefined);
+    const prompt = buildActivityPrompt(ctx, req.body?.notes ? String(req.body.notes) : undefined);
+    let result: ReturnType<typeof fallbackActivities>;
+    let usedFallback = false;
+    let aiResponse = "";
+    try {
+      aiResponse = await callOllama(
+        [
+          { role: "system", content: "Eres el Agente de Diseño Académico de Teclingo. Devuelve siempre únicamente JSON válido." },
+          { role: "user", content: prompt },
+        ],
+        { json: true, maxTokens: 200, numCtx: 1024, numThreads: 4, timeoutMs: 200_000, temperature: 0.3 }
+      );
+      result = parseOllamaActivities(aiResponse, ctx);
+      if (!result.activities.length) throw new Error("sin actividades");
+    } catch (ollamaError) {
+      console.error("Ollama no generó propuesta de tarea, usando planeación local:", ollamaError);
+      usedFallback = true;
+      result = fallbackActivities(ctx);
+    }
+    return res.json({
+      ok: true,
+      weekNumber: ctx.studyWeek?.weekNumber ?? ctx.suggestedWeek,
+      suggestedWeek: ctx.suggestedWeek,
+      currentDate: new Date().toISOString().slice(0, 10),
+      semesterCode: ctx.semesterCode,
+      moduleCode: ctx.moduleCode,
+      weekTheme: result.weekTheme,
+      activities: result.activities,
+      aiGenerated: !usedFallback,
+      aiModel: OLLAMA_MODEL,
+      aiPrompt: prompt,
+      aiResponse: aiResponse || JSON.stringify(result),
+      warning: usedFallback ? "Ollama no respondió; se propuso actividad basada directamente en la planeación." : undefined,
+    });
+  } catch (error) {
+    console.error("Error generando propuesta de tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.post("/api/tasks/accept", async (req: Request, res: Response) => {
+  try {
+    const activity = req.body?.activity || {};
+    const result = await createTaskRecord({
+      ...activity,
+      groupId: req.body?.groupId || activity.groupId,
+      teacherEmail: req.body?.teacherEmail || activity.teacherEmail,
+      dueDate: req.body?.dueDate || activity.dueDate,
+      value: req.body?.value ?? activity.value,
+      deliveryPercentage: req.body?.deliveryPercentage ?? activity.deliveryPercentage,
+      explanation: req.body?.explanation ?? activity.explanation,
+      activityType: req.body?.activityType ?? activity.type ?? activity.activityType,
+      weekNumber: req.body?.weekNumber ?? activity.weekNumber,
+      semesterCode: req.body?.semesterCode ?? activity.semesterCode,
+      moduleCode: req.body?.moduleCode ?? activity.moduleCode,
+      aiGenerated: req.body?.aiGenerated ?? true,
+      aiPrompt: req.body?.aiPrompt,
+      aiResponse: req.body?.aiResponse,
+      attachments: req.body?.attachments || activity.attachments,
+    });
+    if (result.error) return res.status(400).json({ ok: false, error: result.error });
+    return res.json({ ok: true, task: result.task });
+  } catch (error) {
+    console.error("Error aceptando propuesta de tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.get("/api/tasks/audit", async (req: Request, res: Response) => {
+  try {
+    const groupId = String(req.query.groupId || req.query.grupo_id || "").trim();
+    const tasks = await prisma.task.findMany({
+      where: groupId ? { groupId } : undefined,
+      include: taskInclude,
+      orderBy: { createdAt: "desc" },
+    });
+    return res.json({ ok: true, tasks });
+  } catch (error) {
+    console.error("Error consultando auditoría de tareas:", error);
     return res.status(500).json({ ok: false, error: "Error interno del servidor" });
   }
 });
@@ -3792,32 +4071,9 @@ app.get("/api/tasks/:id/download", async (req: Request, res: Response) => {
 
 app.post("/api/tasks", async (req: Request, res: Response) => {
   try {
-    const title = String(req.body.title || "").trim();
-    const groupId = String(req.body.groupId || req.body.group_id || "").trim();
-    const teacherEmail = String(req.body.teacherEmail || req.body.teacher_email || "").toLowerCase().trim();
-    if (!title || !groupId || !teacherEmail) {
-      return res.status(400).json({ ok: false, error: "title_groupId_teacherEmail_requeridos" });
-    }
-    const attachments = parseTaskAttachments(req.body.attachments);
-    const primary = attachments[0];
-    const task = await prisma.task.create({
-      data: {
-        title,
-        description: req.body.description ? String(req.body.description) : null,
-        fileName: String(req.body.fileName || req.body.file_name || primary?.fileName || "archivo.pdf"),
-        fileUrl: String(req.body.fileUrl || req.body.file_url || primary?.fileUrl || ""),
-        fileMimeType: String(req.body.fileMimeType || req.body.file_mime_type || primary?.fileMimeType || "application/pdf"),
-        dueDate: parseTaskDueDate(req.body.dueDate || req.body.due_date),
-        groupId,
-        teacherEmail,
-        status: String(req.body.status || "PENDING"),
-        attachments: {
-          create: attachments,
-        },
-      },
-      include: taskInclude,
-    });
-    return res.json({ ok: true, task });
+    const result = await createTaskRecord(req.body);
+    if (result.error) return res.status(400).json({ ok: false, error: result.error });
+    return res.json({ ok: true, task: result.task });
   } catch (error) {
     console.error("Error creando tarea:", error);
     return res.status(500).json({ ok: false, error: "Error interno del servidor" });
@@ -3839,6 +4095,7 @@ app.put("/api/tasks/:id", async (req: Request, res: Response) => {
         ...(req.body.fileUrl !== undefined ? { fileUrl: String(req.body.fileUrl) } : primary ? { fileUrl: primary.fileUrl } : {}),
         ...(req.body.fileMimeType !== undefined ? { fileMimeType: String(req.body.fileMimeType) } : primary ? { fileMimeType: primary.fileMimeType } : {}),
         ...(req.body.dueDate !== undefined ? { dueDate: parseTaskDueDate(req.body.dueDate) } : {}),
+        ...parseTaskAiFields(req.body),
         ...(req.body.status !== undefined ? { status: String(req.body.status) } : {}),
         ...(replaceAttachments ? { attachments: { deleteMany: {}, create: attachments } } : {}),
       },
@@ -3876,6 +4133,40 @@ app.patch("/api/tasks/:id/status", async (req: Request, res: Response) => {
     return res.json({ ok: true, task });
   } catch (error) {
     console.error("Error cambiando estado de tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.post("/api/tasks/:id/deliver", async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    const studentEmail = String(req.body?.studentEmail || req.body?.student_email || "").toLowerCase().trim();
+    if (!studentEmail) return res.status(400).json({ ok: false, error: "studentEmail_requerido" });
+    const task = await prisma.task.findUnique({ where: { id } });
+    if (!task) return res.status(404).json({ ok: false, error: "Tarea no encontrada" });
+    await prisma.taskCompletion.upsert({
+      where: { taskId_studentEmail: { taskId: id, studentEmail } },
+      update: {},
+      create: { taskId: id, studentEmail },
+    });
+    const updated = await prisma.task.findUnique({ where: { id }, include: taskInclude });
+    return res.json({ ok: true, task: updated });
+  } catch (error) {
+    console.error("Error registrando entrega de tarea:", error);
+    return res.status(500).json({ ok: false, error: "Error interno del servidor" });
+  }
+});
+
+app.delete("/api/tasks/:id/deliver", async (req: Request, res: Response) => {
+  try {
+    const id = String(req.params.id);
+    const studentEmail = String(req.body?.studentEmail || req.body?.student_email || req.query.student_email || "").toLowerCase().trim();
+    if (!studentEmail) return res.status(400).json({ ok: false, error: "studentEmail_requerido" });
+    await prisma.taskCompletion.deleteMany({ where: { taskId: id, studentEmail } });
+    const updated = await prisma.task.findUnique({ where: { id }, include: taskInclude });
+    return res.json({ ok: true, task: updated });
+  } catch (error) {
+    console.error("Error revertiendo entrega de tarea:", error);
     return res.status(500).json({ ok: false, error: "Error interno del servidor" });
   }
 });

@@ -106,6 +106,7 @@ export const ModelName = {
   AdvisorAvailability: 'AdvisorAvailability',
   EvidenceRecord: 'EvidenceRecord',
   Task: 'Task',
+  TaskCompletion: 'TaskCompletion',
   TaskAttachment: 'TaskAttachment'
 } as const
 
@@ -1077,6 +1078,16 @@ export const TaskScalarFieldEnum = {
   fileUrl: 'fileUrl',
   fileMimeType: 'fileMimeType',
   dueDate: 'dueDate',
+  value: 'value',
+  deliveryPercentage: 'deliveryPercentage',
+  explanation: 'explanation',
+  activityType: 'activityType',
+  weekNumber: 'weekNumber',
+  semesterCode: 'semesterCode',
+  moduleCode: 'moduleCode',
+  aiGenerated: 'aiGenerated',
+  aiPrompt: 'aiPrompt',
+  aiResponse: 'aiResponse',
   groupId: 'groupId',
   teacherEmail: 'teacherEmail',
   status: 'status',
@@ -1085,6 +1096,16 @@ export const TaskScalarFieldEnum = {
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const TaskCompletionScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  studentEmail: 'studentEmail',
+  deliveredAt: 'deliveredAt'
+} as const
+
+export type TaskCompletionScalarFieldEnum = (typeof TaskCompletionScalarFieldEnum)[keyof typeof TaskCompletionScalarFieldEnum]
 
 
 export const TaskAttachmentScalarFieldEnum = {

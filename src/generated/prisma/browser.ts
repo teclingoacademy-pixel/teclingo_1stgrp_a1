@@ -303,6 +303,11 @@ export type EvidenceRecord = Prisma.EvidenceRecordModel
  */
 export type Task = Prisma.TaskModel
 /**
+ * Model TaskCompletion
+ * 
+ */
+export type TaskCompletion = Prisma.TaskCompletionModel
+/**
  * Model TaskAttachment
  * 
  */

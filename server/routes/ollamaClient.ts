@@ -36,6 +36,12 @@ export interface CallOllamaOptions {
   temperature?: number;
   /** Limite de tokens generados (num_predict de Ollama). */
   maxTokens?: number;
+  /** Sobrescribe el timeout por defecto para generaciones largas. */
+  timeoutMs?: number;
+  /** Contexto máximo (num_ctx). */
+  numCtx?: number;
+  /** Hilos de CPU para Ollama. */
+  numThreads?: number;
 }
 
 /**
@@ -61,11 +67,11 @@ export async function callOllama(
       options: {
         temperature: opts.temperature ?? 0.4,
         num_predict: opts.maxTokens ?? 120,
-        num_ctx: 2048,
-        ...(process.env.OLLAMA_NUM_CTX ? { num_ctx: Number(process.env.OLLAMA_NUM_CTX) } : {}),
+        num_ctx: opts.numCtx ?? Number(process.env.OLLAMA_NUM_CTX ?? 2048),
+        ...(opts.numThreads ? { num_threads: opts.numThreads } : {}),
       },
     }),
-    signal: AbortSignal.timeout(OLLAMA_TIMEOUT_MS),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? OLLAMA_TIMEOUT_MS),
   });
 
   if (!res.ok) {

@@ -1073,25 +1073,48 @@ model EvidenceRecord {
 }
 
 model Task {
-  id           String            @id @default(uuid())
-  title        String
-  description  String?
-  fileName     String
-  fileUrl      String
-  fileMimeType String
-  dueDate      DateTime?
-  groupId      String
-  teacherEmail String
-  status       String            @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, GRADED
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id                 String            @id @default(uuid())
+  title              String
+  description        String?
+  fileName           String
+  fileUrl            String
+  fileMimeType       String
+  dueDate            DateTime?
+  value              Int               @default(10)
+  deliveryPercentage Int               @default(100)
+  explanation        String?
+  activityType       String?
+  weekNumber         Int?
+  semesterCode       String?
+  moduleCode         String?
+  aiGenerated        Boolean           @default(false)
+  aiPrompt           String?
+  aiResponse         String?
+  groupId            String
+  teacherEmail       String
+  status             String            @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, GRADED
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
 
   group       EnglishGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
   user        User              @relation(fields: [teacherEmail], references: [email], onDelete: Cascade)
   attachments TaskAttachment[]
+  completions TaskCompletion[]
 
   @@index([groupId])
   @@index([status])
+}
+
+model TaskCompletion {
+  id           String   @id @default(uuid())
+  taskId       String
+  studentEmail String
+  deliveredAt  DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, studentEmail])
+  @@index([studentEmail])
 }
 
 model TaskAttachment {

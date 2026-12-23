@@ -10,6 +10,13 @@ export interface TaskAttachment {
   createdAt: string;
 }
 
+export interface TaskCompletion {
+  id: string;
+  taskId: string;
+  studentEmail: string;
+  deliveredAt: string;
+}
+
 export interface Task {
   id: string;
   title: string;
@@ -18,18 +25,39 @@ export interface Task {
   fileUrl: string;
   fileMimeType: string;
   dueDate: string | null;
+  value: number;
+  deliveryPercentage: number;
+  explanation: string | null;
+  activityType: string | null;
+  weekNumber: number | null;
+  semesterCode: string | null;
+  moduleCode: string | null;
+  aiGenerated: boolean;
+  aiPrompt: string | null;
+  aiResponse: string | null;
   groupId: string;
   teacherEmail: string;
   status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'GRADED';
   createdAt: string;
   updatedAt: string;
   attachments?: TaskAttachment[];
+  completions?: TaskCompletion[];
 }
 
 export interface CreateTaskData {
   title: string;
   description?: string | null;
   dueDate?: string | null;
+  value?: number;
+  deliveryPercentage?: number;
+  explanation?: string | null;
+  activityType?: string | null;
+  weekNumber?: number | null;
+  semesterCode?: string | null;
+  moduleCode?: string | null;
+  aiGenerated?: boolean;
+  aiPrompt?: string | null;
+  aiResponse?: string | null;
   fileName?: string;
   fileUrl?: string;
   fileMimeType?: string;
@@ -41,6 +69,54 @@ export interface CreateTaskData {
   }>;
   groupId: string;
   teacherEmail: string;
+}
+
+export interface TaskProposal {
+  type: string;
+  title: string;
+  description: string;
+  explanation: string;
+  dueDate: string;
+  value: number;
+  deliveryPercentage: number;
+}
+
+export interface PlanningWeek {
+  weekNumber: number;
+  phase: string | null;
+  fechas: string;
+  ejeTematico: string;
+  unidadLibro: string;
+  paginas: string;
+  kpi: string;
+  horasJson: unknown;
+}
+
+export interface PlanningResponse {
+  ok: boolean;
+  currentDate: string;
+  suggestedWeek: number;
+  semesterCode: string;
+  moduleCode: string;
+  weeks: PlanningWeek[];
+  selectedWeek: PlanningWeek | null;
+  mallaWeek: { title?: string; grammarFocus?: string; mcer?: string } | null;
+}
+
+export interface GenerateTasksResponse {
+  ok: boolean;
+  weekNumber: number;
+  suggestedWeek: number;
+  currentDate: string;
+  semesterCode: string;
+  moduleCode: string;
+  weekTheme: string;
+  activities: TaskProposal[];
+  aiGenerated: boolean;
+  aiModel?: string;
+  aiPrompt: string;
+  aiResponse: string;
+  warning?: string;
 }
 
 export interface ExamSummary {
@@ -203,5 +279,110 @@ export async function updateTaskStatus(id: string, status: Task['status']): Prom
   } catch (err) {
     console.warn('[TaskService] updateTaskStatus error:', err);
     return { ok: false, error: 'network_error' };
+  }
+}
+
+export async function fetchTaskPlanning(weekNumber?: number): Promise<PlanningResponse | null> {
+  try {
+    const resp = await fetch(apiUrl(`/api/tasks/planning${weekNumber ? `?weekNumber=${weekNumber}` : ''}`));
+    const res = await resp.json();
+    return resp.ok && res?.ok ? (res as PlanningResponse) : null;
+  } catch (err) {
+    console.warn('[TaskService] fetchTaskPlanning error:', err);
+    return null;
+  }
+}
+
+export async function generateTaskProposals(
+  weekNumber?: number,
+  notes?: string,
+): Promise<GenerateTasksResponse | null> {
+  try {
+    const resp = await fetch(apiUrl('/api/tasks/generate'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ weekNumber, notes }),
+    });
+    const res = await resp.json();
+    return resp.ok && res?.ok ? (res as GenerateTasksResponse) : null;
+  } catch (err) {
+    console.warn('[TaskService] generateTaskProposals error:', err);
+    return null;
+  }
+}
+
+export async function acceptTaskProposal(payload: {
+  groupId: string;
+  teacherEmail: string;
+  activity: TaskProposal;
+  weekNumber?: number;
+  semesterCode?: string;
+  moduleCode?: string;
+  aiGenerated?: boolean;
+  aiPrompt?: string;
+  aiResponse?: string;
+  attachments?: CreateTaskData['attachments'];
+}): Promise<{ ok: boolean; task?: Task; error?: string }> {
+  try {
+    const resp = await fetch(apiUrl('/api/tasks/accept'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const res = await resp.json();
+    if (resp.ok && res?.ok) return { ok: true, task: res.task as Task };
+    return { ok: false, error: res?.error || 'accept_failed' };
+  } catch (err) {
+    console.warn('[TaskService] acceptTaskProposal error:', err);
+    return { ok: false, error: 'network_error' };
+  }
+}
+
+export async function deliverTask(
+  taskId: string,
+  studentEmail: string,
+): Promise<{ ok: boolean; task?: Task; error?: string }> {
+  try {
+    const resp = await fetch(apiUrl(`/api/tasks/${encodeURIComponent(taskId)}/deliver`), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentEmail }),
+    });
+    const res = await resp.json();
+    if (resp.ok && res?.ok) return { ok: true, task: res.task as Task };
+    return { ok: false, error: res?.error || 'deliver_failed' };
+  } catch (err) {
+    console.warn('[TaskService] deliverTask error:', err);
+    return { ok: false, error: 'network_error' };
+  }
+}
+
+export async function undoTaskDelivery(
+  taskId: string,
+  studentEmail: string,
+): Promise<{ ok: boolean; task?: Task; error?: string }> {
+  try {
+    const resp = await fetch(apiUrl(`/api/tasks/${encodeURIComponent(taskId)}/deliver`), {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentEmail }),
+    });
+    const res = await resp.json();
+    if (resp.ok && res?.ok) return { ok: true, task: res.task as Task };
+    return { ok: false, error: res?.error || 'undo_delivery_failed' };
+  } catch (err) {
+    console.warn('[TaskService] undoTaskDelivery error:', err);
+    return { ok: false, error: 'network_error' };
+  }
+}
+
+export async function fetchAuditTasks(groupId?: string): Promise<Task[]> {
+  try {
+    const resp = await fetch(apiUrl(`/api/tasks/audit${groupId ? `?groupId=${encodeURIComponent(groupId)}` : ''}`));
+    const res = await resp.json();
+    return resp.ok && res?.ok && Array.isArray(res.tasks) ? (res.tasks as Task[]) : [];
+  } catch (err) {
+    console.warn('[TaskService] fetchAuditTasks error:', err);
+    return [];
   }
 }

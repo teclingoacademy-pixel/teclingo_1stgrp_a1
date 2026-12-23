@@ -447,6 +447,7 @@ export const ModelName = {
   AdvisorAvailability: 'AdvisorAvailability',
   EvidenceRecord: 'EvidenceRecord',
   Task: 'Task',
+  TaskCompletion: 'TaskCompletion',
   TaskAttachment: 'TaskAttachment'
 } as const
 
@@ -463,7 +464,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord" | "advisorAvailability" | "evidenceRecord" | "task" | "taskAttachment"
+    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord" | "advisorAvailability" | "evidenceRecord" | "task" | "taskCompletion" | "taskAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4685,6 +4686,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TaskCompletion: {
+      payload: Prisma.$TaskCompletionPayload<ExtArgs>
+      fields: Prisma.TaskCompletionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TaskCompletionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TaskCompletionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        findFirst: {
+          args: Prisma.TaskCompletionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TaskCompletionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        findMany: {
+          args: Prisma.TaskCompletionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>[]
+        }
+        create: {
+          args: Prisma.TaskCompletionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        createMany: {
+          args: Prisma.TaskCompletionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TaskCompletionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>[]
+        }
+        delete: {
+          args: Prisma.TaskCompletionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        update: {
+          args: Prisma.TaskCompletionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        deleteMany: {
+          args: Prisma.TaskCompletionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TaskCompletionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TaskCompletionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>[]
+        }
+        upsert: {
+          args: Prisma.TaskCompletionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaskCompletionPayload>
+        }
+        aggregate: {
+          args: Prisma.TaskCompletionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTaskCompletion>
+        }
+        groupBy: {
+          args: Prisma.TaskCompletionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCompletionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TaskCompletionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TaskCompletionCountAggregateOutputType> | number
+        }
+      }
+    }
     TaskAttachment: {
       payload: Prisma.$TaskAttachmentPayload<ExtArgs>
       fields: Prisma.TaskAttachmentFieldRefs
@@ -5750,6 +5825,16 @@ export const TaskScalarFieldEnum = {
   fileUrl: 'fileUrl',
   fileMimeType: 'fileMimeType',
   dueDate: 'dueDate',
+  value: 'value',
+  deliveryPercentage: 'deliveryPercentage',
+  explanation: 'explanation',
+  activityType: 'activityType',
+  weekNumber: 'weekNumber',
+  semesterCode: 'semesterCode',
+  moduleCode: 'moduleCode',
+  aiGenerated: 'aiGenerated',
+  aiPrompt: 'aiPrompt',
+  aiResponse: 'aiResponse',
   groupId: 'groupId',
   teacherEmail: 'teacherEmail',
   status: 'status',
@@ -5758,6 +5843,16 @@ export const TaskScalarFieldEnum = {
 } as const
 
 export type TaskScalarFieldEnum = (typeof TaskScalarFieldEnum)[keyof typeof TaskScalarFieldEnum]
+
+
+export const TaskCompletionScalarFieldEnum = {
+  id: 'id',
+  taskId: 'taskId',
+  studentEmail: 'studentEmail',
+  deliveredAt: 'deliveredAt'
+} as const
+
+export type TaskCompletionScalarFieldEnum = (typeof TaskCompletionScalarFieldEnum)[keyof typeof TaskCompletionScalarFieldEnum]
 
 
 export const TaskAttachmentScalarFieldEnum = {
@@ -6103,6 +6198,7 @@ export type GlobalOmitConfig = {
   advisorAvailability?: Prisma.AdvisorAvailabilityOmit
   evidenceRecord?: Prisma.EvidenceRecordOmit
   task?: Prisma.TaskOmit
+  taskCompletion?: Prisma.TaskCompletionOmit
   taskAttachment?: Prisma.TaskAttachmentOmit
 }
 

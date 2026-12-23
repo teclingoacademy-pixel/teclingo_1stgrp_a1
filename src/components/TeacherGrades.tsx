@@ -29,6 +29,7 @@ import { GlassCard } from './GlassCard';
 import { useAppContext } from '../context/AppContext';
 import { apiUrl } from '../services/apiConfig';
 import { listarGruposIngles, obtenerMiembrosDeGrupo, obtenerAsistenciaGrupo } from '../services/identityService';
+import { fetchAuditTasks, type Task as AuditTask } from '../services/taskService';
 
 interface StudentGradeData {
   id: string;
@@ -51,6 +52,9 @@ interface StudentGradeData {
     grammar: boolean;
   };
   aiProposed: number;
+  tasksScore: number | null;
+  tasksDelivered: number;
+  tasksTotal: number;
   attendancePct: number;
   progressPct: number;
   riskStatus: 'SAFE' | 'WARNING' | 'CRITICAL';
@@ -108,6 +112,11 @@ export function TeacherGrades() {
           const groupId = group.grupo_id;
           const members = await obtenerMiembrosDeGrupo(userEmail, groupId);
           const attendance = await obtenerAsistenciaGrupo(userEmail, groupId);
+          const auditTasks: AuditTask[] = await fetchAuditTasks(groupId);
+          const totalTaskWeight = auditTasks.reduce(
+            (sum, task) => sum + Number(task.value || 10) * Number(task.deliveryPercentage ?? 100) / 100,
+            0,
+          );
 
           const students: StudentGradeData[] = [];
           const lessonProgress: number[] = [];
@@ -147,8 +156,19 @@ export function TeacherGrades() {
               writing: skillScore('WRITING'),
               grammar: skillScore('GRAMMAR'),
             };
+            const skillsAvg = (scores.speaking + scores.listening + scores.reading + scores.writing + scores.grammar) / 5;
+            const deliveredTasks = auditTasks.filter(task =>
+              task.completions?.some(c => c.studentEmail.toLowerCase() === member.email.toLowerCase())
+            );
+            const earnedTaskWeight = deliveredTasks.reduce(
+              (sum, task) => sum + Number(task.value || 10) * Number(task.deliveryPercentage ?? 100) / 100,
+              0,
+            );
+            const tasksScore = totalTaskWeight > 0
+              ? Number(((earnedTaskWeight / totalTaskWeight) * 10).toFixed(1))
+              : null;
             const aiProposed = Number((
-              (scores.speaking + scores.listening + scores.reading + scores.writing + scores.grammar) / 5
+              tasksScore === null ? skillsAvg : skillsAvg * 0.7 + tasksScore * 0.3
             ).toFixed(1));
             const riskStatus: StudentGradeData['riskStatus'] =
               aiProposed < 6.5 ? 'CRITICAL' : aiProposed < 7.6 ? 'WARNING' : 'SAFE';
@@ -162,13 +182,18 @@ export function TeacherGrades() {
               scores,
               manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
               aiProposed,
+              tasksScore,
+              tasksDelivered: deliveredTasks.length,
+              tasksTotal: auditTasks.length,
               attendancePct: attendancePercent,
               progressPct: averageLesson,
               riskStatus,
               aiBreakdown: {
                 speaking: `${scores.speaking}/10 según el progreso real de Speaking.`,
                 listening: `${scores.listening}/10 según el progreso real de Listening.`,
-                readingWriting: `Reading ${scores.reading}/10 y Writing ${scores.writing}/10 según el progreso real.`,
+                readingWriting: tasksScore === null
+                  ? `Reading ${scores.reading}/10 y Writing ${scores.writing}/10 según el progreso real. Sin tareas publicadas para este grupo.`
+                  : `Reading ${scores.reading}/10 y Writing ${scores.writing}/10. Tareas: ${tasksScore}/10 (${deliveredTasks.length}/${auditTasks.length} entregadas, ponderadas por valor y % de entrega).`,
                 attendance: `${attendancePercent}% de asistencia en registros reales del grupo.`,
                 consistency: `${averageLesson}% de avance promedio en las lecciones ejecutadas.`,
               },
@@ -1011,9 +1036,11 @@ export function TeacherGrades() {
                   <div className="p-4 rounded-2xl bg-white/[0.01] border border-white/5">
                      <div className="flex items-center justify-between mb-2">
                         <span className="text-amber-400 text-[9px] font-black uppercase tracking-wider font-mono">Reading & Writing (Tareas)</span>
-                        <span className="text-white/50 text-[10px] font-black font-mono">
-                           {((selectedStudentForAudit.scores.reading + selectedStudentForAudit.scores.writing) / 2).toFixed(1)} / 10
-                        </span>
+                         <span className="text-white/50 text-[10px] font-black font-mono">
+                            {selectedStudentForAudit.tasksScore !== null
+                              ? `Tareas ${selectedStudentForAudit.tasksScore} / 10`
+                              : `${((selectedStudentForAudit.scores.reading + selectedStudentForAudit.scores.writing) / 2).toFixed(1)} / 10`}
+                         </span>
                      </div>
                      <p className="text-white/50 text-[11px] leading-relaxed font-mono">
                         {selectedStudentForAudit.aiBreakdown.readingWriting}

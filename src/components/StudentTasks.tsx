@@ -14,11 +14,19 @@ import {
   Loader2,
   Play,
   Zap,
+  Sparkles,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { TaskAttachmentList, formatTaskDeadline } from './TaskAttachments';
-import { fetchPublishedExams, fetchTasks, type ExamSummary, type Task } from '../services/taskService';
+import {
+  deliverTask,
+  fetchPublishedExams,
+  fetchTasks,
+  undoTaskDelivery,
+  type ExamSummary,
+  type Task,
+} from '../services/taskService';
 
 interface StudentTasksProps {
   grupoId?: string;
@@ -52,6 +60,15 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
   const pendingCount = tasks.filter((t) => t.status === 'PENDING').length;
   const visibleTasks = onlyPending ? tasks.filter((t) => t.status === 'PENDING') : tasks;
   const activeExam = exams[0] || null;
+
+  async function handleToggleDelivery(task: Task) {
+    if (!userEmail) return;
+    const delivered = !!task.completions?.some((c) => c.studentEmail === userEmail.toLowerCase());
+    const res = delivered ? await undoTaskDelivery(task.id, userEmail) : await deliverTask(task.id, userEmail);
+    if (res.ok) {
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, completions: res.task?.completions || [] } : t)));
+    }
+  }
 
   if (loading) {
     return (
@@ -144,25 +161,47 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
                     <div className={`p-3 rounded-2xl ${task.status === 'COMPLETED' || task.status === 'GRADED' ? 'bg-[#4ADE80]/10 text-[#4ADE80]' : 'bg-white/5 text-white/40'}`}>
                       {task.status === 'COMPLETED' || task.status === 'GRADED' ? <CheckCircle2 size={20} /> : <BookOpen size={20} />}
                     </div>
-                    <span className="text-[8px] font-black px-2 py-1 rounded-full border bg-orange-500/10 text-orange-400 border-orange-500/20">
-                      TAREA
-                    </span>
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      {task.activityType && (
+                        <span className="text-[8px] font-black px-2 py-1 rounded-full border bg-cyan-500/10 text-cyan-400 border-cyan-500/20">
+                          {task.activityType}
+                        </span>
+                      )}
+                      <span className="text-[8px] font-black px-2 py-1 rounded-full border bg-orange-500/10 text-orange-400 border-orange-500/20">
+                        TAREA
+                      </span>
+                    </div>
                   </div>
 
                   <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      {task.weekNumber && (
+                        <span className="text-[8px] font-black text-cyan-400 uppercase tracking-widest">S{String(task.weekNumber).padStart(2, '0')}</span>
+                      )}
+                      {task.aiGenerated && (
+                        <span className="inline-flex items-center gap-1 text-[8px] font-black text-purple-300 uppercase tracking-widest">
+                          <Sparkles size={9} /> IA
+                        </span>
+                      )}
+                    </div>
                     <h4 className="text-white text-lg font-black uppercase tracking-tight group-hover:text-[#DEFF9A] transition-colors">{task.title}</h4>
                     {task.description && (
                       <p className="text-white/40 text-xs font-medium mt-2 leading-relaxed whitespace-pre-wrap">{task.description}</p>
                     )}
-                    <div className="flex items-center gap-2 mt-2 text-white/30 text-[9px] font-bold uppercase tracking-widest">
-                      <Calendar size={10} /> {formatTaskDeadline(task)}
+                    {task.explanation && (
+                      <p className="text-white/30 text-[10px] font-medium mt-2 leading-relaxed whitespace-pre-wrap">{task.explanation}</p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-3 mt-2 text-white/30 text-[9px] font-bold uppercase tracking-widest">
+                      <span className="inline-flex items-center gap-1"><Calendar size={10} /> {formatTaskDeadline(task)}</span>
+                      <span>{task.value} pts</span>
+                      <span>{task.deliveryPercentage}% entrega</span>
                     </div>
                   </div>
 
                   <TaskAttachmentList task={task} />
                 </div>
 
-                <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-between">
+                <div className="mt-8 pt-6 border-t border-white/5 flex items-center justify-between gap-2">
                   {task.status === 'PENDING' ? (
                     <div className="flex items-center gap-2 text-orange-400">
                       <Clock size={12} className="animate-pulse" />
@@ -170,6 +209,20 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
                     </div>
                   ) : (
                     <span className="text-[#4ADE80] text-[10px] font-black uppercase tracking-widest italic">Completado</span>
+                  )}
+                  {userEmail && (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleDelivery(task)}
+                      className={`inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-widest transition-colors ${
+                        task.completions?.some((c) => c.studentEmail === userEmail.toLowerCase())
+                          ? 'text-[#4ADE80]'
+                          : 'text-white/40 hover:text-[#DEFF9A]'
+                      }`}
+                    >
+                      <CheckCircle2 size={12} />
+                      {task.completions?.some((c) => c.studentEmail === userEmail.toLowerCase()) ? 'Entregada' : 'Marcar entregada'}
+                    </button>
                   )}
                 </div>
               </motion.div>
