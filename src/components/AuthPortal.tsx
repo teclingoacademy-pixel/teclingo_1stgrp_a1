@@ -183,7 +183,7 @@ export function AuthPortal({ onLogin }: AuthPortalProps) {
 
         if (pendingGoogleToken) {
           setStatusMessage('Completando tu registro con Google...');
-          const resultado = await finalizarRegistroGoogle(emailLimpio, selectedRole, institutionCode);
+          const resultado = await finalizarRegistroGoogle(emailLimpio, selectedRole, institutionCode, pendingGoogleToken || undefined);
           if (resultado.ok && resultado.perfil) {
             const role = roleFromProfile(resultado.perfil);
             const nombreFinal = pendingGoogleName || (resultado.perfil.nombre as string) || emailLimpio.split('@')[0];

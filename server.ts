@@ -565,20 +565,27 @@ app.post("/api/users/login", async (req: Request, res: Response) => {
 // 6. Login/Registro con Google (upsert)
 app.post("/api/users/google-login", async (req: Request, res: Response) => {
   try {
-    const { email, name, rol, institution_code, id_token } = req.body;
+    const { email, name, rol, institution_code, id_token, solo_validar } = req.body;
     if (!email) return res.status(400).json({ ok: false, error: "El email es obligatorio" });
-    const normalizedEmailCheck = String(email).toLowerCase().trim();
-    if (id_token || isSuperAdminEmail(normalizedEmailCheck)) {
-      if (!id_token || !(await verifyGoogleIdToken(String(id_token), normalizedEmailCheck))) {
+    const normalizedEmail = String(email).toLowerCase().trim();
+    // Toda llamada debe traer un id_token validado por Google: sin él, cualquier
+    // cliente podría crear o escalar cuentas con un email y rol arbitrarios.
+    if (!id_token) {
+      return res.status(401).json({ ok: false, error: "Identidad Google no verificada" });
+    }
+    try {
+      if (!(await verifyGoogleIdToken(String(id_token), normalizedEmail))) {
         return res.status(401).json({ ok: false, error: "Identidad Google no verificada" });
       }
+    } catch {
+      // verifyIdToken lanza para tokens malformados o con audience inválido.
+      return res.status(401).json({ ok: false, error: "Identidad Google no verificada" });
     }
 
     const roleMap: Record<string, "STUDENT" | "TEACHER" | "ADMIN"> = {
       ALUMNO: "STUDENT", DOCENTE: "TEACHER", DIRECTOR: "ADMIN",
       STUDENT: "STUDENT", TEACHER: "TEACHER", ADMIN: "ADMIN",
     };
-    const normalizedEmail = email.toLowerCase().trim();
     const requestedRole = roleMap[(rol || "").toUpperCase()];
 
     // Resolver institution_code → directorEmail (si viene) para vincular
@@ -596,11 +603,20 @@ app.post("/api/users/google-login", async (req: Request, res: Response) => {
 
     const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
 
+    if (solo_validar && !existing) {
+      // Primer paso del registro con Google: solo se validó la identidad.
+      // El cliente aún no eligió rol ni código institucional; el alta real
+      // ocurre en la segunda llamada con `id_token` + `rol` + `institution_code`.
+      return res.json({
+        ok: true,
+        code: "registro_google",
+        perfil: { email: normalizedEmail, name: name || "", nombre: name || "", rol: "ALUMNO" },
+      });
+    }
+
     if (existing) {
-      // Preservar rol si no se solicita explícitamente uno distinto de STUDENT
-      const newRole = (requestedRole && requestedRole !== "STUDENT")
-        ? requestedRole
-        : existing.role;
+      // El rol de una cuenta existente nunca se eleva desde el cliente.
+      const newRole = existing.role;
 
       const updated = await prisma.user.update({
         where: { email: normalizedEmail },

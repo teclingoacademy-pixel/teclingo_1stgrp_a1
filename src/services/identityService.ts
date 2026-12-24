@@ -234,7 +234,7 @@ export async function loginGoogle(token: string, rol: string = 'ALUMNO', institu
     const resp = await fetch(`${LOCAL_API_URL}/api/users/google-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, name, rol, institution_code: institutionCode, id_token: token }),
+      body: JSON.stringify({ email, name, rol, institution_code: institutionCode, id_token: token, solo_validar: true }),
     });
     const res = await resp.json();
     if (res?.ok) {
@@ -252,13 +252,14 @@ export async function loginGoogle(token: string, rol: string = 'ALUMNO', institu
 export async function finalizarRegistroGoogle(
   email: string,
   rol: string,
-  institutionCode: string = ''
+  institutionCode: string = '',
+  idToken: string = ''
 ): Promise<IdentidadResultado> {
   try {
     const resp = await fetch(`${LOCAL_API_URL}/api/users/google-login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, name: '', rol, institution_code: institutionCode }),
+      body: JSON.stringify({ email, name: '', rol, institution_code: institutionCode, id_token: idToken }),
     });
     const res = await resp.json();
     if (res?.ok) {
