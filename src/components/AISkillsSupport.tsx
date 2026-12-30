@@ -44,10 +44,16 @@ const skills: Skill[] = [
   { name: 'Speaking', progress: 90, color: '#DEFF9A' },
 ];
 
-export function AISkillsSupport() {
+type AISkillTool = 'bridge' | 'ar' | 'test' | 'tutor' | 'listening' | 'grammar';
+
+interface AISkillsSupportProps {
+  initialTool?: AISkillTool;
+}
+
+export function AISkillsSupport({ initialTool }: AISkillsSupportProps) {
   const { userProgress, currentClase } = useAppContext();
   const currentLessonId = (currentClase as any)?.clase_id || 'CLASE_01';
-  const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [activeTool, setActiveTool] = useState<AISkillTool | null>(initialTool ?? null);
   const [showExtraModal, setShowExtraModal] = useState(false);
   const [showARVIPModal, setShowARVIPModal] = useState(false);
 

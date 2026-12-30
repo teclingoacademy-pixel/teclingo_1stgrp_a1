@@ -35,7 +35,7 @@ export interface SidebarItem {
   isPrincipal?: boolean;
 }
 
-type HighlightId = 'libro-virtual' | 'ai-support' | 'venus-chat' | 'toefl-prep' | 'grupo';
+type HighlightId = 'libro-virtual' | 'ai-support' | 'venus-chat' | 'toefl-prep' | 'grupo' | 'manual';
 
 const highlightStyles: Record<HighlightId, { container: string; icon: string; badge: string; bar: string }> = {
   'libro-virtual': {
@@ -67,6 +67,12 @@ const highlightStyles: Record<HighlightId, { container: string; icon: string; ba
     icon: 'text-teal-300',
     badge: 'bg-teal-500/20 text-teal-200 border-teal-400/40',
     bar: 'bg-teal-400/80 shadow-[0_0_10px_rgba(45,212,191,0.5)]',
+  },
+  manual: {
+    container: 'bg-[#DEFF9A]/10 border-[#DEFF9A]/30 text-[#DEFF9A]',
+    icon: 'text-[#DEFF9A]',
+    badge: 'bg-[#DEFF9A]/15 text-[#DEFF9A] border-[#DEFF9A]/30',
+    bar: 'bg-[#DEFF9A] shadow-[0_0_10px_#DEFF9A]',
   },
 };
 

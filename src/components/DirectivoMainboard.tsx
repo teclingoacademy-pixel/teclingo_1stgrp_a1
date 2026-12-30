@@ -69,6 +69,7 @@ import { AccessControlModule } from './AccessControlModule';
 import { AsistenciasMaster } from './AsistenciasMaster';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
 import { AISkillsSupport } from './AISkillsSupport';
+import { ManualTecLingo } from './ManualTecLingo';
 import { SuperAdminPasses } from './SuperAdminPasses';
 import { getPassStatus } from '../services/passService';
 import { obtenerPerfilCompleto, obtenerCredencial } from '../services/identityService';
@@ -108,6 +109,10 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
     userEmail
   } = useAppContext();
   const [currentView, setCurrentView] = useState('dashboard');
+  const [manualSubTarget, setManualSubTarget] = useState<string | undefined>();
+  useEffect(() => {
+    if (currentView === 'ai-support' && manualSubTarget) setManualSubTarget(undefined);
+  }, [currentView, manualSubTarget]);
   const [selectedGroupId, setSelectedGroupId] = useState<string | undefined>(undefined);
 
   // FIX 2026-09-30: al cambiar de vista/página se detiene TODO el TTS/audio activo
@@ -264,6 +269,7 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
     { id: 'analytics', label: 'Analytics', icon: BarChart3, badge: 'NUEVO', category: 'Soporte & Global' },
     { id: 'mensajes', label: 'Communication', icon: MessageSquare, category: 'Soporte & Global' },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, category: 'Soporte & Global' },
+    { id: 'manual', label: 'Manual', icon: BookOpen, category: 'Soporte & Global' },
     ...(isSuperAdmin ? [{ id: 'super-admin-passes', label: 'Pases de Acceso', icon: KeyRound, badge: 'SUPER', category: 'Soporte & Global' } as SidebarItem] : []),
 
     { id: 'groups', label: 'Grados y Grupos', icon: Users, badge: 'DEMANDA', category: 'Académico', isPrincipal: true },
@@ -650,8 +656,16 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
                 <AccessControlModule />
               ) : currentView === 'real-time' ? (
                 <RealTimeMonitorPanel />
+              ) : currentView === 'manual' ? (
+                <ManualTecLingo
+                  currentRole={currentRole}
+                  onNavigate={(target, subTarget) => {
+                    setManualSubTarget(subTarget);
+                    setCurrentView(target);
+                  }}
+                />
               ) : currentView === 'ai-support' ? (
-                <AISkillsSupport />
+                <AISkillsSupport initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined} />
               ) : currentView === 'settings' ? (
                 <UserSettings role="DIRECTOR" />
               ) : currentView === 'super-admin-passes' && isSuperAdmin ? (

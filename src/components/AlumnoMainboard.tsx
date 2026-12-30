@@ -43,6 +43,7 @@ import { Sidebar, SidebarItem } from './Sidebar';
 import { GlassCard } from './GlassCard';
 import { MasterSwitcher, UserRole } from './MasterSwitcher';
 import { UserSettings } from './UserSettings';
+import { ManualTecLingo } from './ManualTecLingo';
 import { InstitutionalCalendar } from './InstitutionalCalendar';
 import { FoliosDocente } from './FoliosDocente';
 import { AchievementWall } from './AchievementWall';
@@ -100,6 +101,10 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
     userEmail
   } = useAppContext();
   const [currentView, setCurrentView] = useState('dashboard');
+  const [manualSubTarget, setManualSubTarget] = useState<string | undefined>();
+  useEffect(() => {
+    if (currentView === 'ai-support' && manualSubTarget) setManualSubTarget(undefined);
+  }, [currentView, manualSubTarget]);
   const [dashboardTasks, setDashboardTasks] = useState<Task[]>([]);
   const [preselectedChatId, setPreselectedChatId] = useState<string | undefined>(undefined);
   const [prefilledMessageText, setPrefilledMessageText] = useState<string | undefined>(undefined);
@@ -411,6 +416,7 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
     { id: 'dashboard', label: t('my_dashboard'), icon: LayoutDashboard, category: 'Soporte & Global', isPrincipal: true },
     { id: 'mensajes', label: t('messages'), icon: MessageSquare, category: 'Soporte & Global' },
     { id: 'settings', label: t('settings'), icon: SettingsIcon, category: 'Soporte & Global' },
+    { id: 'manual', label: 'Manual', icon: BookOpen, category: 'Soporte & Global' },
 
     { id: 'grupo', label: t('my_group'), icon: Users, category: 'Académico', isPrincipal: true },
     { id: 'unirse-grupo', label: 'Unirse a Grupo (CLE)', icon: Languages, category: 'Académico' },
@@ -873,8 +879,16 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                 <StudentGroup />
               ) : currentView === 'unirse-grupo' ? (
                 <UnirseGrupoCard />
+              ) : currentView === 'manual' ? (
+                <ManualTecLingo
+                  currentRole={currentRole}
+                  onNavigate={(target, subTarget) => {
+                    setManualSubTarget(subTarget);
+                    setCurrentView(target);
+                  }}
+                />
               ) : currentView === 'ai-support' ? (
-                <AISkillsSupport />
+                <AISkillsSupport initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined} />
               ) : currentView === 'tareas' ? (
                 <StudentTasks userEmail={userEmail || undefined} />
               ) : currentView === 'notas' ? (

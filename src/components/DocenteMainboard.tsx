@@ -45,6 +45,7 @@ import { GlassCard } from './GlassCard';
 import { GroupManagement } from './GroupManagement';
 import { UserSettings } from './UserSettings';
 import { PlanningModule } from './PlanningModule';
+import { LibroDigitalPlaneacion } from './LibroDigitalPlaneacion';
 import { EvidenceModule } from './EvidenceModule';
 import { DocenteEvidencePanel } from './DocenteEvidencePanel';
 import { FoliosDocente } from './FoliosDocente';
@@ -69,6 +70,7 @@ import { TeacherGrades } from './TeacherGrades';
 import { TeacherTasks } from './TeacherTasks';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
 import { AISkillsSupport } from './AISkillsSupport';
+import { ManualTecLingo } from './ManualTecLingo';
 import { obtenerPerfilCompleto, listarGruposIngles, obtenerMiembrosDeGrupo } from '../services/identityService';
 import type { GrupoIngles, MiembroGrupo } from '../services/identityService';
 
@@ -113,6 +115,10 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
     userEmail
   } = useAppContext();
   const [currentView, setCurrentView] = useState('dashboard');
+  const [manualSubTarget, setManualSubTarget] = useState<string | undefined>();
+  useEffect(() => {
+    if (currentView === 'ai-support' && manualSubTarget) setManualSubTarget(undefined);
+  }, [currentView, manualSubTarget]);
   const [targetChatId, setTargetChatId] = useState<string | null>(null);
 
   // FIX 2026-09-30: al cambiar de vista/página se detiene TODO el TTS/audio activo
@@ -278,6 +284,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
     { id: 'dashboard', label: 'Mi Clase', icon: BarChart3, category: 'Soporte & Global', isPrincipal: true },
     { id: 'mensajes', label: 'Mensajes', icon: MessageSquare, category: 'Soporte & Global' },
     { id: 'settings', label: 'Configuración', icon: SettingsIcon, category: 'Soporte & Global' },
+    { id: 'manual', label: 'Manual', icon: BookOpen, category: 'Soporte & Global' },
 
     { id: 'grupos', label: 'Mis Grupos', icon: Users, category: 'Académico', isPrincipal: true },
     { id: 'grupos-ingles', label: 'Grupos Inglés (CLE)', icon: Languages, category: 'Académico' },
@@ -839,9 +846,26 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
               ) : currentView === 'horarios' ? (
                 <TeacherSchedules />
               ) : currentView === 'planeacion' ? (
-                <PlanningModule />
+                <div className="space-y-8">
+                  <PlanningModule />
+                  <div className="pt-6 border-t border-white/10">
+                    <LibroDigitalPlaneacion role="docente" />
+                  </div>
+                </div>
               ) : currentView === 'libro-maestro' ? (
-                <LibroVirtual role="docente" lessonId="N1-C01" />
+                <div className="space-y-8">
+                  <LibroDigitalPlaneacion role="docente" />
+                  <div className="pt-6 border-t border-white/10">
+                    <details className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                      <summary className="text-[10px] font-mono font-black uppercase tracking-widest text-white/45 cursor-pointer">
+                        Vista del cuaderno por clases (referencia)
+                      </summary>
+                      <div className="mt-4">
+                        <LibroVirtual role="docente" lessonId="N1-C01" />
+                      </div>
+                    </details>
+                  </div>
+                </div>
               ) : currentView === 'evidencias' ? (
                 <EvidenceModule />
               ) : currentView === 'evidencias-recibidas' ? (
@@ -853,7 +877,15 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
               ) : currentView === 'disponibilidad' ? (
                 <AvailabilityModule />
               ) : currentView === 'ai-support' ? (
-                <AISkillsSupport />
+                <AISkillsSupport initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined} />
+              ) : currentView === 'manual' ? (
+                <ManualTecLingo
+                  currentRole={currentRole}
+                  onNavigate={(target, subTarget) => {
+                    setManualSubTarget(subTarget);
+                    setCurrentView(target);
+                  }}
+                />
               ) : currentView === 'settings' ? (
                 <UserSettings role="DOCENTE" />
               ) : (
