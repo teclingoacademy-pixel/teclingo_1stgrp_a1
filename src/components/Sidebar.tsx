@@ -69,10 +69,10 @@ const highlightStyles: Record<HighlightId, { container: string; icon: string; ba
     bar: 'bg-teal-400/80 shadow-[0_0_10px_rgba(45,212,191,0.5)]',
   },
   manual: {
-    container: 'bg-[#DEFF9A]/10 border-[#DEFF9A]/30 text-[#DEFF9A]',
-    icon: 'text-[#DEFF9A]',
-    badge: 'bg-[#DEFF9A]/15 text-[#DEFF9A] border-[#DEFF9A]/30',
-    bar: 'bg-[#DEFF9A] shadow-[0_0_10px_#DEFF9A]',
+    container: 'bg-[#FF7A00]/15 border-[#FF7A00]/50 text-[#FF9A3D] shadow-[0_0_24px_rgba(255,122,0,0.2)]',
+    icon: 'text-[#FF7A00]',
+    badge: 'bg-[#FF7A00]/20 text-[#FF9A3D] border-[#FF7A00]/40',
+    bar: 'bg-[#FF7A00] shadow-[0_0_12px_#FF7A00]',
   },
 };
 

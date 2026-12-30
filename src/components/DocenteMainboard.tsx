@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   BarChart3, 
   QrCode, 
@@ -71,6 +71,7 @@ import { TeacherTasks } from './TeacherTasks';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
 import { AISkillsSupport } from './AISkillsSupport';
 import { ManualTecLingo } from './ManualTecLingo';
+import { ManualAlert } from './ManualAlert';
 import { obtenerPerfilCompleto, listarGruposIngles, obtenerMiembrosDeGrupo } from '../services/identityService';
 import type { GrupoIngles, MiembroGrupo } from '../services/identityService';
 
@@ -115,6 +116,13 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
     userEmail
   } = useAppContext();
   const [currentView, setCurrentView] = useState('dashboard');
+  const [showManualAlert, setShowManualAlert] = useState(false);
+  const manualAlertSequenceStarted = useRef(false);
+  const showManualAlertIfNeeded = () => {
+    if (manualAlertSequenceStarted.current || localStorage.getItem('teclingo_manual_alert_dismissed') === 'true') return;
+    manualAlertSequenceStarted.current = true;
+    setShowManualAlert(true);
+  };
   const [manualSubTarget, setManualSubTarget] = useState<string | undefined>();
   useEffect(() => {
     if (currentView === 'ai-support' && manualSubTarget) setManualSubTarget(undefined);
@@ -219,7 +227,10 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
   // Cargar perfil del docente para verificar si está completo
   useEffect(() => {
     const loadProfile = async () => {
-      if (!userEmail) return;
+      if (!userEmail) {
+        showManualAlertIfNeeded();
+        return;
+      }
       try {
         const perfil = await obtenerPerfilCompleto({ email: userEmail, rol: 'DOCENTE' });
         if (perfil) {
@@ -230,11 +241,20 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
           };
           setTeacherProfileData(profileFields);
           if (!isProfileComplete('DOCENTE', profileFields)) {
-            setTimeout(() => setShowOnboardingModal(true), 800);
+            if (localStorage.getItem('teclingo_onboarding_suppress_DOCENTE') === 'true') {
+              showManualAlertIfNeeded();
+            } else {
+              setTimeout(() => setShowOnboardingModal(true), 800);
+            }
+          } else {
+            showManualAlertIfNeeded();
           }
+        } else {
+          showManualAlertIfNeeded();
         }
       } catch (err) {
         console.warn('[DocenteMainboard] Error loading profile:', err);
+        showManualAlertIfNeeded();
       }
     };
     loadProfile();
@@ -358,6 +378,16 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
         onNavigateToCalendar={() => setCurrentView('calendario')}
         accentColor="#4ADE80"
       />
+      <button
+        type="button"
+        onClick={() => setCurrentView('manual')}
+        title="Abrir ManualTecLingo"
+        aria-label="Abrir ManualTecLingo"
+        className="fixed right-20 top-4 z-[199] flex h-10 items-center justify-center gap-2 rounded-full border border-[#FF7A00]/60 bg-[#10100e]/95 px-2.5 text-[#FF9A3D] shadow-[0_0_18px_rgba(255,122,0,0.2)] transition hover:bg-[#FF7A00]/20 focus:outline-none focus:ring-2 focus:ring-[#00E5FF] sm:px-3"
+      >
+        <BookOpen size={17} />
+        <span className="hidden text-[9px] font-black uppercase tracking-wider sm:inline">Manual</span>
+      </button>
 
       {/* Main Content Area */}
       <main className={`flex-1 flex flex-col h-screen ${isSidebarOpen ? 'overflow-hidden' : 'overflow-y-auto'} custom-scrollbar pt-20 lg:pt-0 transition-all duration-300`}>
@@ -930,13 +960,22 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
       {/* Modal de Onboarding — Perfil incompleto */}
       <ProfileOnboardingModal
         isOpen={showOnboardingModal}
-        onClose={() => setShowOnboardingModal(false)}
+        onClose={() => {
+          setShowOnboardingModal(false);
+          showManualAlertIfNeeded();
+        }}
         onCompleteProfile={() => {
           setShowOnboardingModal(false);
           setCurrentView('settings');
+          showManualAlertIfNeeded();
         }}
         role="DOCENTE"
         profileData={teacherProfileData}
+      />
+      <ManualAlert
+        open={showManualAlert}
+        onClose={() => setShowManualAlert(false)}
+        onNavigate={(target) => setCurrentView(target)}
       />
 
       <style>{`

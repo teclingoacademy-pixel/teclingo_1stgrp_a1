@@ -78,6 +78,7 @@ import { stopAllAudio } from '../utils/workbook/audioSupervisor';
 import { useMemo } from 'react';
 import { LibroVirtual } from './LibroVirtual';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
+import { ManualAlert } from './ManualAlert';
 import { obtenerCredencial, obtenerPerfilCompleto } from '../services/identityService';
 import QRCode from 'qrcode';
 
@@ -101,6 +102,13 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
     userEmail
   } = useAppContext();
   const [currentView, setCurrentView] = useState('dashboard');
+  const [showManualAlert, setShowManualAlert] = useState(false);
+  const manualAlertSequenceStarted = useRef(false);
+  const showManualAlertIfNeeded = () => {
+    if (manualAlertSequenceStarted.current || localStorage.getItem('teclingo_manual_alert_dismissed') === 'true') return;
+    manualAlertSequenceStarted.current = true;
+    setShowManualAlert(true);
+  };
   const [manualSubTarget, setManualSubTarget] = useState<string | undefined>();
   useEffect(() => {
     if (currentView === 'ai-support' && manualSubTarget) setManualSubTarget(undefined);
@@ -359,7 +367,10 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
   // Cargar perfil del alumno para verificar si está completo
   useEffect(() => {
     const loadProfile = async () => {
-      if (!userEmail) return;
+      if (!userEmail) {
+        showManualAlertIfNeeded();
+        return;
+      }
       try {
         const perfil = await obtenerPerfilCompleto({ email: userEmail, rol: 'ALUMNO' });
         if (perfil) {
@@ -371,11 +382,20 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
           setStudentProfileData(profileFields);
           // Si el perfil no está completo, mostrar el modal después de un breve delay
           if (!isProfileComplete('ALUMNO', profileFields)) {
-            setTimeout(() => setShowOnboardingModal(true), 800);
+            if (localStorage.getItem('teclingo_onboarding_suppress_ALUMNO') === 'true') {
+              showManualAlertIfNeeded();
+            } else {
+              setTimeout(() => setShowOnboardingModal(true), 800);
+            }
+          } else {
+            showManualAlertIfNeeded();
           }
+        } else {
+          showManualAlertIfNeeded();
         }
       } catch (err) {
         console.warn('[AlumnoMainboard] Error loading profile:', err);
+        showManualAlertIfNeeded();
       }
     };
     loadProfile();
@@ -510,6 +530,16 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
         onNavigateToCalendar={() => setCurrentView('calendario')}
         accentColor="#22D3EE"
       />
+      <button
+        type="button"
+        onClick={() => setCurrentView('manual')}
+        title="Abrir ManualTecLingo"
+        aria-label="Abrir ManualTecLingo"
+        className="fixed right-20 top-4 z-[199] flex h-10 items-center justify-center gap-2 rounded-full border border-[#FF7A00]/60 bg-[#10100e]/95 px-2.5 text-[#FF9A3D] shadow-[0_0_18px_rgba(255,122,0,0.2)] transition hover:bg-[#FF7A00]/20 focus:outline-none focus:ring-2 focus:ring-[#00E5FF] sm:px-3"
+      >
+        <BookOpen size={17} />
+        <span className="hidden text-[9px] font-black uppercase tracking-wider sm:inline">Manual</span>
+      </button>
 
       {/* Main Content */}
       <main className={`flex-1 flex flex-col min-h-0 ${isSidebarOpen ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden'} custom-scrollbar pt-20 lg:pt-0 transition-all duration-300 relative h-screen lg:h-auto`}>
@@ -979,13 +1009,22 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
       {/* Modal de Onboarding — Perfil incompleto */}
       <ProfileOnboardingModal
         isOpen={showOnboardingModal}
-        onClose={() => setShowOnboardingModal(false)}
+        onClose={() => {
+          setShowOnboardingModal(false);
+          showManualAlertIfNeeded();
+        }}
         onCompleteProfile={() => {
           setShowOnboardingModal(false);
           setCurrentView('settings');
+          showManualAlertIfNeeded();
         }}
         role="ALUMNO"
         profileData={studentProfileData}
+      />
+      <ManualAlert
+        open={showManualAlert}
+        onClose={() => setShowManualAlert(false)}
+        onNavigate={(target) => setCurrentView(target)}
       />
     </div>
   );
