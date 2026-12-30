@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: {
             'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-            'ui-vendor': ['lucide-react', 'framer-motion', 'clsx', 'tailwind-merge'],
+            'ui-vendor': ['framer-motion', 'clsx', 'tailwind-merge'],
             'pdf-vendor': ['jspdf', 'jspdf-autotable', 'html2canvas'],
             'utils-vendor': ['date-fns', 'zod', 'qrcode'],
           },
