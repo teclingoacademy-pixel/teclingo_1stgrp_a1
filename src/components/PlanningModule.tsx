@@ -10,6 +10,7 @@
  */
 
 import { useState, useMemo } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   BookOpen,
   FileText,
@@ -117,6 +118,8 @@ export function PlanningModule() {
           <h2 className="text-xl md:text-2xl font-black text-white uppercase italic tracking-tight">
             CALENDARIOS DE PLANEACIÓN & AUDITORÍA SEMANALES
           </h2>
+{/* Help */}
+<HelpButton target="planeacion" />
           <p className="text-xs text-white/50 max-w-xl leading-relaxed">
             Esta planeación es publicada y controlada por la dirección. Su progreso, sus KPIs y
             sus entregables son de sólo consulta: cualquier cambio se realiza en la Biblioteca

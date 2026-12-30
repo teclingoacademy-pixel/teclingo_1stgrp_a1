@@ -3,6 +3,7 @@
 SPDX-License-Identifier: Apache-2.0
 */
 import React, { useState, useEffect, useRef } from 'react';
+import { HelpButton } from './HelpButton';
 import { apiUrl } from '../services/apiConfig';
 import {
   UploadCloud,
@@ -778,6 +779,8 @@ export function DirectorLibrary() {
           <h1 className="text-3xl md:text-5xl font-black text-white bevel-text uppercase tracking-tighter">
             BIBLIOTECA <span className="text-[#DEFF9A]">DIRECTIVA</span>
           </h1>
+{/* Help */}
+<HelpButton target="biblioteca" />
           <p className="text-white/40 text-xs md:text-sm font-medium mt-1 leading-relaxed max-w-2xl text-left">
             Sube planes de estudio (.JSON) y manuales técnicos oficiales (.PDF) de forma segura o pre-asigna docentes a la estructura curricular reticular.
           </p>

@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   Users,
   Plus,
@@ -193,6 +194,8 @@ export function GroupManager({ onOpenScheduler }: GroupManagerProps) {
           <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter italic">
             GRADOS Y <span className="text-[#DEFF9A]">GRUPOS</span>
           </h1>
+{/* Help */}
+<HelpButton target="groups" />
           {loadingLake && (
             <p className="text-white/30 text-[9px] font-bold uppercase tracking-widest mt-2 flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />

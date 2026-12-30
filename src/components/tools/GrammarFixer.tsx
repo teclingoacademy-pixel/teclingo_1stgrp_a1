@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { buildAIContext, AIContext } from '../../services/workbook/aiKnowledgeBridge';
+import { HelpButton, type HelpButtonProps } from '../HelpButton';
 
 const CHALLENGES = [
   {
@@ -99,7 +100,7 @@ const CHALLENGES = [
   },
 ];
 
-export function GrammarFixer({ onClose }: { onClose: () => void }) {
+export function GrammarFixer({ onClose, currentRole, onGoManual }: { onClose: () => void } & Pick<HelpButtonProps, 'currentRole' | 'onGoManual'>) {
   const [mode, setMode] = useState<"rewrite" | "challenge">("rewrite");
   const [text, setText] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -257,6 +258,9 @@ export function GrammarFixer({ onClose }: { onClose: () => void }) {
               <p className="text-blue-400 text-[8px] font-black uppercase tracking-[0.2em]">
                 Grammar & Logic Engine
               </p>
+              <div className="mt-2">
+                <HelpButton funcionId="grammar-fixer" currentRole={currentRole} onGoManual={onGoManual} />
+              </div>
             </div>
           </div>
         </div>

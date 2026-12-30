@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Activity, 
   Wifi, 
@@ -138,6 +139,8 @@ export function RealTimeMonitorPanel() {
           <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter italic">
             REAL-TIME <span className="text-cyan-400">TELEMETRY</span>
           </h1>
+{/* Help */}
+<HelpButton target="real-time" />
         </div>
 
         <button 

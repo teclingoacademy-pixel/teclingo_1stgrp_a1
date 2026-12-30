@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   ClipboardList,
   Calendar,
@@ -92,6 +93,8 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
         <div>
           <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2">Control de Responsabilidad</h2>
           <h1 className="text-3xl font-black text-white bevel-text uppercase tracking-tight">Tareas y Evaluaciones</h1>
+{/* Help */}
+<HelpButton target="tareas" />
         </div>
         <div className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4">
           <AlertCircle className="text-orange-400" size={20} />

@@ -7,6 +7,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   Users, ChevronRight, ChevronDown, AlertCircle,
   Loader2, TrendingUp, Calendar, RefreshCw, ClipboardCheck,
@@ -119,6 +120,8 @@ export function DocenteAsistenciasOverview({ onRegisterAttendance }: Props) {
         <div>
           <h2 className="text-[#4ADE80] text-[10px] font-black uppercase tracking-[0.4em] mb-2">Compilado de Asistencias</h2>
           <h1 className="text-3xl md:text-4xl font-black text-white bevel-text uppercase tracking-tight">Mis Grupos</h1>
+{/* Help */}
+<HelpButton target="asistencias" />
           <p className="text-white/40 text-xs mt-2 font-bold uppercase tracking-widest">
             Resumen de asistencia de todos tus grupos
           </p>

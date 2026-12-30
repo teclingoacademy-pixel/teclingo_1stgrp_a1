@@ -79,6 +79,7 @@ import { useMemo } from 'react';
 import { LibroVirtual } from './LibroVirtual';
 import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingModal';
 import { ManualAlert } from './ManualAlert';
+import { HelpButton } from './HelpButton';
 import { obtenerCredencial, obtenerPerfilCompleto } from '../services/identityService';
 import QRCode from 'qrcode';
 
@@ -553,6 +554,15 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
               transition={{ duration: 0.2 }}
               className="w-full"
             >
+              {currentView !== 'ai-support' && (
+                <div className="mb-3 flex justify-end">
+                  <HelpButton
+                    target={currentView}
+                    currentRole={currentRole}
+                    onGoManual={() => setCurrentView('manual')}
+                  />
+                </div>
+              )}
               {currentView === 'dashboard' ? (
                 <div className="space-y-8 md:space-y-12">
                   {showNotifBanner && device.supportsPWA && !push.isSubscribed && (
@@ -918,7 +928,11 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                   }}
                 />
               ) : currentView === 'ai-support' ? (
-                <AISkillsSupport initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined} />
+                <AISkillsSupport
+                  initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined}
+                  currentRole={currentRole}
+                  onGoManual={() => setCurrentView('manual')}
+                />
               ) : currentView === 'tareas' ? (
                 <StudentTasks userEmail={userEmail || undefined} />
               ) : currentView === 'notas' ? (

@@ -20,6 +20,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { GlassCard } from '../GlassCard';
 import { VoltageMeter } from '../ui/VoltageMeter';
+import { HelpButton, type HelpButtonProps } from '../HelpButton';
 
 interface Phoneme {
   char: string;
@@ -101,7 +102,7 @@ const CEFR_LEVELS = {
   ]
 };
 
-export function TheBridge({ onClose }: { onClose: () => void }) {
+export function TheBridge({ onClose, currentRole, onGoManual }: { onClose: () => void } & Pick<HelpButtonProps, 'currentRole' | 'onGoManual'>) {
   const [currentLevel, setCurrentLevel] = useState<keyof typeof CEFR_LEVELS>('B1');
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [isRecording, setIsRecording] = useState(false);
@@ -494,6 +495,9 @@ export function TheBridge({ onClose }: { onClose: () => void }) {
           <div className="text-center">
              <h1 className="text-3xl font-black text-white uppercase tracking-tighter mb-1">The Bridge</h1>
              <p className="text-[#DEFF9A] text-[9px] font-black uppercase tracking-[0.3em]">AI Pronunciation Lab · Beta 1.0</p>
+             <div className="mt-3 flex justify-center">
+               <HelpButton funcionId="the-bridge" currentRole={currentRole} onGoManual={onGoManual} />
+             </div>
           </div>
 
           <div className="flex items-center gap-6">

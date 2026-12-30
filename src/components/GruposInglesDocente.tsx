@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
+import { HelpButton } from './HelpButton';
 import { Languages, Users, BookOpen, Clock, Copy, Check, CheckCircle, XCircle, AlertTriangle, FileText, Save, MessageCircle, List, LayoutGrid } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import identityService from '../services/identityService';
@@ -158,6 +159,8 @@ export function GruposInglesDocente() {
         <h1 className="text-3xl font-black text-white uppercase tracking-tighter italic">
           GRUPOS <span className="text-[#DEFF9A]">CLE</span>
         </h1>
+{/* Help */}
+<HelpButton target="grupos-ingles" />
       </header>
 
       {/* TABS */}

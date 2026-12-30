@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { Languages, Plus, Users, Copy, Check, Trash2, UserPlus, Clock, X, GripVertical } from 'lucide-react';
 import { useAppContext } from '../context/AppContext';
 import identityService from '../services/identityService';
@@ -168,6 +169,8 @@ export function GruposInglesDirector() {
           <h1 className="text-3xl font-black text-white uppercase tracking-tighter italic">
             GRUPOS <span className="text-[#DEFF9A]">INGLES</span>
           </h1>
+{/* Help */}
+<HelpButton target="grupos-ingles" />
         </div>
         <button
           onClick={() => setShowCreate(!showCreate)}

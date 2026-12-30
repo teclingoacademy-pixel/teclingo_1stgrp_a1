@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Search, 
   Filter, 
@@ -1047,6 +1048,8 @@ export function UsersMaster() {
         <div>
           <h2 className="text-[#DEFF9A] text-[10px] font-bold uppercase tracking-[0.4em] mb-2">Comunidad Tecnolingo</h2>
           <h1 className="text-3xl font-bold tracking-tight text-white bevel-text uppercase">Control de Jerarquía</h1>
+{/* Help */}
+<HelpButton target="users" />
         </div>
         
         <div className="flex items-center gap-4">

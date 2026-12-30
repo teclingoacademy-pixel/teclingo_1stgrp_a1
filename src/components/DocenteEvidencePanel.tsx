@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Camera, 
   ExternalLink, 
@@ -95,6 +96,8 @@ export function DocenteEvidencePanel() {
         <header>
           <h2 className="text-[#4ADE80] text-[10px] font-black uppercase tracking-[0.4em] mb-3">Evidencias Recibidas</h2>
           <h1 className="text-2xl md:text-3xl font-black text-white uppercase tracking-tight">Cargando...</h1>
+{/* Help */}
+<HelpButton target="evidencias-recibidas" />
         </header>
         <div className="flex items-center justify-center py-20">
           <div className="w-8 h-8 border-4 border-[#4ADE80]/30 border-t-[#4ADE80] rounded-full animate-spin" />

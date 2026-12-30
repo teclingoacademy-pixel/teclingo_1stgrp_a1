@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   MessageSquare, 
   Search, 
@@ -295,6 +296,8 @@ export function MessagingModule({ initialChatId, initialPrefilledText }: { initi
                    <h1 className="text-3xl font-black text-white bevel-text uppercase tracking-tight">
                      {activeTab === 'contactos' ? 'Contactos' : 'Red de Apoyo'}
                    </h1>
+{/* Help */}
+<HelpButton target="mensajes" />
                 </div>
                 
                 {currentRole === 'DIRECTOR' && (

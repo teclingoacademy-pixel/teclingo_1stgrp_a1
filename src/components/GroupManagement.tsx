@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   Users,
   ChevronDown,
@@ -229,6 +230,8 @@ export function GroupManagement({ onTakeAttendance }: { onTakeAttendance?: (grou
         <header>
           <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2 text-center md:text-left">Identidad Estudiantil</h2>
           <h1 className="text-3xl md:text-4xl font-black text-white bevel-text uppercase tracking-tight text-center md:text-left">Mi Grupo Académico</h1>
+{/* Help */}
+<HelpButton target="grupos" />
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

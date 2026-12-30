@@ -25,6 +25,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { HelpButton, type HelpButtonProps } from '../HelpButton';
 
 const PHRASES: { text: string; level: string; category: string }[] = [
   // A1
@@ -100,7 +101,7 @@ const PHRASES: { text: string; level: string; category: string }[] = [
   { text: "The orator's eloquence was such that it swayed even the most skeptical of listeners.", level: "C2", category: "Rhetoric" }
 ];
 
-export function ListeningLab({ onClose }: { onClose: () => void }) {
+export function ListeningLab({ onClose, currentRole, onGoManual }: { onClose: () => void } & Pick<HelpButtonProps, 'currentRole' | 'onGoManual'>) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [showSubtitles, setShowSubtitles] = useState(false);
   const [accent, setAccent] = useState('American');
@@ -416,6 +417,9 @@ export function ListeningLab({ onClose }: { onClose: () => void }) {
            <div className="text-center md:text-left">
               <h1 className="text-white text-lg font-black uppercase tracking-tight">AI Listening Lab</h1>
               <p className="text-orange-400 text-[8px] font-black uppercase tracking-[0.3em]">Audio Immersion Matrix</p>
+              <div className="mt-2">
+                <HelpButton funcionId="listening-lab" currentRole={currentRole} onGoManual={onGoManual} />
+              </div>
            </div>
         </div>
 

@@ -71,6 +71,7 @@ import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingMo
 import { AISkillsSupport } from './AISkillsSupport';
 import { ManualTecLingo } from './ManualTecLingo';
 import { ManualAlert } from './ManualAlert';
+import { HelpButton } from './HelpButton';
 import { SuperAdminPasses } from './SuperAdminPasses';
 import { getPassStatus } from '../services/passService';
 import { obtenerPerfilCompleto, obtenerCredencial } from '../services/identityService';
@@ -402,6 +403,15 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
               transition={{ duration: 0.2 }}
               className="w-full"
             >
+              {currentView !== 'ai-support' && (
+                <div className="mb-3 flex justify-end">
+                  <HelpButton
+                    target={currentView}
+                    currentRole={currentRole}
+                    onGoManual={() => setCurrentView('manual')}
+                  />
+                </div>
+              )}
               {isViewDisabled(currentView) ? (
                  <div className="p-12 text-center py-32 bg-black/45 rounded-[2.5rem] border border-white/5 space-y-6 max-w-2xl mx-auto flex flex-col items-center justify-center neo-glass shadow-[0_20px_50px_rgba(0,0,0,0.3)] select-none">
                     <div className="w-20 h-20 bg-red-400/10 border border-red-500/20 text-red-500 rounded-3xl flex items-center justify-center mb-2 shadow-[0_0_20px_rgba(239,68,68,0.2)]">
@@ -695,7 +705,11 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
                   }}
                 />
               ) : currentView === 'ai-support' ? (
-                <AISkillsSupport initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined} />
+                <AISkillsSupport
+                  initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined}
+                  currentRole={currentRole}
+                  onGoManual={() => setCurrentView('manual')}
+                />
               ) : currentView === 'settings' ? (
                 <UserSettings role="DIRECTOR" />
               ) : currentView === 'super-admin-passes' && isSuperAdmin ? (

@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Clock, 
   Video, 
@@ -325,6 +326,8 @@ export function AvailabilityModule() {
         <div>
           <h2 className="text-cyan-400 text-[10px] font-black uppercase tracking-[0.4em] mb-3">MÓDULO: RED DE ASESORÍAS SÍNCRONAS</h2>
           <h1 className="text-3xl md:text-4xl font-black text-white bevel-text uppercase tracking-tight">ENGINE::SLOTS_MANAGER</h1>
+{/* Help */}
+<HelpButton target="disponibilidad" />
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
           <button 

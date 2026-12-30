@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { Users, Star, Award, Zap, MessageCircle, GraduationCap, Clock, BookOpen } from 'lucide-react';
 import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
@@ -66,6 +67,8 @@ export function StudentGroup() {
         <header>
           <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2">Comunidad Inmersiva</h2>
           <h1 className="text-3xl font-black text-white bevel-text uppercase tracking-tight">Mi Grupo</h1>
+{/* Help */}
+<HelpButton target="grupo" />
         </header>
         <div className="text-center py-20 text-white/30 text-xs">Cargando información del grupo...</div>
       </div>

@@ -6,13 +6,14 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Lock, Box, Zap, ChevronRight, Globe, Wind } from 'lucide-react';
 import { useRef, useEffect } from 'react';
+import { HelpButton, type HelpButtonProps } from './HelpButton';
 
-interface ARVIPModalProps {
+interface ARVIPModalProps extends Pick<HelpButtonProps, 'currentRole' | 'onGoManual'> {
   onClose: () => void;
   userProgress: number;
 }
 
-export function ARVIPModal({ onClose, userProgress }: ARVIPModalProps) {
+export function ARVIPModal({ onClose, userProgress, currentRole, onGoManual }: ARVIPModalProps) {
   const audioContextRef = useRef<AudioContext | null>(null);
 
   const playEffect = (type: 'scan' | 'rev') => {
@@ -125,6 +126,7 @@ export function ARVIPModal({ onClose, userProgress }: ARVIPModalProps) {
               <p className="text-white/50 text-sm font-medium leading-relaxed">
                 ¿Estás listo para teletransportarte? Cruza el portal y practica tu inglés en una oficina real de Dallas o en un aeropuerto internacional mediante Realidad Virtual 360°.
               </p>
+              <HelpButton funcionId="ar-portal" currentRole={currentRole} onGoManual={onGoManual} />
            </div>
 
            <div className="p-8 rounded-[2rem] bg-white/[0.03] border border-[#FBBF24]/30 space-y-6 relative overflow-hidden group">

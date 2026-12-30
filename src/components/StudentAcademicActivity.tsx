@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { HelpButton } from './HelpButton';
 import { useAppContext } from '../context/AppContext';
 import { 
   BarChart, 
@@ -150,6 +151,8 @@ export function StudentAcademicActivity({ role }: AcademicActivityProps) {
           <h1 className="text-3xl font-black text-white uppercase tracking-tight mb-2">
             {role === 'DIRECTOR' ? 'Actividad Global Académica' : 'Actividad de Mis Grupos'}
           </h1>
+{/* Help */}
+<HelpButton target="academic" />
           <p className="text-white/40 text-[10px] font-black uppercase tracking-[0.4em]">Business Intelligence Engine v.2.0</p>
         </div>
 

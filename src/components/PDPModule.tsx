@@ -52,6 +52,8 @@ export function PDPModule({ onOpenProgressMap }: PDPModuleProps) {
         <div>
           <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2">Personal Development Plan</h2>
           <h1 className="text-3xl font-black text-white bevel-text uppercase tracking-tight">Estrategia de Crecimiento AI</h1>
+{/* Help */}
+<HelpButton target="pdp" />
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4">

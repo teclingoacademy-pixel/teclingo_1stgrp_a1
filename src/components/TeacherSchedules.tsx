@@ -7,6 +7,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   Clock, MapPin, Users, Zap, LayoutGrid, Calendar, Layers, Loader2, RefreshCw,
 } from 'lucide-react';
@@ -137,6 +138,8 @@ export function TeacherSchedules() {
         <div>
           <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-1">Operación Diaria</h2>
           <h1 className="text-2xl sm:text-3xl font-black text-white bevel-text uppercase tracking-tight">Mis Horarios de Clase</h1>
+{/* Help */}
+<HelpButton target="horarios" />
           <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mt-1">
             {classes.length} bloque{classes.length !== 1 ? 's' : ''} · {new Set(classes.map(c => c.group)).size} grupo(s)
           </p>

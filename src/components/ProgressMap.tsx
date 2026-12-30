@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useRef, useMemo, type ReactNode } from 'react';
+import { HelpButton } from './HelpButton';
 import { motion } from 'motion/react';
 import { Trophy, Lock, Check, Sparkles, Target, ChevronRight, Star, Crown, Compass, Zap, Calendar, BookOpen, FileCheck2 } from 'lucide-react';
 import type { SemanaMalla } from '../types/workbook/malla';
@@ -119,6 +120,8 @@ export function ProgressMap({ studentEmail, currentWeek: propCurrentWeek, onBack
                 <h1 className="text-lg sm:text-2xl font-black uppercase tracking-tight italic leading-none">
                   MISSION <span className="text-[#00F5D4]">MAP</span>
                 </h1>
+{/* Help */}
+<HelpButton target="progress-map" />
               </div>
             </div>
 

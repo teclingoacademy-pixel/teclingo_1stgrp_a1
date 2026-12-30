@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   Users, Search, GraduationCap, Mail, Phone, Clock,
   ChevronRight, Filter, LayoutGrid, List, Copy, Check,
@@ -91,6 +92,8 @@ export function TeachersMaster() {
           <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter italic">
             PLANTILLA <span className="text-[#DEFF9A]">DOCENTE</span>
           </h1>
+{/* Help */}
+<HelpButton target="teachers" />
           <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mt-1">
             Listado de docentes vinculados y sus grupos asignados
           </p>

@@ -6,6 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { Activity, Users, Clock, BarChart3, TrendingUp, Loader2, Wrench, Trophy } from 'lucide-react';
 import { GlassCard } from './GlassCard';
 import { apiUrl } from '../services/apiConfig';
@@ -64,6 +65,8 @@ export function DirectorAnalytics() {
             <h1 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
               Analytics de Plataforma
             </h1>
+{/* Help */}
+<HelpButton target="analytics" />
           </div>
           <p className="text-white/40 text-xs">
             Monitoreo de uso, herramientas y actividad de los alumnos

@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Trophy, 
   Star, 
@@ -185,6 +186,8 @@ export function DocenteReconocimiento() {
             Ecosistema de Reconocimiento v4.2
           </span>
           <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Gestión de Reconocimiento Institucional</h2>
+{/* Help */}
+<HelpButton target="reconocimiento" />
           <p className="text-white/50 text-[11px] max-w-2xl">
             Asigna medallas digitales, galardones y premios escolares directamente a los estudiantes. El Muro de Logros es el concentrador de motivación y gamificación ecológica para el alumnado.
           </p>

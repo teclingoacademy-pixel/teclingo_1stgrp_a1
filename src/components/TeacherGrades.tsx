@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Sparkles, 
   Search, 
@@ -464,6 +465,8 @@ export function TeacherGrades() {
         <div>
           <h2 className="text-[#4ADE80] text-[10px] font-black uppercase tracking-[0.4em] mb-3">MÓDULO: SEGUIMIENTO INTEGRADO</h2>
           <h1 className="text-3xl md:text-4xl font-black text-white bevel-text uppercase tracking-tight">EVALUACIONES Y SUGERENCIAS IA</h1>
+{/* Help */}
+<HelpButton target="calificaciones" />
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
           <button 

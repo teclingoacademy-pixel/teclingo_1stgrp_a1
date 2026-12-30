@@ -29,6 +29,8 @@ import { ExtracurricularModal } from './ExtracurricularModal';
 import { ARVIPModal } from './ARVIPModal';
 import { useAppContext } from '../context/AppContext';
 import { apiUrl } from '../services/apiConfig';
+import { HelpButton } from './HelpButton';
+import type { RolManual } from '../data/manualFunciones';
 
 interface Skill {
   name: string;
@@ -48,9 +50,11 @@ type AISkillTool = 'bridge' | 'ar' | 'test' | 'tutor' | 'listening' | 'grammar';
 
 interface AISkillsSupportProps {
   initialTool?: AISkillTool;
+  currentRole: RolManual;
+  onGoManual: () => void;
 }
 
-export function AISkillsSupport({ initialTool }: AISkillsSupportProps) {
+export function AISkillsSupport({ initialTool, currentRole, onGoManual }: AISkillsSupportProps) {
   const { userProgress, currentClase } = useAppContext();
   const currentLessonId = (currentClase as any)?.clase_id || 'CLASE_01';
   const [activeTool, setActiveTool] = useState<AISkillTool | null>(initialTool ?? null);
@@ -140,7 +144,10 @@ export function AISkillsSupport({ initialTool }: AISkillsSupportProps) {
            </div>
 
            <div className="text-center md:text-left flex-1 space-y-2">
-              <h2 className="text-3xl font-black text-white uppercase tracking-tighter">{userDisplayName ? `ALUMNO_01: ${userDisplayName.toUpperCase()}` : 'ALUMNO_01: ALEX RIVERA'}</h2>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <h2 className="text-3xl font-black text-white uppercase tracking-tighter">{userDisplayName ? `ALUMNO_01: ${userDisplayName.toUpperCase()}` : 'ALUMNO_01: ALEX RIVERA'}</h2>
+                <HelpButton target="ai-support" currentRole={currentRole} onGoManual={onGoManual} />
+              </div>
               <div className="flex flex-wrap justify-center md:justify-start gap-4">
                  <span className="text-[10px] font-black text-white/30 uppercase tracking-widest px-4 py-1.5 rounded-full bg-white/5 border border-white/5">ID: {userId || 'ROD-2026-STU01'}</span>
                  <span className="text-[10px] font-black text-[#DEFF9A] uppercase tracking-widest px-4 py-1.5 rounded-full bg-[#DEFF9A]/10 border border-[#DEFF9A]/20 shadow-[0_0_15px_rgba(222,255,154,0.1)]">NIVEL ACTUAL: {userNivel || 'A1'} (BEGINNER)</span>
@@ -153,6 +160,9 @@ export function AISkillsSupport({ initialTool }: AISkillsSupportProps) {
         {/* B. Monitor de 5 Skills (Progress Matrix) */}
         <div className="col-span-12 lg:col-span-5">
            <GlassCard title="Monitor de 5 Skills" icon={TrendingUp} accent="cyan" className="h-full">
+              <div className="mb-4 flex justify-end">
+                 <HelpButton funcionId="monitor-5-skills" currentRole={currentRole} onGoManual={onGoManual} />
+              </div>
               <div className="space-y-8 py-4">
                  {skills.map((skill) => (
                    <div key={skill.name} className="space-y-3">
@@ -322,22 +332,22 @@ export function AISkillsSupport({ initialTool }: AISkillsSupportProps) {
       {/* Detail Modules */}
       <AnimatePresence mode="wait">
         {activeTool === 'bridge' && (
-          <TheBridge onClose={() => setActiveTool(null)} />
+          <TheBridge onClose={() => setActiveTool(null)} currentRole={currentRole} onGoManual={onGoManual} />
         )}
         {activeTool === 'ar' && (
-          <ARPortal onClose={() => setActiveTool(null)} />
+          <ARPortal onClose={() => setActiveTool(null)} currentRole={currentRole} onGoManual={onGoManual} />
         )}
         {activeTool === 'test' && (
-          <TestMaker onClose={() => setActiveTool(null)} />
+          <TestMaker onClose={() => setActiveTool(null)} currentRole={currentRole} onGoManual={onGoManual} />
         )}
         {activeTool === 'tutor' && (
-          <AITutor onClose={() => setActiveTool(null)} lessonId={currentLessonId} />
+          <AITutor onClose={() => setActiveTool(null)} lessonId={currentLessonId} currentRole={currentRole} onGoManual={onGoManual} />
         )}
         {activeTool === 'listening' && (
-          <ListeningLab onClose={() => setActiveTool(null)} />
+          <ListeningLab onClose={() => setActiveTool(null)} currentRole={currentRole} onGoManual={onGoManual} />
         )}
         {activeTool === 'grammar' && (
-          <GrammarFixer onClose={() => setActiveTool(null)} />
+          <GrammarFixer onClose={() => setActiveTool(null)} currentRole={currentRole} onGoManual={onGoManual} />
         )}
       </AnimatePresence>
 
@@ -351,6 +361,8 @@ export function AISkillsSupport({ initialTool }: AISkillsSupportProps) {
           <ARVIPModal 
             onClose={() => setShowARVIPModal(false)} 
             userProgress={userProgress}
+            currentRole={currentRole}
+            onGoManual={onGoManual}
           />
         )}
       </AnimatePresence>

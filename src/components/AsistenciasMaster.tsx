@@ -7,6 +7,7 @@
  */
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { HelpButton } from './HelpButton';
 import {
   Users,
   AlertCircle,
@@ -207,6 +208,8 @@ export function AsistenciasMaster() {
         <div>
           <h2 className="text-[#DEFF9A] text-[10px] font-bold uppercase tracking-[0.4em] mb-2">Visión Macro de Puntualidad</h2>
           <h1 className="text-3xl font-bold tracking-tight text-white bevel-text uppercase underline decoration-[#DEFF9A]/20">Asistencias Panorámicas</h1>
+{/* Help */}
+<HelpButton target="asistencias" />
           <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mt-2">
             TecLingo • Live Attendance Monitoring {loadingStats && <span className="ml-2 text-[#DEFF9A] animate-pulse">• Actualizando</span>}
           </p>

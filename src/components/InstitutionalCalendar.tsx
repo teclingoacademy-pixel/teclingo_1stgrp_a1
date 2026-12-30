@@ -14,6 +14,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Calendar as CalendarIcon, 
   ChevronLeft, 
@@ -371,6 +372,8 @@ export function InstitutionalCalendar() {
           <h1 className="text-3xl font-black text-white bevel-text uppercase tracking-tight">
             Calendario Institucional
           </h1>
+{/* Help */}
+<HelpButton target="calendario" />
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">

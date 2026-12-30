@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { HelpButton } from './HelpButton';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Gamepad2, 
@@ -115,6 +116,8 @@ export function ExtracurricularHub() {
                 <h1 className="text-4xl md:text-7xl font-black text-white uppercase italic tracking-tighter leading-[0.85]">
                   Exploración <br /> <span className="text-[#DEFF9A] drop-shadow-[0_0_30px_rgba(222,255,154,0.5)]">Sin Fronteras</span>
                 </h1>
+{/* Help */}
+<HelpButton target="extracurricular" />
                 <p className="text-white font-bold text-lg md:text-xl italic leading-tight max-w-2xl text-yellow-400/90">
                   ¿Crees que las herramientas que usas son geniales? ¡Espera a ver lo que este botón esconde!
                 </p>

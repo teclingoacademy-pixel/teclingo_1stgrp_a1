@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Lock, 
   Unlock, 
@@ -233,6 +234,8 @@ export function AccessControlModule() {
           <h2 className="text-xl md:text-3xl font-black text-white uppercase italic tracking-tight">
             Restricciones & Accesos Curriculares
           </h2>
+{/* Help */}
+<HelpButton target="control-accesos" />
           <p className="text-xs text-white/50 max-w-2xl leading-relaxed">
             Consola directiva que regula los niveles de libre navegación de la Planeación de los Alumnos y Docentes. Habilita o restringe el acceso al siguiente nivel de su Workbook o planeación educativa de manera personalizada.
           </p>

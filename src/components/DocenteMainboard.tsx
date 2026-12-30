@@ -72,6 +72,7 @@ import { ProfileOnboardingModal, isProfileComplete } from './ProfileOnboardingMo
 import { AISkillsSupport } from './AISkillsSupport';
 import { ManualTecLingo } from './ManualTecLingo';
 import { ManualAlert } from './ManualAlert';
+import { HelpButton } from './HelpButton';
 import { obtenerPerfilCompleto, listarGruposIngles, obtenerMiembrosDeGrupo } from '../services/identityService';
 import type { GrupoIngles, MiembroGrupo } from '../services/identityService';
 
@@ -402,6 +403,16 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
               transition={{ duration: 0.2 }}
               className="w-full"
             >
+              {currentView !== 'ai-support' && (
+                <div className="mb-3 flex justify-end">
+                  <HelpButton
+                    funcionId={selectedGroupForAttendance ? 'attendance-registration' : undefined}
+                    target={selectedGroupForAttendance ? undefined : currentView}
+                    currentRole={currentRole}
+                    onGoManual={() => setCurrentView('manual')}
+                  />
+                </div>
+              )}
               {selectedGroupForAttendance ? (
                 <AttendanceModule 
                   groupName={selectedGroupForAttendance} 
@@ -907,7 +918,11 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
               ) : currentView === 'disponibilidad' ? (
                 <AvailabilityModule />
               ) : currentView === 'ai-support' ? (
-                <AISkillsSupport initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined} />
+                <AISkillsSupport
+                  initialTool={manualSubTarget === 'bridge' ? 'bridge' : undefined}
+                  currentRole={currentRole}
+                  onGoManual={() => setCurrentView('manual')}
+                />
               ) : currentView === 'manual' ? (
                 <ManualTecLingo
                   currentRole={currentRole}

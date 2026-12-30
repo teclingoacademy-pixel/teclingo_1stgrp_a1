@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { HelpButton } from './HelpButton';
 import QRCode from 'qrcode';
 import { Ban, Check, Copy, KeyRound, Link2, Plus, RefreshCw, Shield } from 'lucide-react';
 import { GlassCard } from './GlassCard';
@@ -101,6 +102,8 @@ export function SuperAdminPasses() {
         <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter italic">
           PASES DE <span className="text-[#DEFF9A]">ACCESO</span>
         </h1>
+{/* Help */}
+<HelpButton target="super-admin-passes" />
       </header>
 
       {error && (

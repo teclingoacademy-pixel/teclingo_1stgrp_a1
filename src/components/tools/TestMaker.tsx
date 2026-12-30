@@ -17,6 +17,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { HelpButton, type HelpButtonProps } from '../HelpButton';
 
 interface Question {
   id: number;
@@ -521,7 +522,7 @@ const mockQuestions: Question[] = [
   }
 ];
 
-export function TestMaker({ onClose }: { onClose: () => void }) {
+export function TestMaker({ onClose, currentRole, onGoManual }: { onClose: () => void } & Pick<HelpButtonProps, 'currentRole' | 'onGoManual'>) {
   const [difficulty, setDifficulty] = useState<Question['level'] | 'Mixed'>('Mixed');
   const [quizQuestions, setQuizQuestions] = useState<Question[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -724,6 +725,9 @@ export function TestMaker({ onClose }: { onClose: () => void }) {
           <div className="text-center">
              <h1 className="text-3xl font-black text-white uppercase tracking-tighter mb-1">AI Scanner</h1>
              <p className="text-purple-400 text-[9px] font-black uppercase tracking-[0.3em]">AI Grammar & Structure Matrix · Beta 1.0</p>
+             <div className="mt-3 flex justify-center">
+               <HelpButton funcionId="test-maker" currentRole={currentRole} onGoManual={onGoManual} />
+             </div>
           </div>
 
           <div className="flex items-center gap-6">

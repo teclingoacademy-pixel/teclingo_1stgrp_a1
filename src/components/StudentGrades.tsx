@@ -96,6 +96,8 @@ export function StudentGrades() {
         <div>
           <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2">Boleta de Cristal</h2>
           <h1 className="text-3xl font-black text-white bevel-text uppercase tracking-tight">Mi Histórico Académico</h1>
+{/* Help */}
+<HelpButton target="notas" />
         </div>
         <div className="flex items-center gap-6">
           <div className="text-right">

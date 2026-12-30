@@ -4,6 +4,7 @@
  */
 
 import { useState } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   FileText, 
   Send, 
@@ -94,6 +95,8 @@ export function FolioConstructor() {
         <header className="mb-6">
           <h2 className="text-[#DEFF9A] text-[10px] font-bold uppercase tracking-[0.4em] mb-2">Constructor de Documentos</h2>
           <h1 className="text-3xl font-bold tracking-tight text-white bevel-text uppercase underline decoration-[#DEFF9A]/20">Oficios Oficiales</h1>
+{/* Help */}
+<HelpButton target="folios" />
         </header>
 
         <div className="space-y-4">

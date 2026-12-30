@@ -25,6 +25,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { GRAMMAR_LIBRARY, GrammarTopic } from './grammarLibraryData';
 import { buildAIContext, AIContext } from '../../services/workbook/aiKnowledgeBridge';
+import { HelpButton, type HelpButtonProps } from '../HelpButton';
 
 interface ChatMessage {
   id: string;
@@ -34,7 +35,7 @@ interface ChatMessage {
   sources?: Array<{ title: string; uri: string }>;
 }
 
-export function AITutor({ onClose, lessonId = 'CLASE_01' }: { onClose: () => void; lessonId?: string }) {
+export function AITutor({ onClose, lessonId = 'CLASE_01', currentRole, onGoManual }: { onClose: () => void; lessonId?: string } & Pick<HelpButtonProps, 'currentRole' | 'onGoManual'>) {
   const [activeTab, setActiveTab] = useState<'chat' | 'library'>('chat');
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -292,6 +293,9 @@ export function AITutor({ onClose, lessonId = 'CLASE_01' }: { onClose: () => voi
                 <span className="px-2 py-0.5 rounded text-[7px] font-black uppercase bg-[#DEFF9A]/10 border border-[#DEFF9A]/30 text-[#DEFF9A]">OFICIAL</span>
               </div>
               <p className="text-[#DEFF9A] text-[8px] font-black uppercase tracking-[0.3em]">Apoyo Académico 24/7 Activo</p>
+              <div className="mt-2">
+                <HelpButton funcionId="ai-tutor" currentRole={currentRole} onGoManual={onGoManual} />
+              </div>
             </div>
           </div>
         </div>

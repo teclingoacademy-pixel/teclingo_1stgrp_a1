@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   Trophy, 
   Star, 
@@ -101,6 +102,8 @@ export function AchievementWall() {
           <div>
             <h2 className="text-[#DEFF9A] text-[10px] font-black uppercase tracking-[0.4em] mb-2">Reconocimiento Institucional</h2>
             <h1 className="text-4xl font-black tracking-tighter text-white bevel-text uppercase tracking-tight leading-none mb-1">Muro de Logros</h1>
+{/* Help */}
+<HelpButton target="logros" />
             <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest leading-relaxed">Cada hito es una medalla digital 3D grabada en tu perfil.</p>
           </div>
           

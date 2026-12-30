@@ -4,6 +4,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react';
+import { HelpButton } from './HelpButton';
 import { 
   User, 
   Mail, 
@@ -1077,6 +1078,8 @@ export function UserSettings({
       <div>
          <h2 className="text-[#38BDF8] text-[9px] sm:text-[10px] font-black uppercase tracking-[0.3em] sm:tracking-[0.4em] mb-1 sm:mb-2">Academic Profile</h2>
          <h1 className="text-xl sm:text-3xl font-black text-white uppercase tracking-tight">Configuración</h1>
+{/* Help */}
+<HelpButton target="settings" />
       </div>
       <WhatsAppButton
         label="Ventas y Servicios"
