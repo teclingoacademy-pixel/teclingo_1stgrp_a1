@@ -72,6 +72,7 @@ import { AISkillsSupport } from './AISkillsSupport';
 import { ManualTecLingo } from './ManualTecLingo';
 import { ManualAlert } from './ManualAlert';
 import { HelpButton } from './HelpButton';
+import { ManualTab } from './ManualTab';
 import { SuperAdminPasses } from './SuperAdminPasses';
 import { getPassStatus } from '../services/passService';
 import { obtenerPerfilCompleto, obtenerCredencial } from '../services/identityService';
@@ -380,16 +381,7 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
         onNavigateToCalendar={() => setCurrentView('calendario')}
         accentColor="#DEFF9A"
       />
-      <button
-        type="button"
-        onClick={() => setCurrentView('manual')}
-        title="Abrir ManualTecLingo"
-        aria-label="Abrir ManualTecLingo"
-        className="fixed right-20 top-4 z-[199] flex h-10 items-center justify-center gap-2 rounded-full border border-[#FF7A00]/60 bg-[#10100e]/95 px-2.5 text-[#FF9A3D] shadow-[0_0_18px_rgba(255,122,0,0.2)] transition hover:bg-[#FF7A00]/20 focus:outline-none focus:ring-2 focus:ring-[#00E5FF] sm:px-3"
-      >
-        <BookOpen size={17} />
-        <span className="hidden text-[9px] font-black uppercase tracking-wider sm:inline">Manual</span>
-      </button>
+      <ManualTab onNavigate={setCurrentView} />
 
       {/* Main Content */}
       <main className={`flex-1 flex flex-col h-screen ${isSidebarOpen ? 'overflow-hidden' : 'overflow-y-auto'} custom-scrollbar pt-20 lg:pt-0 transition-all duration-300`}>
