@@ -7,8 +7,7 @@
  * "Evolución de Certificación" queda como demo pendiente de histórico real.
  */
 
-import {
-  BarChart3,
+import {  BarChart3,
   TrendingUp,
   Target,
   Zap,

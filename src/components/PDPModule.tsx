@@ -10,6 +10,7 @@ import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { useAppContext } from '../context/AppContext';
 import { useStudentProgress } from '../hooks/useStudentProgress';
+import { HelpButton } from './HelpButton';
 
 interface PDPModuleProps {
   onOpenProgressMap?: () => void;
