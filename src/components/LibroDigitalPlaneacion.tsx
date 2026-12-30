@@ -27,6 +27,7 @@ import { useAppContext } from '../context/AppContext';
 import {
   obtenerLibroDigital,
   obtenerSemestresPlaneacion,
+  obtenerDetalleSemestre,
   type DetalleSemestre,
   type LibroDigitalLesson,
   type LibroDigitalResponse,
