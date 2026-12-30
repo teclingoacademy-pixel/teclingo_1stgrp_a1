@@ -2,65 +2,67 @@ import { useEffect, useRef, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 
 interface ManualTabProps {
-  onNavigate: (target: string) => void;
+  onNavigate: (view: string) => void;
 }
 
 export function ManualTab({ onNavigate }: ManualTabProps) {
-  const [visible, setVisible] = useState(true);
-  const [expanded, setExpanded] = useState(false);
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [visible, setVisible] = useState(true); // muestra el tab al cargar
+  const [interacted, setInteracted] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    hideTimer.current = setTimeout(() => setVisible(false), 4000);
+    // Auto-ocultar después de 2.5s si el usuario no interactuó
+    timerRef.current = window.setTimeout(() => {
+      if (!interacted) setVisible(false);
+    }, 2500);
     return () => {
-      if (hideTimer.current) clearTimeout(hideTimer.current);
+      if (timerRef.current) window.clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [interacted]);
 
-  const reveal = () => {
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    setVisible(false);
-    setExpanded(true);
+  const showTab = () => {
+    setInteracted(true);
+    setVisible(true);
   };
 
-  const handleClick = () => {
-    if (!visible && !expanded) {
-      reveal();
-      return;
-    }
-    if (hideTimer.current) clearTimeout(hideTimer.current);
+  const handleOpenManual = () => {
+    setInteracted(true);
+    setVisible(false);
     onNavigate('manual');
   };
 
-  const isOpen = visible || expanded;
-
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      onPointerEnter={(event) => {
-        if (event.pointerType === 'mouse') reveal();
-      }}
-      onPointerLeave={(event) => {
-        if (event.pointerType === 'mouse') setExpanded(false);
-      }}
-      onFocus={(event) => {
-        if (event.currentTarget.matches(':focus-visible')) reveal();
-      }}
-      onBlur={() => setExpanded(false)}
-      aria-label="Abrir Manual"
-      aria-expanded={isOpen}
-      title="Manual"
-      className={`fixed right-0 top-[28%] z-[220] flex h-12 items-center justify-start gap-2 overflow-hidden rounded-l-xl border border-r-0 border-[#FF7A00]/50 bg-[#10100e]/95 px-3 text-[#FF9A3D] shadow-[0_0_18px_rgba(255,122,0,0.2)] transition-[width,transform,opacity,background-color] duration-500 ease-out hover:bg-[#FF7A00]/15 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#00E5FF] ${
-        isOpen ? 'w-14 md:w-[132px] opacity-100' : 'w-12 opacity-80'
-      }`}
-    >
-      <BookOpen size={19} className="shrink-0" aria-hidden="true" />
-      {isOpen && (
-        <span className="hidden whitespace-nowrap text-xs font-black uppercase tracking-wider md:inline">
-          Manual
-        </span>
+    <>
+      {/* Asa/borde invisible para volver a mostrar el tab cuando está oculto */}
+      {!visible && (
+        <button
+          type="button"
+          aria-label="Mostrar acceso al Manual"
+          title="Mostrar Manual"
+          onClick={showTab}
+          onMouseEnter={showTab}
+          onFocus={showTab}
+          className="fixed right-0 top-1/2 z-[12000] h-24 w-2 -translate-y-1/2 rounded-l-full bg-[#FF7A00]/25 hover:bg-[#FF7A00]/50 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/70 transition-colors"
+        />
       )}
-    </button>
+
+      {/* Tab visible (se oculta por completo cuando visible=false) */}
+      <div
+        className={`fixed right-0 top-1/2 z-[12000] -translate-y-1/2 transition-all duration-300 ${
+          visible ? 'translate-x-0 opacity-100' : 'translate-x-full opacity-0 pointer-events-none'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={handleOpenManual}
+          aria-label="Abrir Manual"
+          title="Manual"
+          className="flex items-center gap-2 rounded-l-2xl border border-r-0 border-[#FF7A00]/50 bg-[#0a1410]/95 px-3 py-3 text-[#FF7A00] shadow-[0_0_25px_rgba(255,122,0,0.15)] backdrop-blur-sm transition hover:border-[#FF7A00] hover:bg-[#FF7A00]/10 focus:outline-none focus:ring-2 focus:ring-[#FF7A00]/70"
+        >
+          <BookOpen size={18} aria-hidden="true" />
+          <span className="hidden text-[10px] font-black uppercase tracking-widest sm:inline">Manual</span>
+        </button>
+      </div>
+    </>
   );
 }
