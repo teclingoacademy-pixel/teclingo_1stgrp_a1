@@ -46,8 +46,11 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { LibroVirtual } from './LibroVirtual';
+import { LibroDigitalPlaneacion } from './LibroDigitalPlaneacion';
 import { DirectorModeloA1Plus } from './DirectorModeloA1Plus';
 import { useStudyPlan } from '../hooks/useStudyPlan';
+import { obtenerSemestresPlaneacion, type SemestrePlaneacion } from '../services/planeacionApi';
+import { useAppContext } from '../context/AppContext';
 
 const API_URL_READ = (import.meta.env.VITE_IDENTITY_API_URL as string | undefined)?.trim() || "https://script.google.com/macros/s/AKfycbz7buTc2D7FIgWVub6_t4leXfvqc68821957LHOUgP-mBqpWKn_7JaEU-DZWiumAcVb/exec";
 const API_URL_WRITE = API_URL_READ;
@@ -128,10 +131,13 @@ const mockGroupDiagnoses: Record<string, GroupDiagnosis> = {
 };
 
 export function DirectorLibrary() {
+  const { userEmail } = useAppContext();
   const [activeSubTab, setActiveSubTab] = useState<
     'Plan de Estudio' | 'Plan Maestro' | 'Cargas & Archivos' | 'Libro Virtual Maestro' | 'Estructura Reticular' | 'Distribución Académica' | 'Creador de Exámenes'
   >('Plan de Estudio');
   const [selectedSemester, setSelectedSemester] = useState<string>('Semestre 01');
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>('');
+  const [semestres, setSemestres] = useState<SemestrePlaneacion[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [openWeeks, setOpenWeeks] = useState<{ [key: number]: boolean }>({ 1: true });
   const [dragActive, setDragActive] = useState(false);
@@ -143,6 +149,21 @@ export function DirectorLibrary() {
     loading: isLoadingMalla,
     refresh: refreshMalla,
   } = useStudyPlan('S01');
+
+  useEffect(() => {
+    obtenerSemestresPlaneacion(userEmail)
+      .then((data) => {
+        setSemestres(data);
+        const initial = data.find((s) => s.code === selectedSemester) || data[0];
+        if (initial) {
+          setSelectedSemesterId((prev) => prev || initial.id);
+          setSelectedSemester(initial.code);
+        }
+      })
+      .catch((err) => {
+        console.warn('[DirectorLibrary] No se pudo cargar semestres desde planeación:', err);
+      });
+  }, [userEmail]);
 
   // States for Exam Builder / Test Maker
   const [examTitle, setExamTitle] = useState('EVALUACIÓN PARCIAL DE INGLÉS TÉCNICO I');
@@ -882,14 +903,22 @@ export function DirectorLibrary() {
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                {[
-                  { key: 'Semestre 01', level: "A1.1 Principiante", focus: "Identificación de Datos Clave" },
-                  { key: 'Semestre 02', level: "A1.2 Elemental", focus: "Comprensión Secuencial" },
-                  { key: 'Semestre 03', level: "A2.1 Pre-Intermedio", focus: "Incidentes Pasados" },
-                  { key: 'Semestre 04', level: "A2.2 Intermedio Bajo", focus: "Planes de Escalabilidad" },
-                  { key: 'Semestre 05', level: "B1.1 Intermedio", focus: "Tareas Integradas Audits" },
-                  { key: 'Semestre 06', level: "B1.2 Intermedio Alto", focus: "Retórica Avanzada TOEFL" }
-                ].map((sem) => {
+                {(semestres.length
+                  ? semestres.map((s) => ({
+                      key: s.code,
+                      id: s.id,
+                      level: `${s.cefrTag} ${s.name}`,
+                      focus: `${s.counts?.weeks || 0} semanas · ${s.counts?.lessons || 0} lecciones`,
+                    }))
+                  : [
+                      { key: 'Semestre 01', id: '', level: 'A1.1 Principiante', focus: 'Cargando...' },
+                      { key: 'Semestre 02', id: '', level: 'A1.2 Elemental', focus: 'Cargando...' },
+                      { key: 'Semestre 03', id: '', level: 'A2.1 Pre-Intermedio', focus: 'Cargando...' },
+                      { key: 'Semestre 04', id: '', level: 'A2.2 Intermedio Bajo', focus: 'Cargando...' },
+                      { key: 'Semestre 05', id: '', level: 'B1.1 Intermedio', focus: 'Cargando...' },
+                      { key: 'Semestre 06', id: '', level: 'B1.2 Intermedio Alto', focus: 'Cargando...' },
+                    ]
+                ).map((sem) => {
                   const isSelected = selectedSemester === sem.key;
                   return (
                     <button
@@ -897,6 +926,7 @@ export function DirectorLibrary() {
                       type="button"
                       onClick={() => {
                         setSelectedSemester(sem.key);
+                        if (sem.id) setSelectedSemesterId(sem.id);
                         addLog(`CLIENT: Consultando Plan de Estudio - ${sem.key}`);
                       }}
                       className={`p-4 rounded-2xl border flex flex-col items-center justify-between gap-2 transition-all text-center relative overflow-hidden group hover:scale-[1.01] ${
@@ -918,6 +948,9 @@ export function DirectorLibrary() {
                         </p>
                         <span className="block text-[8px] font-bold text-white/30 uppercase tracking-wide truncate max-w-[120px]">
                           {sem.level.split(' ').slice(1).join(' ')}
+                        </span>
+                        <span className="block text-[7px] font-mono text-[#DEFF9A]/50 uppercase tracking-wide truncate max-w-[120px]">
+                          {sem.focus}
                         </span>
                       </div>
                     </button>
@@ -1339,7 +1372,17 @@ export function DirectorLibrary() {
             transition={{ duration: 0.2 }}
             className="space-y-8 text-left"
           >
-            <LibroVirtual role="director" lessonId="N1-C01" />
+            <LibroDigitalPlaneacion role="director" initialSemesterId={selectedSemesterId || undefined} />
+            <div className="pt-6 border-t border-white/5">
+              <details className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                <summary className="text-[10px] font-mono font-black uppercase tracking-widest text-white/45 cursor-pointer">
+                  Vista del cuaderno por clases (referencia)
+                </summary>
+                <div className="mt-4">
+                  <LibroVirtual role="director" lessonId="N1-C01" />
+                </div>
+              </details>
+            </div>
           </motion.div>
         )}
 

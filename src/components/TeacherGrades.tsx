@@ -30,6 +30,7 @@ import { useAppContext } from '../context/AppContext';
 import { apiUrl } from '../services/apiConfig';
 import { listarGruposIngles, obtenerMiembrosDeGrupo, obtenerAsistenciaGrupo } from '../services/identityService';
 import { fetchAuditTasks, type Task as AuditTask } from '../services/taskService';
+import { evaluarConPlaneacion } from '../services/planeacionApi';
 
 interface StudentGradeData {
   id: string;
@@ -353,6 +354,54 @@ export function TeacherGrades() {
     setTimeout(() => {
       setToastMessage(null);
     }, 4000);
+  };
+
+  const [evaluatingStudentId, setEvaluatingStudentId] = useState<string | null>(null);
+
+  const evaluateStudentWithPlanning = async (student: StudentGradeData) => {
+    if (!userEmail || !selectedGroupId) return;
+    setEvaluatingStudentId(student.id);
+    try {
+      const result = await evaluarConPlaneacion({
+        studentId: student.email || student.id,
+        email: userEmail,
+        groupId: selectedGroupId,
+        period: 'CURRENT',
+        persist: true,
+      });
+      const ev = result.evaluation;
+      setGradesData((prev) => {
+        const next = { ...prev };
+        next[selectedGroupId] = (prev[selectedGroupId] || []).map((s) => {
+          if (s.id !== student.id) return s;
+          return {
+            ...s,
+            scores: {
+              speaking: ev.scores.speaking ?? s.scores.speaking,
+              listening: ev.scores.listening ?? s.scores.listening,
+              reading: ev.scores.reading ?? s.scores.reading,
+              writing: ev.scores.writing ?? s.scores.writing,
+              grammar: ev.scores.grammar ?? s.scores.grammar,
+            },
+            aiProposed: ev.finalScore,
+            progressPct: ev.progressPct ?? s.progressPct,
+            riskStatus: (ev.riskStatus as any) || s.riskStatus,
+            aiBreakdown: {
+              ...s.aiBreakdown,
+              ...(ev.aiBreakdown?.detalle as any || {}),
+              consistency: `Planeación ${ (ev.aiBreakdown?.planeacion as any)?.semesterCode || '' } · ${ (ev.aiBreakdown?.metrics as any)?.progressPct ?? s.progressPct }% avance · ${(ev.aiBreakdown?.metrics as any)?.correctSubmissions ?? 0}/${(ev.aiBreakdown?.metrics as any)?.totalSubmissions ?? 0} aciertos.`,
+            },
+            manualOverrides: { speaking: false, listening: false, reading: false, writing: false, grammar: false },
+          };
+        });
+        return next;
+      });
+      showToast(`Calificación de ${student.name} vinculada a planeación (${ (ev.aiBreakdown?.planeacion as any)?.semesterCode || 'S1' }) y guardada.`);
+    } catch (err: any) {
+      showToast(`Error al evaluar con planeación: ${err?.message || 'intenta de nuevo'}`);
+    } finally {
+      setEvaluatingStudentId(null);
+    }
   };
 
   const saveAllGrades = async () => {
@@ -806,14 +855,24 @@ export function TeacherGrades() {
 
                       {/* AUDIT AI BUTTON */}
                       <td className="py-4 text-right">
-                        <button
-                          onClick={() => setSelectedStudentForAudit(student)}
-                          className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#4ADE80]/40 hover:bg-white/[0.08] active:bg-white/10 text-white font-mono text-[9px] font-black uppercase tracking-wider transition-all inline-flex items-center gap-1.5 group/btn"
-                        >
-                          <Sparkles size={10} className="text-[#4ADE80] group-hover/btn:scale-110 transition-transform" />
-                          Auditar AI
-                          <ChevronRight size={10} className="text-white/30 group-hover/btn:translate-x-0.5 transition-transform" />
-                        </button>
+                        <div className="inline-flex items-center gap-2 justify-end">
+                          <button
+                            onClick={() => evaluateStudentWithPlanning(student)}
+                            disabled={evaluatingStudentId === student.id}
+                            className="px-3 py-2 rounded-xl bg-[#DEFF9A]/10 border border-[#DEFF9A]/25 hover:bg-[#DEFF9A]/20 text-[#DEFF9A] font-mono text-[9px] font-black uppercase tracking-wider transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
+                            title="Califica con progreso real vinculado a la planeación (semana/lección) y guarda en StudentGradeRecord"
+                          >
+                            {evaluatingStudentId === student.id ? <RefreshCw size={11} className="animate-spin" /> : <BookOpenCheck size={11} />}
+                            <span>IA + Planeación</span>
+                          </button>
+                          <button
+                            onClick={() => setSelectedStudentForAudit(student)}
+                            className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-[#4ADE80]/40 hover:bg-white/[0.08] active:bg-white/10 text-white font-mono text-[9px] font-black uppercase tracking-wider transition-all inline-flex items-center gap-1.5 group/btn"
+                          >
+                            <Sparkles size={11} className="text-[#4ADE80] group-hover/btn:animate-pulse" />
+                            <span>Ver Análisis</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
