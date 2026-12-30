@@ -41,10 +41,10 @@ export function HelpButton({ funcionId, target, currentRole, onGoManual }: HelpB
         onClick={() => setOpen(true)}
         aria-label="Ayuda"
         title="¿Qué hace esta página?"
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#00E5FF]/35 bg-[#00E5FF]/[0.06] px-3 py-2 text-[#00E5FF] transition hover:border-[#00E5FF]/70 hover:bg-[#00E5FF]/[0.12] focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/70"
+        className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-[#00E5FF]/35 bg-[#00E5FF]/[0.06] px-2 py-2 text-[#00E5FF] transition hover:border-[#00E5FF]/70 hover:bg-[#00E5FF]/[0.12] focus:outline-none focus:ring-2 focus:ring-[#00E5FF]/70 sm:gap-1.5 sm:px-3"
       >
         <CircleHelp size={15} aria-hidden="true" />
-        <span className="text-[9px] font-black uppercase tracking-widest">Ayuda</span>
+        <span className="hidden text-[9px] font-black uppercase tracking-widest sm:inline">Ayuda</span>
       </button>
       <HelpModal
         open={open}
