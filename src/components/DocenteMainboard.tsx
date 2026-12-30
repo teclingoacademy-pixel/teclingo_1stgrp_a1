@@ -879,26 +879,9 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
               ) : currentView === 'horarios' ? (
                 <TeacherSchedules />
               ) : currentView === 'planeacion' ? (
-                <div className="space-y-8">
-                  <PlanningModule />
-                  <div className="pt-6 border-t border-white/10">
-                    <LibroDigitalPlaneacion role="docente" />
-                  </div>
-                </div>
+                <PlanningModule />
               ) : currentView === 'libro-maestro' ? (
-                <div className="space-y-8">
-                  <LibroDigitalPlaneacion role="docente" />
-                  <div className="pt-6 border-t border-white/10">
-                    <details className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                      <summary className="text-[10px] font-mono font-black uppercase tracking-widest text-white/45 cursor-pointer">
-                        Vista del cuaderno por clases (referencia)
-                      </summary>
-                      <div className="mt-4">
-                        <LibroVirtual role="docente" lessonId="N1-C01" />
-                      </div>
-                    </details>
-                  </div>
-                </div>
+                <LibroDigitalPlaneacion role="docente" />
               ) : currentView === 'evidencias' ? (
                 <EvidenceModule />
               ) : currentView === 'evidencias-recibidas' ? (
