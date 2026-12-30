@@ -26,6 +26,7 @@ import { GlassCard } from './GlassCard';
 import { SafeResponsiveContainer } from './SafeResponsiveContainer';
 import { useAppContext } from '../context/AppContext';
 import { useStudentProgress } from '../hooks/useStudentProgress';
+import { HelpButton } from './HelpButton';
 
 // Etiquetas legibles por skill
 const SKILL_LABEL: Record<string, { label: string; color: string }> = {
