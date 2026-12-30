@@ -20,7 +20,7 @@ import {
   Lock,
   Stamp,
   RefreshCw,
-  Eye
+  Eye,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { GlassCard } from './GlassCard';
