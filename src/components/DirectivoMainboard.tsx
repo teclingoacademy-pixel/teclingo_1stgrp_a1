@@ -83,6 +83,7 @@ import { Download, Share2 } from 'lucide-react';
 import { TeachersMaster } from './TeachersMaster';
 import { CredentialPreviewCard } from './CredentialPreviewCard';
 import { WhatsAppButton, WHATSAPP_TEACHER_MESSAGE } from './WhatsAppButton';
+import { apiUrl } from '../services/apiConfig';
 
 const MONTH_NAMES_ES = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
 

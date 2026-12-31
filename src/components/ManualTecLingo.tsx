@@ -63,11 +63,12 @@ export function ManualTecLingo({ onNavigate, currentRole }: ManualTecLingoProps)
   }, [selected]);
 
   const normalizedQuery = query.trim().toLocaleLowerCase();
+  const effectiveRole: RolManual | 'Todos' = currentRole ?? roleFilter;
   const filteredFunctions = MANUAL_FUNCIONES.filter((funcion) => {
     const matchesText = !normalizedQuery
       || [funcion.titulo, funcion.descripcion, funcion.id]
         .some((value) => value.toLocaleLowerCase().includes(normalizedQuery));
-    const matchesRole = roleFilter === 'Todos' || funcion.roles.includes(roleFilter);
+    const matchesRole = effectiveRole === 'Todos' || funcion.roles.includes(effectiveRole);
     const matchesCategory = categoryFilter === 'Todas' || funcion.categoria === categoryFilter;
     const matchesState = stateFilter === 'Todas'
       || (stateFilter === 'Revisar' && funcion.revisar)
@@ -114,17 +115,26 @@ export function ManualTecLingo({ onNavigate, currentRole }: ManualTecLingoProps)
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
-          Rol
-          <select
-            className={selectClassName}
-            value={roleFilter}
-            onChange={(event) => setRoleFilter(event.target.value as RolManual | 'Todos')}
-          >
-            <option value="Todos">Todos los roles</option>
-            {ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
-          </select>
-        </label>
+        {currentRole ? (
+          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
+            Rol
+            <span className="rounded-xl border border-[#DEFF9A]/30 bg-[#DEFF9A]/10 px-3 py-2 text-xs font-bold text-[#DEFF9A]">
+              {currentRole}
+            </span>
+          </label>
+        ) : (
+          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
+            Rol
+            <select
+              className={selectClassName}
+              value={roleFilter}
+              onChange={(event) => setRoleFilter(event.target.value as RolManual | 'Todos')}
+            >
+              <option value="Todos">Todos los roles</option>
+              {ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
+            </select>
+          </label>
+        )}
 
         <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Categoría
