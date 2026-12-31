@@ -1051,7 +1051,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                 />
               ) : currentView === 'manual' ? (
                 <ManualTecLingo
-                  currentRole={currentRole}
+                  currentRole={(currentRole as any) || "DOCENTE"}
                   onNavigate={(target, subTarget) => {
                     setManualSubTarget(subTarget);
                     setCurrentView(target);

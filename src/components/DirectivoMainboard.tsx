@@ -713,7 +713,7 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
                 <RealTimeMonitorPanel />
               ) : currentView === 'manual' ? (
                 <ManualTecLingo
-                  currentRole={currentRole}
+                  currentRole={(currentRole as any) || "DIRECTOR"}
                   onNavigate={(target, subTarget) => {
                     setManualSubTarget(subTarget);
                     setCurrentView(target);

@@ -913,7 +913,7 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                 <UnirseGrupoCard />
               ) : currentView === 'manual' ? (
                 <ManualTecLingo
-                  currentRole={currentRole}
+                  currentRole={(currentRole as any) || "ALUMNO"}
                   onNavigate={(target, subTarget) => {
                     setManualSubTarget(subTarget);
                     setCurrentView(target);

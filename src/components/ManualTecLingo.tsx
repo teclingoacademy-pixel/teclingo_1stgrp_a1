@@ -115,26 +115,12 @@ export function ManualTecLingo({ onNavigate, currentRole }: ManualTecLingoProps)
           />
         </label>
 
-        {currentRole ? (
-          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
-            Rol
-            <span className="rounded-xl border border-[#DEFF9A]/30 bg-[#DEFF9A]/10 px-3 py-2 text-xs font-bold text-[#DEFF9A]">
-              {currentRole}
-            </span>
-          </label>
-        ) : (
-          <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
-            Rol
-            <select
-              className={selectClassName}
-              value={roleFilter}
-              onChange={(event) => setRoleFilter(event.target.value as RolManual | 'Todos')}
-            >
-              <option value="Todos">Todos los roles</option>
-              {ROLES.map((role) => <option key={role} value={role}>{role}</option>)}
-            </select>
-          </label>
-        )}
+        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
+          Rol
+          <span className="rounded-xl border border-[#DEFF9A]/30 bg-[#DEFF9A]/10 px-3 py-2 text-xs font-bold text-[#DEFF9A]">
+            {currentRole ?? roleFilter}
+          </span>
+        </label>
 
         <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">
           Categoría
