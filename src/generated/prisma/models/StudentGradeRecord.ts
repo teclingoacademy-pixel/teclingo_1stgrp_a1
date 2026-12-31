@@ -67,6 +67,8 @@ export type StudentGradeRecordMinAggregateOutputType = {
   source: string | null
   consolidatedBy: string | null
   consolidatedAt: Date | null
+  lastEvaluatedAt: Date | null
+  lastEvaluationBy: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -90,6 +92,8 @@ export type StudentGradeRecordMaxAggregateOutputType = {
   source: string | null
   consolidatedBy: string | null
   consolidatedAt: Date | null
+  lastEvaluatedAt: Date | null
+  lastEvaluationBy: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -111,9 +115,13 @@ export type StudentGradeRecordCountAggregateOutputType = {
   progressPct: number
   riskStatus: number
   aiBreakdown: number
+  aiAudit: number
   source: number
   consolidatedBy: number
   consolidatedAt: number
+  lastEvaluatedAt: number
+  lastEvaluationBy: number
+  lastEvaluationDiffs: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -161,6 +169,8 @@ export type StudentGradeRecordMinAggregateInputType = {
   source?: true
   consolidatedBy?: true
   consolidatedAt?: true
+  lastEvaluatedAt?: true
+  lastEvaluationBy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -184,6 +194,8 @@ export type StudentGradeRecordMaxAggregateInputType = {
   source?: true
   consolidatedBy?: true
   consolidatedAt?: true
+  lastEvaluatedAt?: true
+  lastEvaluationBy?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -205,9 +217,13 @@ export type StudentGradeRecordCountAggregateInputType = {
   progressPct?: true
   riskStatus?: true
   aiBreakdown?: true
+  aiAudit?: true
   source?: true
   consolidatedBy?: true
   consolidatedAt?: true
+  lastEvaluatedAt?: true
+  lastEvaluationBy?: true
+  lastEvaluationDiffs?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -316,9 +332,13 @@ export type StudentGradeRecordGroupByOutputType = {
   progressPct: number
   riskStatus: string
   aiBreakdown: runtime.JsonValue | null
+  aiAudit: runtime.JsonValue | null
   source: string
   consolidatedBy: string | null
   consolidatedAt: Date
+  lastEvaluatedAt: Date | null
+  lastEvaluationBy: string | null
+  lastEvaluationDiffs: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: StudentGradeRecordCountAggregateOutputType | null
@@ -363,9 +383,13 @@ export type StudentGradeRecordWhereInput = {
   progressPct?: Prisma.IntFilter<"StudentGradeRecord"> | number
   riskStatus?: Prisma.StringFilter<"StudentGradeRecord"> | string
   aiBreakdown?: Prisma.JsonNullableFilter<"StudentGradeRecord">
+  aiAudit?: Prisma.JsonNullableFilter<"StudentGradeRecord">
   source?: Prisma.StringFilter<"StudentGradeRecord"> | string
   consolidatedBy?: Prisma.StringNullableFilter<"StudentGradeRecord"> | string | null
   consolidatedAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
+  lastEvaluatedAt?: Prisma.DateTimeNullableFilter<"StudentGradeRecord"> | Date | string | null
+  lastEvaluationBy?: Prisma.StringNullableFilter<"StudentGradeRecord"> | string | null
+  lastEvaluationDiffs?: Prisma.JsonNullableFilter<"StudentGradeRecord">
   createdAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
   group?: Prisma.XOR<Prisma.EnglishGroupScalarRelationFilter, Prisma.EnglishGroupWhereInput>
@@ -389,9 +413,13 @@ export type StudentGradeRecordOrderByWithRelationInput = {
   progressPct?: Prisma.SortOrder
   riskStatus?: Prisma.SortOrder
   aiBreakdown?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiAudit?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   consolidatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   consolidatedAt?: Prisma.SortOrder
+  lastEvaluatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastEvaluationBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastEvaluationDiffs?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   group?: Prisma.EnglishGroupOrderByWithRelationInput
@@ -419,9 +447,13 @@ export type StudentGradeRecordWhereUniqueInput = Prisma.AtLeast<{
   progressPct?: Prisma.IntFilter<"StudentGradeRecord"> | number
   riskStatus?: Prisma.StringFilter<"StudentGradeRecord"> | string
   aiBreakdown?: Prisma.JsonNullableFilter<"StudentGradeRecord">
+  aiAudit?: Prisma.JsonNullableFilter<"StudentGradeRecord">
   source?: Prisma.StringFilter<"StudentGradeRecord"> | string
   consolidatedBy?: Prisma.StringNullableFilter<"StudentGradeRecord"> | string | null
   consolidatedAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
+  lastEvaluatedAt?: Prisma.DateTimeNullableFilter<"StudentGradeRecord"> | Date | string | null
+  lastEvaluationBy?: Prisma.StringNullableFilter<"StudentGradeRecord"> | string | null
+  lastEvaluationDiffs?: Prisma.JsonNullableFilter<"StudentGradeRecord">
   createdAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
   group?: Prisma.XOR<Prisma.EnglishGroupScalarRelationFilter, Prisma.EnglishGroupWhereInput>
@@ -445,9 +477,13 @@ export type StudentGradeRecordOrderByWithAggregationInput = {
   progressPct?: Prisma.SortOrder
   riskStatus?: Prisma.SortOrder
   aiBreakdown?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiAudit?: Prisma.SortOrderInput | Prisma.SortOrder
   source?: Prisma.SortOrder
   consolidatedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   consolidatedAt?: Prisma.SortOrder
+  lastEvaluatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastEvaluationBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastEvaluationDiffs?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StudentGradeRecordCountOrderByAggregateInput
@@ -477,9 +513,13 @@ export type StudentGradeRecordScalarWhereWithAggregatesInput = {
   progressPct?: Prisma.IntWithAggregatesFilter<"StudentGradeRecord"> | number
   riskStatus?: Prisma.StringWithAggregatesFilter<"StudentGradeRecord"> | string
   aiBreakdown?: Prisma.JsonNullableWithAggregatesFilter<"StudentGradeRecord">
+  aiAudit?: Prisma.JsonNullableWithAggregatesFilter<"StudentGradeRecord">
   source?: Prisma.StringWithAggregatesFilter<"StudentGradeRecord"> | string
   consolidatedBy?: Prisma.StringNullableWithAggregatesFilter<"StudentGradeRecord"> | string | null
   consolidatedAt?: Prisma.DateTimeWithAggregatesFilter<"StudentGradeRecord"> | Date | string
+  lastEvaluatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"StudentGradeRecord"> | Date | string | null
+  lastEvaluationBy?: Prisma.StringNullableWithAggregatesFilter<"StudentGradeRecord"> | string | null
+  lastEvaluationDiffs?: Prisma.JsonNullableWithAggregatesFilter<"StudentGradeRecord">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"StudentGradeRecord"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"StudentGradeRecord"> | Date | string
 }
@@ -499,9 +539,13 @@ export type StudentGradeRecordCreateInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.EnglishGroupCreateNestedOneWithoutGradeRecordsInput
@@ -525,9 +569,13 @@ export type StudentGradeRecordUncheckedCreateInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -547,9 +595,13 @@ export type StudentGradeRecordUpdateInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.EnglishGroupUpdateOneRequiredWithoutGradeRecordsNestedInput
@@ -573,9 +625,13 @@ export type StudentGradeRecordUncheckedUpdateInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -597,9 +653,13 @@ export type StudentGradeRecordCreateManyInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -619,9 +679,13 @@ export type StudentGradeRecordUpdateManyMutationInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -643,9 +707,13 @@ export type StudentGradeRecordUncheckedUpdateManyInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -683,9 +751,13 @@ export type StudentGradeRecordCountOrderByAggregateInput = {
   progressPct?: Prisma.SortOrder
   riskStatus?: Prisma.SortOrder
   aiBreakdown?: Prisma.SortOrder
+  aiAudit?: Prisma.SortOrder
   source?: Prisma.SortOrder
   consolidatedBy?: Prisma.SortOrder
   consolidatedAt?: Prisma.SortOrder
+  lastEvaluatedAt?: Prisma.SortOrder
+  lastEvaluationBy?: Prisma.SortOrder
+  lastEvaluationDiffs?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -720,6 +792,8 @@ export type StudentGradeRecordMaxOrderByAggregateInput = {
   source?: Prisma.SortOrder
   consolidatedBy?: Prisma.SortOrder
   consolidatedAt?: Prisma.SortOrder
+  lastEvaluatedAt?: Prisma.SortOrder
+  lastEvaluationBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -743,6 +817,8 @@ export type StudentGradeRecordMinOrderByAggregateInput = {
   source?: Prisma.SortOrder
   consolidatedBy?: Prisma.SortOrder
   consolidatedAt?: Prisma.SortOrder
+  lastEvaluatedAt?: Prisma.SortOrder
+  lastEvaluationBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -857,9 +933,13 @@ export type StudentGradeRecordCreateWithoutUserInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   group: Prisma.EnglishGroupCreateNestedOneWithoutGradeRecordsInput
@@ -881,9 +961,13 @@ export type StudentGradeRecordUncheckedCreateWithoutUserInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -934,9 +1018,13 @@ export type StudentGradeRecordScalarWhereInput = {
   progressPct?: Prisma.IntFilter<"StudentGradeRecord"> | number
   riskStatus?: Prisma.StringFilter<"StudentGradeRecord"> | string
   aiBreakdown?: Prisma.JsonNullableFilter<"StudentGradeRecord">
+  aiAudit?: Prisma.JsonNullableFilter<"StudentGradeRecord">
   source?: Prisma.StringFilter<"StudentGradeRecord"> | string
   consolidatedBy?: Prisma.StringNullableFilter<"StudentGradeRecord"> | string | null
   consolidatedAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
+  lastEvaluatedAt?: Prisma.DateTimeNullableFilter<"StudentGradeRecord"> | Date | string | null
+  lastEvaluationBy?: Prisma.StringNullableFilter<"StudentGradeRecord"> | string | null
+  lastEvaluationDiffs?: Prisma.JsonNullableFilter<"StudentGradeRecord">
   createdAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"StudentGradeRecord"> | Date | string
 }
@@ -956,9 +1044,13 @@ export type StudentGradeRecordCreateWithoutGroupInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   user?: Prisma.UserCreateNestedOneWithoutGradeRecordsInput
@@ -980,9 +1072,13 @@ export type StudentGradeRecordUncheckedCreateWithoutGroupInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1029,9 +1125,13 @@ export type StudentGradeRecordCreateManyUserInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1051,9 +1151,13 @@ export type StudentGradeRecordUpdateWithoutUserInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   group?: Prisma.EnglishGroupUpdateOneRequiredWithoutGradeRecordsNestedInput
@@ -1075,9 +1179,13 @@ export type StudentGradeRecordUncheckedUpdateWithoutUserInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1098,9 +1206,13 @@ export type StudentGradeRecordUncheckedUpdateManyWithoutUserInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1121,9 +1233,13 @@ export type StudentGradeRecordCreateManyGroupInput = {
   progressPct?: number
   riskStatus?: string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: string
   consolidatedBy?: string | null
   consolidatedAt?: Date | string
+  lastEvaluatedAt?: Date | string | null
+  lastEvaluationBy?: string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1143,9 +1259,13 @@ export type StudentGradeRecordUpdateWithoutGroupInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneWithoutGradeRecordsNestedInput
@@ -1167,9 +1287,13 @@ export type StudentGradeRecordUncheckedUpdateWithoutGroupInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1190,9 +1314,13 @@ export type StudentGradeRecordUncheckedUpdateManyWithoutGroupInput = {
   progressPct?: Prisma.IntFieldUpdateOperationsInput | number
   riskStatus?: Prisma.StringFieldUpdateOperationsInput | string
   aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   source?: Prisma.StringFieldUpdateOperationsInput | string
   consolidatedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consolidatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastEvaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastEvaluationBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastEvaluationDiffs?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1216,9 +1344,13 @@ export type StudentGradeRecordSelect<ExtArgs extends runtime.Types.Extensions.In
   progressPct?: boolean
   riskStatus?: boolean
   aiBreakdown?: boolean
+  aiAudit?: boolean
   source?: boolean
   consolidatedBy?: boolean
   consolidatedAt?: boolean
+  lastEvaluatedAt?: boolean
+  lastEvaluationBy?: boolean
+  lastEvaluationDiffs?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   group?: boolean | Prisma.EnglishGroupDefaultArgs<ExtArgs>
@@ -1242,9 +1374,13 @@ export type StudentGradeRecordSelectCreateManyAndReturn<ExtArgs extends runtime.
   progressPct?: boolean
   riskStatus?: boolean
   aiBreakdown?: boolean
+  aiAudit?: boolean
   source?: boolean
   consolidatedBy?: boolean
   consolidatedAt?: boolean
+  lastEvaluatedAt?: boolean
+  lastEvaluationBy?: boolean
+  lastEvaluationDiffs?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   group?: boolean | Prisma.EnglishGroupDefaultArgs<ExtArgs>
@@ -1268,9 +1404,13 @@ export type StudentGradeRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.
   progressPct?: boolean
   riskStatus?: boolean
   aiBreakdown?: boolean
+  aiAudit?: boolean
   source?: boolean
   consolidatedBy?: boolean
   consolidatedAt?: boolean
+  lastEvaluatedAt?: boolean
+  lastEvaluationBy?: boolean
+  lastEvaluationDiffs?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   group?: boolean | Prisma.EnglishGroupDefaultArgs<ExtArgs>
@@ -1294,14 +1434,18 @@ export type StudentGradeRecordSelectScalar = {
   progressPct?: boolean
   riskStatus?: boolean
   aiBreakdown?: boolean
+  aiAudit?: boolean
   source?: boolean
   consolidatedBy?: boolean
   consolidatedAt?: boolean
+  lastEvaluatedAt?: boolean
+  lastEvaluationBy?: boolean
+  lastEvaluationDiffs?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StudentGradeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "studentUserId" | "studentEmail" | "studentName" | "period" | "speaking" | "listening" | "reading" | "writing" | "grammar" | "finalScore" | "attendancePct" | "progressPct" | "riskStatus" | "aiBreakdown" | "source" | "consolidatedBy" | "consolidatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["studentGradeRecord"]>
+export type StudentGradeRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "groupId" | "studentUserId" | "studentEmail" | "studentName" | "period" | "speaking" | "listening" | "reading" | "writing" | "grammar" | "finalScore" | "attendancePct" | "progressPct" | "riskStatus" | "aiBreakdown" | "aiAudit" | "source" | "consolidatedBy" | "consolidatedAt" | "lastEvaluatedAt" | "lastEvaluationBy" | "lastEvaluationDiffs" | "createdAt" | "updatedAt", ExtArgs["result"]["studentGradeRecord"]>
 export type StudentGradeRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.EnglishGroupDefaultArgs<ExtArgs>
   user?: boolean | Prisma.StudentGradeRecord$userArgs<ExtArgs>
@@ -1338,9 +1482,13 @@ export type $StudentGradeRecordPayload<ExtArgs extends runtime.Types.Extensions.
     progressPct: number
     riskStatus: string
     aiBreakdown: runtime.JsonValue | null
+    aiAudit: runtime.JsonValue | null
     source: string
     consolidatedBy: string | null
     consolidatedAt: Date
+    lastEvaluatedAt: Date | null
+    lastEvaluationBy: string | null
+    lastEvaluationDiffs: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["studentGradeRecord"]>
@@ -1784,9 +1932,13 @@ export interface StudentGradeRecordFieldRefs {
   readonly progressPct: Prisma.FieldRef<"StudentGradeRecord", 'Int'>
   readonly riskStatus: Prisma.FieldRef<"StudentGradeRecord", 'String'>
   readonly aiBreakdown: Prisma.FieldRef<"StudentGradeRecord", 'Json'>
+  readonly aiAudit: Prisma.FieldRef<"StudentGradeRecord", 'Json'>
   readonly source: Prisma.FieldRef<"StudentGradeRecord", 'String'>
   readonly consolidatedBy: Prisma.FieldRef<"StudentGradeRecord", 'String'>
   readonly consolidatedAt: Prisma.FieldRef<"StudentGradeRecord", 'DateTime'>
+  readonly lastEvaluatedAt: Prisma.FieldRef<"StudentGradeRecord", 'DateTime'>
+  readonly lastEvaluationBy: Prisma.FieldRef<"StudentGradeRecord", 'String'>
+  readonly lastEvaluationDiffs: Prisma.FieldRef<"StudentGradeRecord", 'Json'>
   readonly createdAt: Prisma.FieldRef<"StudentGradeRecord", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"StudentGradeRecord", 'DateTime'>
 }

@@ -29,11 +29,13 @@ export type AggregateExamResult = {
 export type ExamResultAvgAggregateOutputType = {
   score: number | null
   percentage: number | null
+  aiScore: number | null
 }
 
 export type ExamResultSumAggregateOutputType = {
   score: number | null
   percentage: number | null
+  aiScore: number | null
 }
 
 export type ExamResultMinAggregateOutputType = {
@@ -44,6 +46,9 @@ export type ExamResultMinAggregateOutputType = {
   percentage: number | null
   passed: boolean | null
   completedAt: Date | null
+  aiScore: number | null
+  showResultsToStudents: boolean | null
+  evaluatedAt: Date | null
 }
 
 export type ExamResultMaxAggregateOutputType = {
@@ -54,6 +59,9 @@ export type ExamResultMaxAggregateOutputType = {
   percentage: number | null
   passed: boolean | null
   completedAt: Date | null
+  aiScore: number | null
+  showResultsToStudents: boolean | null
+  evaluatedAt: Date | null
 }
 
 export type ExamResultCountAggregateOutputType = {
@@ -64,6 +72,11 @@ export type ExamResultCountAggregateOutputType = {
   percentage: number
   passed: number
   completedAt: number
+  aiScore: number
+  aiAudit: number
+  aiBreakdown: number
+  showResultsToStudents: number
+  evaluatedAt: number
   _all: number
 }
 
@@ -71,11 +84,13 @@ export type ExamResultCountAggregateOutputType = {
 export type ExamResultAvgAggregateInputType = {
   score?: true
   percentage?: true
+  aiScore?: true
 }
 
 export type ExamResultSumAggregateInputType = {
   score?: true
   percentage?: true
+  aiScore?: true
 }
 
 export type ExamResultMinAggregateInputType = {
@@ -86,6 +101,9 @@ export type ExamResultMinAggregateInputType = {
   percentage?: true
   passed?: true
   completedAt?: true
+  aiScore?: true
+  showResultsToStudents?: true
+  evaluatedAt?: true
 }
 
 export type ExamResultMaxAggregateInputType = {
@@ -96,6 +114,9 @@ export type ExamResultMaxAggregateInputType = {
   percentage?: true
   passed?: true
   completedAt?: true
+  aiScore?: true
+  showResultsToStudents?: true
+  evaluatedAt?: true
 }
 
 export type ExamResultCountAggregateInputType = {
@@ -106,6 +127,11 @@ export type ExamResultCountAggregateInputType = {
   percentage?: true
   passed?: true
   completedAt?: true
+  aiScore?: true
+  aiAudit?: true
+  aiBreakdown?: true
+  showResultsToStudents?: true
+  evaluatedAt?: true
   _all?: true
 }
 
@@ -203,6 +229,11 @@ export type ExamResultGroupByOutputType = {
   percentage: number
   passed: boolean
   completedAt: Date
+  aiScore: number | null
+  aiAudit: runtime.JsonValue | null
+  aiBreakdown: runtime.JsonValue | null
+  showResultsToStudents: boolean
+  evaluatedAt: Date | null
   _count: ExamResultCountAggregateOutputType | null
   _avg: ExamResultAvgAggregateOutputType | null
   _sum: ExamResultSumAggregateOutputType | null
@@ -236,6 +267,11 @@ export type ExamResultWhereInput = {
   percentage?: Prisma.FloatFilter<"ExamResult"> | number
   passed?: Prisma.BoolFilter<"ExamResult"> | boolean
   completedAt?: Prisma.DateTimeFilter<"ExamResult"> | Date | string
+  aiScore?: Prisma.FloatNullableFilter<"ExamResult"> | number | null
+  aiAudit?: Prisma.JsonNullableFilter<"ExamResult">
+  aiBreakdown?: Prisma.JsonNullableFilter<"ExamResult">
+  showResultsToStudents?: Prisma.BoolFilter<"ExamResult"> | boolean
+  evaluatedAt?: Prisma.DateTimeNullableFilter<"ExamResult"> | Date | string | null
   exam?: Prisma.XOR<Prisma.ExamScalarRelationFilter, Prisma.ExamWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -248,6 +284,11 @@ export type ExamResultOrderByWithRelationInput = {
   percentage?: Prisma.SortOrder
   passed?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  aiScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiAudit?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiBreakdown?: Prisma.SortOrderInput | Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  evaluatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   exam?: Prisma.ExamOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -264,6 +305,11 @@ export type ExamResultWhereUniqueInput = Prisma.AtLeast<{
   percentage?: Prisma.FloatFilter<"ExamResult"> | number
   passed?: Prisma.BoolFilter<"ExamResult"> | boolean
   completedAt?: Prisma.DateTimeFilter<"ExamResult"> | Date | string
+  aiScore?: Prisma.FloatNullableFilter<"ExamResult"> | number | null
+  aiAudit?: Prisma.JsonNullableFilter<"ExamResult">
+  aiBreakdown?: Prisma.JsonNullableFilter<"ExamResult">
+  showResultsToStudents?: Prisma.BoolFilter<"ExamResult"> | boolean
+  evaluatedAt?: Prisma.DateTimeNullableFilter<"ExamResult"> | Date | string | null
   exam?: Prisma.XOR<Prisma.ExamScalarRelationFilter, Prisma.ExamWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id" | "userId_examId">
@@ -276,6 +322,11 @@ export type ExamResultOrderByWithAggregationInput = {
   percentage?: Prisma.SortOrder
   passed?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  aiScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiAudit?: Prisma.SortOrderInput | Prisma.SortOrder
+  aiBreakdown?: Prisma.SortOrderInput | Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  evaluatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ExamResultCountOrderByAggregateInput
   _avg?: Prisma.ExamResultAvgOrderByAggregateInput
   _max?: Prisma.ExamResultMaxOrderByAggregateInput
@@ -294,6 +345,11 @@ export type ExamResultScalarWhereWithAggregatesInput = {
   percentage?: Prisma.FloatWithAggregatesFilter<"ExamResult"> | number
   passed?: Prisma.BoolWithAggregatesFilter<"ExamResult"> | boolean
   completedAt?: Prisma.DateTimeWithAggregatesFilter<"ExamResult"> | Date | string
+  aiScore?: Prisma.FloatNullableWithAggregatesFilter<"ExamResult"> | number | null
+  aiAudit?: Prisma.JsonNullableWithAggregatesFilter<"ExamResult">
+  aiBreakdown?: Prisma.JsonNullableWithAggregatesFilter<"ExamResult">
+  showResultsToStudents?: Prisma.BoolWithAggregatesFilter<"ExamResult"> | boolean
+  evaluatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ExamResult"> | Date | string | null
 }
 
 export type ExamResultCreateInput = {
@@ -302,6 +358,11 @@ export type ExamResultCreateInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
   exam: Prisma.ExamCreateNestedOneWithoutResultsInput
   user: Prisma.UserCreateNestedOneWithoutExamResultsInput
 }
@@ -314,6 +375,11 @@ export type ExamResultUncheckedCreateInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
 }
 
 export type ExamResultUpdateInput = {
@@ -322,6 +388,11 @@ export type ExamResultUpdateInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exam?: Prisma.ExamUpdateOneRequiredWithoutResultsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutExamResultsNestedInput
 }
@@ -334,6 +405,11 @@ export type ExamResultUncheckedUpdateInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExamResultCreateManyInput = {
@@ -344,6 +420,11 @@ export type ExamResultCreateManyInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
 }
 
 export type ExamResultUpdateManyMutationInput = {
@@ -352,6 +433,11 @@ export type ExamResultUpdateManyMutationInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExamResultUncheckedUpdateManyInput = {
@@ -362,6 +448,11 @@ export type ExamResultUncheckedUpdateManyInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExamResultListRelationFilter = {
@@ -387,11 +478,17 @@ export type ExamResultCountOrderByAggregateInput = {
   percentage?: Prisma.SortOrder
   passed?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  aiScore?: Prisma.SortOrder
+  aiAudit?: Prisma.SortOrder
+  aiBreakdown?: Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  evaluatedAt?: Prisma.SortOrder
 }
 
 export type ExamResultAvgOrderByAggregateInput = {
   score?: Prisma.SortOrder
   percentage?: Prisma.SortOrder
+  aiScore?: Prisma.SortOrder
 }
 
 export type ExamResultMaxOrderByAggregateInput = {
@@ -402,6 +499,9 @@ export type ExamResultMaxOrderByAggregateInput = {
   percentage?: Prisma.SortOrder
   passed?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  aiScore?: Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  evaluatedAt?: Prisma.SortOrder
 }
 
 export type ExamResultMinOrderByAggregateInput = {
@@ -412,11 +512,15 @@ export type ExamResultMinOrderByAggregateInput = {
   percentage?: Prisma.SortOrder
   passed?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
+  aiScore?: Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  evaluatedAt?: Prisma.SortOrder
 }
 
 export type ExamResultSumOrderByAggregateInput = {
   score?: Prisma.SortOrder
   percentage?: Prisma.SortOrder
+  aiScore?: Prisma.SortOrder
 }
 
 export type ExamResultCreateNestedManyWithoutUserInput = {
@@ -509,6 +613,11 @@ export type ExamResultCreateWithoutUserInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
   exam: Prisma.ExamCreateNestedOneWithoutResultsInput
 }
 
@@ -519,6 +628,11 @@ export type ExamResultUncheckedCreateWithoutUserInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
 }
 
 export type ExamResultCreateOrConnectWithoutUserInput = {
@@ -558,6 +672,11 @@ export type ExamResultScalarWhereInput = {
   percentage?: Prisma.FloatFilter<"ExamResult"> | number
   passed?: Prisma.BoolFilter<"ExamResult"> | boolean
   completedAt?: Prisma.DateTimeFilter<"ExamResult"> | Date | string
+  aiScore?: Prisma.FloatNullableFilter<"ExamResult"> | number | null
+  aiAudit?: Prisma.JsonNullableFilter<"ExamResult">
+  aiBreakdown?: Prisma.JsonNullableFilter<"ExamResult">
+  showResultsToStudents?: Prisma.BoolFilter<"ExamResult"> | boolean
+  evaluatedAt?: Prisma.DateTimeNullableFilter<"ExamResult"> | Date | string | null
 }
 
 export type ExamResultCreateWithoutExamInput = {
@@ -566,6 +685,11 @@ export type ExamResultCreateWithoutExamInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutExamResultsInput
 }
 
@@ -576,6 +700,11 @@ export type ExamResultUncheckedCreateWithoutExamInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
 }
 
 export type ExamResultCreateOrConnectWithoutExamInput = {
@@ -611,6 +740,11 @@ export type ExamResultCreateManyUserInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
 }
 
 export type ExamResultUpdateWithoutUserInput = {
@@ -619,6 +753,11 @@ export type ExamResultUpdateWithoutUserInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   exam?: Prisma.ExamUpdateOneRequiredWithoutResultsNestedInput
 }
 
@@ -629,6 +768,11 @@ export type ExamResultUncheckedUpdateWithoutUserInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExamResultUncheckedUpdateManyWithoutUserInput = {
@@ -638,6 +782,11 @@ export type ExamResultUncheckedUpdateManyWithoutUserInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExamResultCreateManyExamInput = {
@@ -647,6 +796,11 @@ export type ExamResultCreateManyExamInput = {
   percentage: number
   passed: boolean
   completedAt?: Date | string
+  aiScore?: number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: boolean
+  evaluatedAt?: Date | string | null
 }
 
 export type ExamResultUpdateWithoutExamInput = {
@@ -655,6 +809,11 @@ export type ExamResultUpdateWithoutExamInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutExamResultsNestedInput
 }
 
@@ -665,6 +824,11 @@ export type ExamResultUncheckedUpdateWithoutExamInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ExamResultUncheckedUpdateManyWithoutExamInput = {
@@ -674,6 +838,11 @@ export type ExamResultUncheckedUpdateManyWithoutExamInput = {
   percentage?: Prisma.FloatFieldUpdateOperationsInput | number
   passed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   completedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  aiScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  aiAudit?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  aiBreakdown?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  evaluatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -686,6 +855,11 @@ export type ExamResultSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   percentage?: boolean
   passed?: boolean
   completedAt?: boolean
+  aiScore?: boolean
+  aiAudit?: boolean
+  aiBreakdown?: boolean
+  showResultsToStudents?: boolean
+  evaluatedAt?: boolean
   exam?: boolean | Prisma.ExamDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["examResult"]>
@@ -698,6 +872,11 @@ export type ExamResultSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   percentage?: boolean
   passed?: boolean
   completedAt?: boolean
+  aiScore?: boolean
+  aiAudit?: boolean
+  aiBreakdown?: boolean
+  showResultsToStudents?: boolean
+  evaluatedAt?: boolean
   exam?: boolean | Prisma.ExamDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["examResult"]>
@@ -710,6 +889,11 @@ export type ExamResultSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   percentage?: boolean
   passed?: boolean
   completedAt?: boolean
+  aiScore?: boolean
+  aiAudit?: boolean
+  aiBreakdown?: boolean
+  showResultsToStudents?: boolean
+  evaluatedAt?: boolean
   exam?: boolean | Prisma.ExamDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["examResult"]>
@@ -722,9 +906,14 @@ export type ExamResultSelectScalar = {
   percentage?: boolean
   passed?: boolean
   completedAt?: boolean
+  aiScore?: boolean
+  aiAudit?: boolean
+  aiBreakdown?: boolean
+  showResultsToStudents?: boolean
+  evaluatedAt?: boolean
 }
 
-export type ExamResultOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "examId" | "score" | "percentage" | "passed" | "completedAt", ExtArgs["result"]["examResult"]>
+export type ExamResultOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "examId" | "score" | "percentage" | "passed" | "completedAt" | "aiScore" | "aiAudit" | "aiBreakdown" | "showResultsToStudents" | "evaluatedAt", ExtArgs["result"]["examResult"]>
 export type ExamResultInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   exam?: boolean | Prisma.ExamDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -752,6 +941,11 @@ export type $ExamResultPayload<ExtArgs extends runtime.Types.Extensions.Internal
     percentage: number
     passed: boolean
     completedAt: Date
+    aiScore: number | null
+    aiAudit: runtime.JsonValue | null
+    aiBreakdown: runtime.JsonValue | null
+    showResultsToStudents: boolean
+    evaluatedAt: Date | null
   }, ExtArgs["result"]["examResult"]>
   composites: {}
 }
@@ -1184,6 +1378,11 @@ export interface ExamResultFieldRefs {
   readonly percentage: Prisma.FieldRef<"ExamResult", 'Float'>
   readonly passed: Prisma.FieldRef<"ExamResult", 'Boolean'>
   readonly completedAt: Prisma.FieldRef<"ExamResult", 'DateTime'>
+  readonly aiScore: Prisma.FieldRef<"ExamResult", 'Float'>
+  readonly aiAudit: Prisma.FieldRef<"ExamResult", 'Json'>
+  readonly aiBreakdown: Prisma.FieldRef<"ExamResult", 'Json'>
+  readonly showResultsToStudents: Prisma.FieldRef<"ExamResult", 'Boolean'>
+  readonly evaluatedAt: Prisma.FieldRef<"ExamResult", 'DateTime'>
 }
     
 

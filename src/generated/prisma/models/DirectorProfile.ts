@@ -144,6 +144,7 @@ export type DirectorProfileCountAggregateOutputType = {
   turnoDistancia: number
   modalidad: number
   semestres: number
+  academicScheduleConfig: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -268,6 +269,7 @@ export type DirectorProfileCountAggregateInputType = {
   turnoDistancia?: true
   modalidad?: true
   semestres?: true
+  academicScheduleConfig?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -393,6 +395,7 @@ export type DirectorProfileGroupByOutputType = {
   turnoDistancia: boolean
   modalidad: string | null
   semestres: string | null
+  academicScheduleConfig: runtime.JsonValue | null
   createdAt: Date
   updatedAt: Date
   _count: DirectorProfileCountAggregateOutputType | null
@@ -454,6 +457,7 @@ export type DirectorProfileWhereInput = {
   turnoDistancia?: Prisma.BoolFilter<"DirectorProfile"> | boolean
   modalidad?: Prisma.StringNullableFilter<"DirectorProfile"> | string | null
   semestres?: Prisma.StringNullableFilter<"DirectorProfile"> | string | null
+  academicScheduleConfig?: Prisma.JsonNullableFilter<"DirectorProfile">
   createdAt?: Prisma.DateTimeFilter<"DirectorProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DirectorProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -493,6 +497,7 @@ export type DirectorProfileOrderByWithRelationInput = {
   turnoDistancia?: Prisma.SortOrder
   modalidad?: Prisma.SortOrderInput | Prisma.SortOrder
   semestres?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicScheduleConfig?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -535,6 +540,7 @@ export type DirectorProfileWhereUniqueInput = Prisma.AtLeast<{
   turnoDistancia?: Prisma.BoolFilter<"DirectorProfile"> | boolean
   modalidad?: Prisma.StringNullableFilter<"DirectorProfile"> | string | null
   semestres?: Prisma.StringNullableFilter<"DirectorProfile"> | string | null
+  academicScheduleConfig?: Prisma.JsonNullableFilter<"DirectorProfile">
   createdAt?: Prisma.DateTimeFilter<"DirectorProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DirectorProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -574,6 +580,7 @@ export type DirectorProfileOrderByWithAggregationInput = {
   turnoDistancia?: Prisma.SortOrder
   modalidad?: Prisma.SortOrderInput | Prisma.SortOrder
   semestres?: Prisma.SortOrderInput | Prisma.SortOrder
+  academicScheduleConfig?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DirectorProfileCountOrderByAggregateInput
@@ -620,6 +627,7 @@ export type DirectorProfileScalarWhereWithAggregatesInput = {
   turnoDistancia?: Prisma.BoolWithAggregatesFilter<"DirectorProfile"> | boolean
   modalidad?: Prisma.StringNullableWithAggregatesFilter<"DirectorProfile"> | string | null
   semestres?: Prisma.StringNullableWithAggregatesFilter<"DirectorProfile"> | string | null
+  academicScheduleConfig?: Prisma.JsonNullableWithAggregatesFilter<"DirectorProfile">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DirectorProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DirectorProfile"> | Date | string
 }
@@ -657,6 +665,7 @@ export type DirectorProfileCreateInput = {
   turnoDistancia?: boolean
   modalidad?: string | null
   semestres?: string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDirectorProfileInput
@@ -696,6 +705,7 @@ export type DirectorProfileUncheckedCreateInput = {
   turnoDistancia?: boolean
   modalidad?: string | null
   semestres?: string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -733,6 +743,7 @@ export type DirectorProfileUpdateInput = {
   turnoDistancia?: Prisma.BoolFieldUpdateOperationsInput | boolean
   modalidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   semestres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDirectorProfileNestedInput
@@ -772,6 +783,7 @@ export type DirectorProfileUncheckedUpdateInput = {
   turnoDistancia?: Prisma.BoolFieldUpdateOperationsInput | boolean
   modalidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   semestres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -810,6 +822,7 @@ export type DirectorProfileCreateManyInput = {
   turnoDistancia?: boolean
   modalidad?: string | null
   semestres?: string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -847,6 +860,7 @@ export type DirectorProfileUpdateManyMutationInput = {
   turnoDistancia?: Prisma.BoolFieldUpdateOperationsInput | boolean
   modalidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   semestres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -885,6 +899,7 @@ export type DirectorProfileUncheckedUpdateManyInput = {
   turnoDistancia?: Prisma.BoolFieldUpdateOperationsInput | boolean
   modalidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   semestres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -928,6 +943,7 @@ export type DirectorProfileCountOrderByAggregateInput = {
   turnoDistancia?: Prisma.SortOrder
   modalidad?: Prisma.SortOrder
   semestres?: Prisma.SortOrder
+  academicScheduleConfig?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1081,6 +1097,7 @@ export type DirectorProfileCreateWithoutUserInput = {
   turnoDistancia?: boolean
   modalidad?: string | null
   semestres?: string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1118,6 +1135,7 @@ export type DirectorProfileUncheckedCreateWithoutUserInput = {
   turnoDistancia?: boolean
   modalidad?: string | null
   semestres?: string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1171,6 +1189,7 @@ export type DirectorProfileUpdateWithoutUserInput = {
   turnoDistancia?: Prisma.BoolFieldUpdateOperationsInput | boolean
   modalidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   semestres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1208,6 +1227,7 @@ export type DirectorProfileUncheckedUpdateWithoutUserInput = {
   turnoDistancia?: Prisma.BoolFieldUpdateOperationsInput | boolean
   modalidad?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   semestres?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  academicScheduleConfig?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1248,6 +1268,7 @@ export type DirectorProfileSelect<ExtArgs extends runtime.Types.Extensions.Inter
   turnoDistancia?: boolean
   modalidad?: boolean
   semestres?: boolean
+  academicScheduleConfig?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1287,6 +1308,7 @@ export type DirectorProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   turnoDistancia?: boolean
   modalidad?: boolean
   semestres?: boolean
+  academicScheduleConfig?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1326,6 +1348,7 @@ export type DirectorProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   turnoDistancia?: boolean
   modalidad?: boolean
   semestres?: boolean
+  academicScheduleConfig?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1365,11 +1388,12 @@ export type DirectorProfileSelectScalar = {
   turnoDistancia?: boolean
   modalidad?: boolean
   semestres?: boolean
+  academicScheduleConfig?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DirectorProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "phone" | "bio" | "curp" | "birthDate" | "degree" | "experienceYears" | "institutionName" | "institutionLogo" | "slogan" | "instPhone" | "address" | "instEmail" | "facebook" | "instagram" | "linkedin" | "institutionCode" | "institutionType" | "carrera1" | "carrera2" | "carrera3" | "carrera4" | "carrera5" | "carrera6" | "carrera7" | "turnoMatutino" | "turnoVespertino" | "turnoSemiEscolarizado" | "turnoSabatino" | "turnoDistancia" | "modalidad" | "semestres" | "createdAt" | "updatedAt", ExtArgs["result"]["directorProfile"]>
+export type DirectorProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "phone" | "bio" | "curp" | "birthDate" | "degree" | "experienceYears" | "institutionName" | "institutionLogo" | "slogan" | "instPhone" | "address" | "instEmail" | "facebook" | "instagram" | "linkedin" | "institutionCode" | "institutionType" | "carrera1" | "carrera2" | "carrera3" | "carrera4" | "carrera5" | "carrera6" | "carrera7" | "turnoMatutino" | "turnoVespertino" | "turnoSemiEscolarizado" | "turnoSabatino" | "turnoDistancia" | "modalidad" | "semestres" | "academicScheduleConfig" | "createdAt" | "updatedAt", ExtArgs["result"]["directorProfile"]>
 export type DirectorProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1419,6 +1443,7 @@ export type $DirectorProfilePayload<ExtArgs extends runtime.Types.Extensions.Int
     turnoDistancia: boolean
     modalidad: string | null
     semestres: string | null
+    academicScheduleConfig: runtime.JsonValue | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["directorProfile"]>
@@ -1878,6 +1903,7 @@ export interface DirectorProfileFieldRefs {
   readonly turnoDistancia: Prisma.FieldRef<"DirectorProfile", 'Boolean'>
   readonly modalidad: Prisma.FieldRef<"DirectorProfile", 'String'>
   readonly semestres: Prisma.FieldRef<"DirectorProfile", 'String'>
+  readonly academicScheduleConfig: Prisma.FieldRef<"DirectorProfile", 'Json'>
   readonly createdAt: Prisma.FieldRef<"DirectorProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DirectorProfile", 'DateTime'>
 }

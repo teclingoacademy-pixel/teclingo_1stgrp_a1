@@ -7,6 +7,7 @@ import helmet from "helmet";
 import cors from "cors";
 import crypto from "crypto";
 import contentRoutes from "./server/routes/contentRoutes";
+import planeacionRoutes from "./server/routes/planeacionRoutes";
 import aiRoutes from "./server/routes/aiRoutes";
 import toolRoutes from "./server/routes/toolRoutes";
 import presentationRoutes from "./server/routes/presentationRoutes";
@@ -19,6 +20,7 @@ import { bearerToken, createSessionToken, isSuperAdminEmail, verifySessionToken 
 import { OAuth2Client } from "google-auth-library";
 import { prisma } from './src/lib/prisma';
 import { callOllama, OLLAMA_MODEL } from './server/routes/ollamaClient';
+import { callGroq } from './server/routes/groqClient';
 const app = express();
 
 /**
@@ -109,6 +111,7 @@ app.use("/api", createPassRouter(prisma));
 
 // Routers de contenido pedagogico (Prisma -> Postgres) y Teacher Virtual (Ollama).
 app.use("/api", contentRoutes);
+app.use("/api", planeacionRoutes);
 app.use("/api", aiRoutes);
 // Herramientas de IA del alumno (AI Tutor, Grammar Fixer) con Ollama.
 // /api/tts vive mas abajo en este archivo usando edge-tts.
@@ -949,6 +952,9 @@ app.put("/api/director-profile/:email", async (req: Request, res: Response) => {
       turnoDistancia: data.turnoDistancia !== undefined ? (data.turnoDistancia === true || data.turnoDistancia === 'TRUE') : (existing?.turnoDistancia || false),
       modalidad: data.modalidad !== undefined ? (data.modalidad || null) : (existing?.modalidad || null),
       semestres: data.semestres !== undefined ? (data.semestres || null) : (existing?.semestres || null),
+      ...(data.academicScheduleConfig !== undefined
+        ? { academicScheduleConfig: data.academicScheduleConfig }
+        : {}),
     };
 
     let profile;
@@ -2051,7 +2057,10 @@ function generateCodeId(): string {
 // 15. Crear grupo de inglés (con múltiples sesiones)
 app.post("/api/english-groups", async (req: Request, res: Response) => {
   try {
-    const { email, nombre, grupo, nivel, carrera, turno, sesiones, capacidad } = req.body;
+    const {
+      email, nombre, grupo, nivel, carrera, turno, sesiones, capacidad,
+      room, recesoInicio, recesoFin, sesionesPorDia,
+    } = req.body;
     if (!email || !nombre) return res.status(400).json({ ok: false, error: "Faltan campos obligatorios" });
 
     const user = await prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
@@ -2075,6 +2084,10 @@ app.post("/api/english-groups", async (req: Request, res: Response) => {
         nivel: nivel || 'A1',
         carrera: carrera || null,
         turno: turno || null,
+        room: typeof room === 'string' && room.trim() ? room.trim() : null,
+        recesoInicio: typeof recesoInicio === 'string' && recesoInicio ? recesoInicio : null,
+        recesoFin: typeof recesoFin === 'string' && recesoFin ? recesoFin : null,
+        sesionesPorDia: [1, 2, 3].includes(Number(sesionesPorDia)) ? Number(sesionesPorDia) : null,
         capacidad: capacidad || 30,
         directorEmail: email.toLowerCase().trim(),
         institutionCode,
@@ -2478,6 +2491,10 @@ app.get("/api/english-groups/:email", async (req: Request, res: Response) => {
       nivel: g.nivel,
       carrera: g.carrera,
       turno: g.turno,
+      room: g.room,
+      recesoInicio: g.recesoInicio,
+      recesoFin: g.recesoFin,
+      sesionesPorDia: g.sesionesPorDia,
       docente_email: g.docenteEmail,
       director_email: g.directorEmail,
       capacidad: g.capacidad,
@@ -2555,6 +2572,10 @@ app.get("/api/english-groups-available", async (req: Request, res: Response) => 
       nivel: g.nivel,
       carrera: g.carrera,
       turno: g.turno,
+      room: g.room,
+      recesoInicio: g.recesoInicio,
+      recesoFin: g.recesoFin,
+      sesionesPorDia: g.sesionesPorDia,
       docente_email: g.docenteEmail,
       capacidad: g.capacidad,
       alumnos_inscritos: g.alumnosInscritos,
@@ -3800,12 +3821,29 @@ async function loadPlanningContext(weekNumber?: number) {
   const studyWeek = weeks.find((w) => w.weekNumber === targetWeek) || weeks[weeks.length - 1] || null;
   const mallas = await prisma.mallaWeek.findMany({ orderBy: { weekNumber: "asc" } });
   const mallaWeek = mallas.find((m) => m.weekNumber === (studyWeek?.weekNumber ?? targetWeek)) || null;
+
+  // ✅ NUEVO: Consultar lecciones del Libro Digital + textos + vocabulario + ejercicios + guion
+  const lessonIds = mallaWeek?.lessonIds || [];
+  const lessons = lessonIds.length
+    ? await prisma.lesson.findMany({
+        where: { id: { in: lessonIds } },
+        include: {
+          texts: true,
+          vocabulary: true,
+          exercises: { orderBy: { itemNumber: "asc" }, take: 20 },
+          teacherScript: true,
+        },
+        orderBy: { id: "asc" },
+      })
+    : [];
+
   return {
     level,
     weeks,
     suggestedWeek,
     studyWeek,
     mallaWeek,
+    lessons, // ✅ NUEVO: lecciones del Libro Digital
     semesterCode: level?.semester || "Semestre 01",
     moduleCode: mallas[0]?.levelCode || "S01",
   };
@@ -3813,7 +3851,50 @@ async function loadPlanningContext(weekNumber?: number) {
 
 function buildActivityPrompt(ctx: Awaited<ReturnType<typeof loadPlanningContext>>, notes?: string): string {
   const w = ctx.studyWeek;
-  return `Agente Académico Teclingo. Semana ${w?.weekNumber ?? ctx.suggestedWeek}, ${ctx.semesterCode} (${ctx.level?.cefrTag || "A1.1"}), módulo ${ctx.moduleCode}. Tema: ${w?.ejeTematico || ctx.mallaWeek?.title || "N/A"}. Libro: ${w?.unidadLibro || "N/A"} ${w?.paginas || ""}. KPI: ${w?.kpi || "N/A"}. Confirma weekTheme y propón 3 tipos distintos de actividad (READING/WRITING/SPEAKING/LISTENING/PROJECT/EXAM) con título corto, value (5-20) y deliveryPercentage (100).${notes ? ` Notas: ${notes}.` : ""} Responde SOLO JSON: {"weekTheme":"...","activities":[{"type":"READING","title":"...","value":10,"deliveryPercentage":100}]}`;
+  const lessons = ctx.lessons || [];
+
+  // Construir bloque de lecciones del Libro Digital
+  const lessonsBlock = lessons.map((l) => {
+    const texts = l.texts?.map((t) => `  - Texto: ${t.title} | ${(t.content || "").slice(0, 300)}`).join("\n") || "";
+    const vocab = l.vocabulary?.map((v) => `  - Vocab: ${v.term} = ${v.translation} (${v.type})`).join("\n") || "";
+    const exercises = l.exercises?.slice(0, 5).map((e) => `  - Ejercicio (${e.skill}): ${e.questionText} → ${e.correctAnswer}`).join("\n") || "";
+    const script = l.teacherScript ? `  - Guion: ${(l.teacherScript.content || "").slice(0, 400)}` : "";
+    return `• ${l.id}: ${l.title}
+  Tema: ${l.temaPrincipal || "N/A"}
+  Duración: ${l.duracionMin || 0} min | Sesión: ${l.sesion || "A"}
+${texts}
+${vocab}
+${exercises}
+${script}`;
+  }).join("\n\n");
+
+  return `Eres el Agente de Diseño Académico de Teclingo. Genera actividades académicas ALINEADAS AL LIBRO DIGITAL (no solo a la planeación).
+
+CONTEXTO DE LA SEMANA:
+- Semana: ${w?.weekNumber ?? ctx.suggestedWeek} (${w?.fechas || "N/A"})
+- Semestre: ${ctx.semesterCode} (${ctx.level?.cefrTag || "A1.1"})
+- Módulo: ${ctx.moduleCode}
+- Tema: ${w?.ejeTematico || ctx.mallaWeek?.title || "N/A"}
+- KPI: ${w?.kpi || "N/A"}
+- Libro: ${w?.unidadLibro || "Libro Digital Teclingo"} ${w?.paginas || ""}
+
+LECCIONES DEL LIBRO DIGITAL (FUENTE DE VERDAD):
+${lessonsBlock || "  (No hay lecciones vinculadas esta semana)"}
+
+INSTRUCCIONES:
+1. Basa TODA la propuesta en el contenido real de las lecciones anteriores (temas, textos, vocabulario, ejercicios, guion).
+2. Propón 3 tipos distintos de actividad (READING/WRITING/SPEAKING/LISTENING/PROJECT/EXAM) con título corto, value (5-20) y deliveryPercentage (100).
+3. Para cada actividad, genera contenido DETALLADO:
+   - Si es EXAM: 10 preguntas con opciones (A/B/C/D) y respuesta correcta.
+   - Si es READING: texto y 5 preguntas de comprensión.
+   - Si es SPEAKING: instrucciones y rúbrica.
+   - Si es PROJECT: instrucciones y entregables.
+   - Si es WRITING/LISTENING: instrucciones y criterios.
+4. Usa el vocabulario y las estructuras gramaticales de las lecciones.
+${notes ? `5. Notas del docente: ${notes}.` : ""}
+
+RESPONDE SOLO JSON VÁLIDO:
+{"weekTheme":"...","activities":[{"type":"EXAM","title":"...","value":10,"deliveryPercentage":100,"content":{"questions":[{"question":"...","options":["A","B","C","D"],"correctAnswer":"A"}]}}]}`;
 }
 
 function expandActivityFromPlanning(a: any, ctx: Awaited<ReturnType<typeof loadPlanningContext>>, fallbackDue: string) {
@@ -3975,12 +4056,12 @@ app.post("/api/tasks/generate", async (req: Request, res: Response) => {
     let usedFallback = false;
     let aiResponse = "";
     try {
-      aiResponse = await callOllama(
+      aiResponse = await callGroq(
         [
           { role: "system", content: "Eres el Agente de Diseño Académico de Teclingo. Devuelve siempre únicamente JSON válido." },
           { role: "user", content: prompt },
         ],
-        { json: true, maxTokens: 200, numCtx: 1024, numThreads: 4, timeoutMs: 200_000, temperature: 0.3 }
+        { json: true, maxTokens: 4000, temperature: 0.3, timeoutMs: 60_000 }
       );
       result = parseOllamaActivities(aiResponse, ctx);
       if (!result.activities.length) throw new Error("sin actividades");
@@ -3999,7 +4080,7 @@ app.post("/api/tasks/generate", async (req: Request, res: Response) => {
       weekTheme: result.weekTheme,
       activities: result.activities,
       aiGenerated: !usedFallback,
-      aiModel: OLLAMA_MODEL,
+      aiModel: "openai/gpt-oss-120b",
       aiPrompt: prompt,
       aiResponse: aiResponse || JSON.stringify(result),
       warning: usedFallback ? "Ollama no respondió; se propuso actividad basada directamente en la planeación." : undefined,

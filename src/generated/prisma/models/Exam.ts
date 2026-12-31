@@ -53,6 +53,10 @@ export type ExamMinAggregateOutputType = {
   coverageTo: string | null
   description: string | null
   isPublished: boolean | null
+  examType: string | null
+  showResultsToStudents: boolean | null
+  weekId: string | null
+  scheduledAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -70,6 +74,10 @@ export type ExamMaxAggregateOutputType = {
   coverageTo: string | null
   description: string | null
   isPublished: boolean | null
+  examType: string | null
+  showResultsToStudents: boolean | null
+  weekId: string | null
+  scheduledAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -87,6 +95,10 @@ export type ExamCountAggregateOutputType = {
   coverageTo: number
   description: number
   isPublished: number
+  examType: number
+  showResultsToStudents: number
+  weekId: number
+  scheduledAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -120,6 +132,10 @@ export type ExamMinAggregateInputType = {
   coverageTo?: true
   description?: true
   isPublished?: true
+  examType?: true
+  showResultsToStudents?: true
+  weekId?: true
+  scheduledAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -137,6 +153,10 @@ export type ExamMaxAggregateInputType = {
   coverageTo?: true
   description?: true
   isPublished?: true
+  examType?: true
+  showResultsToStudents?: true
+  weekId?: true
+  scheduledAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -154,6 +174,10 @@ export type ExamCountAggregateInputType = {
   coverageTo?: true
   description?: true
   isPublished?: true
+  examType?: true
+  showResultsToStudents?: true
+  weekId?: true
+  scheduledAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -258,6 +282,10 @@ export type ExamGroupByOutputType = {
   coverageTo: string | null
   description: string | null
   isPublished: boolean
+  examType: string | null
+  showResultsToStudents: boolean
+  weekId: string | null
+  scheduledAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ExamCountAggregateOutputType | null
@@ -298,10 +326,15 @@ export type ExamWhereInput = {
   coverageTo?: Prisma.StringNullableFilter<"Exam"> | string | null
   description?: Prisma.StringNullableFilter<"Exam"> | string | null
   isPublished?: Prisma.BoolFilter<"Exam"> | boolean
+  examType?: Prisma.StringNullableFilter<"Exam"> | string | null
+  showResultsToStudents?: Prisma.BoolFilter<"Exam"> | boolean
+  weekId?: Prisma.StringNullableFilter<"Exam"> | string | null
+  scheduledAt?: Prisma.DateTimeNullableFilter<"Exam"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Exam"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Exam"> | Date | string
   questions?: Prisma.ExamQuestionListRelationFilter
   results?: Prisma.ExamResultListRelationFilter
+  week?: Prisma.XOR<Prisma.MallaWeekNullableScalarRelationFilter, Prisma.MallaWeekWhereInput> | null
 }
 
 export type ExamOrderByWithRelationInput = {
@@ -317,10 +350,15 @@ export type ExamOrderByWithRelationInput = {
   coverageTo?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  examType?: Prisma.SortOrderInput | Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  weekId?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   questions?: Prisma.ExamQuestionOrderByRelationAggregateInput
   results?: Prisma.ExamResultOrderByRelationAggregateInput
+  week?: Prisma.MallaWeekOrderByWithRelationInput
 }
 
 export type ExamWhereUniqueInput = Prisma.AtLeast<{
@@ -339,10 +377,15 @@ export type ExamWhereUniqueInput = Prisma.AtLeast<{
   coverageTo?: Prisma.StringNullableFilter<"Exam"> | string | null
   description?: Prisma.StringNullableFilter<"Exam"> | string | null
   isPublished?: Prisma.BoolFilter<"Exam"> | boolean
+  examType?: Prisma.StringNullableFilter<"Exam"> | string | null
+  showResultsToStudents?: Prisma.BoolFilter<"Exam"> | boolean
+  weekId?: Prisma.StringNullableFilter<"Exam"> | string | null
+  scheduledAt?: Prisma.DateTimeNullableFilter<"Exam"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Exam"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Exam"> | Date | string
   questions?: Prisma.ExamQuestionListRelationFilter
   results?: Prisma.ExamResultListRelationFilter
+  week?: Prisma.XOR<Prisma.MallaWeekNullableScalarRelationFilter, Prisma.MallaWeekWhereInput> | null
 }, "id" | "code">
 
 export type ExamOrderByWithAggregationInput = {
@@ -358,6 +401,10 @@ export type ExamOrderByWithAggregationInput = {
   coverageTo?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  examType?: Prisma.SortOrderInput | Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  weekId?: Prisma.SortOrderInput | Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ExamCountOrderByAggregateInput
@@ -383,6 +430,10 @@ export type ExamScalarWhereWithAggregatesInput = {
   coverageTo?: Prisma.StringNullableWithAggregatesFilter<"Exam"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"Exam"> | string | null
   isPublished?: Prisma.BoolWithAggregatesFilter<"Exam"> | boolean
+  examType?: Prisma.StringNullableWithAggregatesFilter<"Exam"> | string | null
+  showResultsToStudents?: Prisma.BoolWithAggregatesFilter<"Exam"> | boolean
+  weekId?: Prisma.StringNullableWithAggregatesFilter<"Exam"> | string | null
+  scheduledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Exam"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Exam"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Exam"> | Date | string
 }
@@ -400,10 +451,14 @@ export type ExamCreateInput = {
   coverageTo?: string | null
   description?: string | null
   isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  scheduledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   questions?: Prisma.ExamQuestionCreateNestedManyWithoutExamInput
   results?: Prisma.ExamResultCreateNestedManyWithoutExamInput
+  week?: Prisma.MallaWeekCreateNestedOneWithoutExamsInput
 }
 
 export type ExamUncheckedCreateInput = {
@@ -419,6 +474,10 @@ export type ExamUncheckedCreateInput = {
   coverageTo?: string | null
   description?: string | null
   isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  weekId?: string | null
+  scheduledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   questions?: Prisma.ExamQuestionUncheckedCreateNestedManyWithoutExamInput
@@ -438,10 +497,14 @@ export type ExamUpdateInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questions?: Prisma.ExamQuestionUpdateManyWithoutExamNestedInput
   results?: Prisma.ExamResultUpdateManyWithoutExamNestedInput
+  week?: Prisma.MallaWeekUpdateOneWithoutExamsNestedInput
 }
 
 export type ExamUncheckedUpdateInput = {
@@ -457,6 +520,10 @@ export type ExamUncheckedUpdateInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questions?: Prisma.ExamQuestionUncheckedUpdateManyWithoutExamNestedInput
@@ -476,6 +543,10 @@ export type ExamCreateManyInput = {
   coverageTo?: string | null
   description?: string | null
   isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  weekId?: string | null
+  scheduledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -493,6 +564,9 @@ export type ExamUpdateManyMutationInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -510,6 +584,10 @@ export type ExamUncheckedUpdateManyInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -527,6 +605,10 @@ export type ExamCountOrderByAggregateInput = {
   coverageTo?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  examType?: Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  weekId?: Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -551,6 +633,10 @@ export type ExamMaxOrderByAggregateInput = {
   coverageTo?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  examType?: Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  weekId?: Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -568,6 +654,10 @@ export type ExamMinOrderByAggregateInput = {
   coverageTo?: Prisma.SortOrder
   description?: Prisma.SortOrder
   isPublished?: Prisma.SortOrder
+  examType?: Prisma.SortOrder
+  showResultsToStudents?: Prisma.SortOrder
+  weekId?: Prisma.SortOrder
+  scheduledAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -582,6 +672,16 @@ export type ExamSumOrderByAggregateInput = {
 export type ExamScalarRelationFilter = {
   is?: Prisma.ExamWhereInput
   isNot?: Prisma.ExamWhereInput
+}
+
+export type ExamListRelationFilter = {
+  every?: Prisma.ExamWhereInput
+  some?: Prisma.ExamWhereInput
+  none?: Prisma.ExamWhereInput
+}
+
+export type ExamOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type EnumExamTypeFieldUpdateOperationsInput = {
@@ -624,6 +724,48 @@ export type ExamUpdateOneRequiredWithoutQuestionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ExamUpdateToOneWithWhereWithoutQuestionsInput, Prisma.ExamUpdateWithoutQuestionsInput>, Prisma.ExamUncheckedUpdateWithoutQuestionsInput>
 }
 
+export type ExamCreateNestedManyWithoutWeekInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutWeekInput, Prisma.ExamUncheckedCreateWithoutWeekInput> | Prisma.ExamCreateWithoutWeekInput[] | Prisma.ExamUncheckedCreateWithoutWeekInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutWeekInput | Prisma.ExamCreateOrConnectWithoutWeekInput[]
+  createMany?: Prisma.ExamCreateManyWeekInputEnvelope
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+}
+
+export type ExamUncheckedCreateNestedManyWithoutWeekInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutWeekInput, Prisma.ExamUncheckedCreateWithoutWeekInput> | Prisma.ExamCreateWithoutWeekInput[] | Prisma.ExamUncheckedCreateWithoutWeekInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutWeekInput | Prisma.ExamCreateOrConnectWithoutWeekInput[]
+  createMany?: Prisma.ExamCreateManyWeekInputEnvelope
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+}
+
+export type ExamUpdateManyWithoutWeekNestedInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutWeekInput, Prisma.ExamUncheckedCreateWithoutWeekInput> | Prisma.ExamCreateWithoutWeekInput[] | Prisma.ExamUncheckedCreateWithoutWeekInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutWeekInput | Prisma.ExamCreateOrConnectWithoutWeekInput[]
+  upsert?: Prisma.ExamUpsertWithWhereUniqueWithoutWeekInput | Prisma.ExamUpsertWithWhereUniqueWithoutWeekInput[]
+  createMany?: Prisma.ExamCreateManyWeekInputEnvelope
+  set?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  disconnect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  delete?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  update?: Prisma.ExamUpdateWithWhereUniqueWithoutWeekInput | Prisma.ExamUpdateWithWhereUniqueWithoutWeekInput[]
+  updateMany?: Prisma.ExamUpdateManyWithWhereWithoutWeekInput | Prisma.ExamUpdateManyWithWhereWithoutWeekInput[]
+  deleteMany?: Prisma.ExamScalarWhereInput | Prisma.ExamScalarWhereInput[]
+}
+
+export type ExamUncheckedUpdateManyWithoutWeekNestedInput = {
+  create?: Prisma.XOR<Prisma.ExamCreateWithoutWeekInput, Prisma.ExamUncheckedCreateWithoutWeekInput> | Prisma.ExamCreateWithoutWeekInput[] | Prisma.ExamUncheckedCreateWithoutWeekInput[]
+  connectOrCreate?: Prisma.ExamCreateOrConnectWithoutWeekInput | Prisma.ExamCreateOrConnectWithoutWeekInput[]
+  upsert?: Prisma.ExamUpsertWithWhereUniqueWithoutWeekInput | Prisma.ExamUpsertWithWhereUniqueWithoutWeekInput[]
+  createMany?: Prisma.ExamCreateManyWeekInputEnvelope
+  set?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  disconnect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  delete?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  connect?: Prisma.ExamWhereUniqueInput | Prisma.ExamWhereUniqueInput[]
+  update?: Prisma.ExamUpdateWithWhereUniqueWithoutWeekInput | Prisma.ExamUpdateWithWhereUniqueWithoutWeekInput[]
+  updateMany?: Prisma.ExamUpdateManyWithWhereWithoutWeekInput | Prisma.ExamUpdateManyWithWhereWithoutWeekInput[]
+  deleteMany?: Prisma.ExamScalarWhereInput | Prisma.ExamScalarWhereInput[]
+}
+
 export type ExamCreateWithoutResultsInput = {
   id?: string
   code: string
@@ -637,9 +779,13 @@ export type ExamCreateWithoutResultsInput = {
   coverageTo?: string | null
   description?: string | null
   isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  scheduledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   questions?: Prisma.ExamQuestionCreateNestedManyWithoutExamInput
+  week?: Prisma.MallaWeekCreateNestedOneWithoutExamsInput
 }
 
 export type ExamUncheckedCreateWithoutResultsInput = {
@@ -655,6 +801,10 @@ export type ExamUncheckedCreateWithoutResultsInput = {
   coverageTo?: string | null
   description?: string | null
   isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  weekId?: string | null
+  scheduledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   questions?: Prisma.ExamQuestionUncheckedCreateNestedManyWithoutExamInput
@@ -689,9 +839,13 @@ export type ExamUpdateWithoutResultsInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questions?: Prisma.ExamQuestionUpdateManyWithoutExamNestedInput
+  week?: Prisma.MallaWeekUpdateOneWithoutExamsNestedInput
 }
 
 export type ExamUncheckedUpdateWithoutResultsInput = {
@@ -707,6 +861,10 @@ export type ExamUncheckedUpdateWithoutResultsInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   questions?: Prisma.ExamQuestionUncheckedUpdateManyWithoutExamNestedInput
@@ -725,9 +883,13 @@ export type ExamCreateWithoutQuestionsInput = {
   coverageTo?: string | null
   description?: string | null
   isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  scheduledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   results?: Prisma.ExamResultCreateNestedManyWithoutExamInput
+  week?: Prisma.MallaWeekCreateNestedOneWithoutExamsInput
 }
 
 export type ExamUncheckedCreateWithoutQuestionsInput = {
@@ -743,6 +905,10 @@ export type ExamUncheckedCreateWithoutQuestionsInput = {
   coverageTo?: string | null
   description?: string | null
   isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  weekId?: string | null
+  scheduledAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   results?: Prisma.ExamResultUncheckedCreateNestedManyWithoutExamInput
@@ -777,9 +943,13 @@ export type ExamUpdateWithoutQuestionsInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   results?: Prisma.ExamResultUpdateManyWithoutExamNestedInput
+  week?: Prisma.MallaWeekUpdateOneWithoutExamsNestedInput
 }
 
 export type ExamUncheckedUpdateWithoutQuestionsInput = {
@@ -795,9 +965,191 @@ export type ExamUncheckedUpdateWithoutQuestionsInput = {
   coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   results?: Prisma.ExamResultUncheckedUpdateManyWithoutExamNestedInput
+}
+
+export type ExamCreateWithoutWeekInput = {
+  id?: string
+  code: string
+  title: string
+  type: $Enums.ExamType
+  weekNumber?: number | null
+  durationMinutes: number
+  totalQuestions: number
+  passingScore: number
+  coverageFrom?: string | null
+  coverageTo?: string | null
+  description?: string | null
+  isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  scheduledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  questions?: Prisma.ExamQuestionCreateNestedManyWithoutExamInput
+  results?: Prisma.ExamResultCreateNestedManyWithoutExamInput
+}
+
+export type ExamUncheckedCreateWithoutWeekInput = {
+  id?: string
+  code: string
+  title: string
+  type: $Enums.ExamType
+  weekNumber?: number | null
+  durationMinutes: number
+  totalQuestions: number
+  passingScore: number
+  coverageFrom?: string | null
+  coverageTo?: string | null
+  description?: string | null
+  isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  scheduledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  questions?: Prisma.ExamQuestionUncheckedCreateNestedManyWithoutExamInput
+  results?: Prisma.ExamResultUncheckedCreateNestedManyWithoutExamInput
+}
+
+export type ExamCreateOrConnectWithoutWeekInput = {
+  where: Prisma.ExamWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExamCreateWithoutWeekInput, Prisma.ExamUncheckedCreateWithoutWeekInput>
+}
+
+export type ExamCreateManyWeekInputEnvelope = {
+  data: Prisma.ExamCreateManyWeekInput | Prisma.ExamCreateManyWeekInput[]
+  skipDuplicates?: boolean
+}
+
+export type ExamUpsertWithWhereUniqueWithoutWeekInput = {
+  where: Prisma.ExamWhereUniqueInput
+  update: Prisma.XOR<Prisma.ExamUpdateWithoutWeekInput, Prisma.ExamUncheckedUpdateWithoutWeekInput>
+  create: Prisma.XOR<Prisma.ExamCreateWithoutWeekInput, Prisma.ExamUncheckedCreateWithoutWeekInput>
+}
+
+export type ExamUpdateWithWhereUniqueWithoutWeekInput = {
+  where: Prisma.ExamWhereUniqueInput
+  data: Prisma.XOR<Prisma.ExamUpdateWithoutWeekInput, Prisma.ExamUncheckedUpdateWithoutWeekInput>
+}
+
+export type ExamUpdateManyWithWhereWithoutWeekInput = {
+  where: Prisma.ExamScalarWhereInput
+  data: Prisma.XOR<Prisma.ExamUpdateManyMutationInput, Prisma.ExamUncheckedUpdateManyWithoutWeekInput>
+}
+
+export type ExamScalarWhereInput = {
+  AND?: Prisma.ExamScalarWhereInput | Prisma.ExamScalarWhereInput[]
+  OR?: Prisma.ExamScalarWhereInput[]
+  NOT?: Prisma.ExamScalarWhereInput | Prisma.ExamScalarWhereInput[]
+  id?: Prisma.StringFilter<"Exam"> | string
+  code?: Prisma.StringFilter<"Exam"> | string
+  title?: Prisma.StringFilter<"Exam"> | string
+  type?: Prisma.EnumExamTypeFilter<"Exam"> | $Enums.ExamType
+  weekNumber?: Prisma.IntNullableFilter<"Exam"> | number | null
+  durationMinutes?: Prisma.IntFilter<"Exam"> | number
+  totalQuestions?: Prisma.IntFilter<"Exam"> | number
+  passingScore?: Prisma.FloatFilter<"Exam"> | number
+  coverageFrom?: Prisma.StringNullableFilter<"Exam"> | string | null
+  coverageTo?: Prisma.StringNullableFilter<"Exam"> | string | null
+  description?: Prisma.StringNullableFilter<"Exam"> | string | null
+  isPublished?: Prisma.BoolFilter<"Exam"> | boolean
+  examType?: Prisma.StringNullableFilter<"Exam"> | string | null
+  showResultsToStudents?: Prisma.BoolFilter<"Exam"> | boolean
+  weekId?: Prisma.StringNullableFilter<"Exam"> | string | null
+  scheduledAt?: Prisma.DateTimeNullableFilter<"Exam"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"Exam"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Exam"> | Date | string
+}
+
+export type ExamCreateManyWeekInput = {
+  id?: string
+  code: string
+  title: string
+  type: $Enums.ExamType
+  weekNumber?: number | null
+  durationMinutes: number
+  totalQuestions: number
+  passingScore: number
+  coverageFrom?: string | null
+  coverageTo?: string | null
+  description?: string | null
+  isPublished?: boolean
+  examType?: string | null
+  showResultsToStudents?: boolean
+  scheduledAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ExamUpdateWithoutWeekInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  totalQuestions?: Prisma.IntFieldUpdateOperationsInput | number
+  passingScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  coverageFrom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  questions?: Prisma.ExamQuestionUpdateManyWithoutExamNestedInput
+  results?: Prisma.ExamResultUpdateManyWithoutExamNestedInput
+}
+
+export type ExamUncheckedUpdateWithoutWeekInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  totalQuestions?: Prisma.IntFieldUpdateOperationsInput | number
+  passingScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  coverageFrom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  questions?: Prisma.ExamQuestionUncheckedUpdateManyWithoutExamNestedInput
+  results?: Prisma.ExamResultUncheckedUpdateManyWithoutExamNestedInput
+}
+
+export type ExamUncheckedUpdateManyWithoutWeekInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumExamTypeFieldUpdateOperationsInput | $Enums.ExamType
+  weekNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  totalQuestions?: Prisma.IntFieldUpdateOperationsInput | number
+  passingScore?: Prisma.FloatFieldUpdateOperationsInput | number
+  coverageFrom?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverageTo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showResultsToStudents?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  scheduledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -853,10 +1205,15 @@ export type ExamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   coverageTo?: boolean
   description?: boolean
   isPublished?: boolean
+  examType?: boolean
+  showResultsToStudents?: boolean
+  weekId?: boolean
+  scheduledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   questions?: boolean | Prisma.Exam$questionsArgs<ExtArgs>
   results?: boolean | Prisma.Exam$resultsArgs<ExtArgs>
+  week?: boolean | Prisma.Exam$weekArgs<ExtArgs>
   _count?: boolean | Prisma.ExamCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["exam"]>
 
@@ -873,8 +1230,13 @@ export type ExamSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   coverageTo?: boolean
   description?: boolean
   isPublished?: boolean
+  examType?: boolean
+  showResultsToStudents?: boolean
+  weekId?: boolean
+  scheduledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  week?: boolean | Prisma.Exam$weekArgs<ExtArgs>
 }, ExtArgs["result"]["exam"]>
 
 export type ExamSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -890,8 +1252,13 @@ export type ExamSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   coverageTo?: boolean
   description?: boolean
   isPublished?: boolean
+  examType?: boolean
+  showResultsToStudents?: boolean
+  weekId?: boolean
+  scheduledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  week?: boolean | Prisma.Exam$weekArgs<ExtArgs>
 }, ExtArgs["result"]["exam"]>
 
 export type ExamSelectScalar = {
@@ -907,24 +1274,34 @@ export type ExamSelectScalar = {
   coverageTo?: boolean
   description?: boolean
   isPublished?: boolean
+  examType?: boolean
+  showResultsToStudents?: boolean
+  weekId?: boolean
+  scheduledAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ExamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "title" | "type" | "weekNumber" | "durationMinutes" | "totalQuestions" | "passingScore" | "coverageFrom" | "coverageTo" | "description" | "isPublished" | "createdAt" | "updatedAt", ExtArgs["result"]["exam"]>
+export type ExamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "title" | "type" | "weekNumber" | "durationMinutes" | "totalQuestions" | "passingScore" | "coverageFrom" | "coverageTo" | "description" | "isPublished" | "examType" | "showResultsToStudents" | "weekId" | "scheduledAt" | "createdAt" | "updatedAt", ExtArgs["result"]["exam"]>
 export type ExamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   questions?: boolean | Prisma.Exam$questionsArgs<ExtArgs>
   results?: boolean | Prisma.Exam$resultsArgs<ExtArgs>
+  week?: boolean | Prisma.Exam$weekArgs<ExtArgs>
   _count?: boolean | Prisma.ExamCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type ExamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type ExamIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ExamIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  week?: boolean | Prisma.Exam$weekArgs<ExtArgs>
+}
+export type ExamIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  week?: boolean | Prisma.Exam$weekArgs<ExtArgs>
+}
 
 export type $ExamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Exam"
   objects: {
     questions: Prisma.$ExamQuestionPayload<ExtArgs>[]
     results: Prisma.$ExamResultPayload<ExtArgs>[]
+    week: Prisma.$MallaWeekPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -939,6 +1316,10 @@ export type $ExamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     coverageTo: string | null
     description: string | null
     isPublished: boolean
+    examType: string | null
+    showResultsToStudents: boolean
+    weekId: string | null
+    scheduledAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["exam"]>
@@ -1337,6 +1718,7 @@ export interface Prisma__ExamClient<T, Null = never, ExtArgs extends runtime.Typ
   readonly [Symbol.toStringTag]: "PrismaPromise"
   questions<T extends Prisma.Exam$questionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$questionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExamQuestionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   results<T extends Prisma.Exam$resultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$resultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExamResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  week<T extends Prisma.Exam$weekArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Exam$weekArgs<ExtArgs>>): Prisma.Prisma__MallaWeekClient<runtime.Types.Result.GetResult<Prisma.$MallaWeekPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1378,6 +1760,10 @@ export interface ExamFieldRefs {
   readonly coverageTo: Prisma.FieldRef<"Exam", 'String'>
   readonly description: Prisma.FieldRef<"Exam", 'String'>
   readonly isPublished: Prisma.FieldRef<"Exam", 'Boolean'>
+  readonly examType: Prisma.FieldRef<"Exam", 'String'>
+  readonly showResultsToStudents: Prisma.FieldRef<"Exam", 'Boolean'>
+  readonly weekId: Prisma.FieldRef<"Exam", 'String'>
+  readonly scheduledAt: Prisma.FieldRef<"Exam", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Exam", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Exam", 'DateTime'>
 }
@@ -1629,6 +2015,10 @@ export type ExamCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    */
   data: Prisma.ExamCreateManyInput | Prisma.ExamCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExamIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1699,6 +2089,10 @@ export type ExamUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many Exams to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExamIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1813,6 +2207,25 @@ export type Exam$resultsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.ExamResultScalarFieldEnum | Prisma.ExamResultScalarFieldEnum[]
+}
+
+/**
+ * Exam.week
+ */
+export type Exam$weekArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MallaWeek
+   */
+  select?: Prisma.MallaWeekSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MallaWeek
+   */
+  omit?: Prisma.MallaWeekOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MallaWeekInclude<ExtArgs> | null
+  where?: Prisma.MallaWeekWhereInput
 }
 
 /**

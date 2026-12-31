@@ -103,6 +103,7 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   NotificationPreference: 'NotificationPreference',
   StudentGradeRecord: 'StudentGradeRecord',
+  ClassSession: 'ClassSession',
   AdvisorAvailability: 'AdvisorAvailability',
   EvidenceRecord: 'EvidenceRecord',
   Task: 'Task',
@@ -354,6 +355,7 @@ export const DirectorProfileScalarFieldEnum = {
   turnoDistancia: 'turnoDistancia',
   modalidad: 'modalidad',
   semestres: 'semestres',
+  academicScheduleConfig: 'academicScheduleConfig',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -414,6 +416,10 @@ export const EnglishGroupScalarFieldEnum = {
   nivel: 'nivel',
   carrera: 'carrera',
   turno: 'turno',
+  room: 'room',
+  recesoInicio: 'recesoInicio',
+  recesoFin: 'recesoFin',
+  sesionesPorDia: 'sesionesPorDia',
   docenteEmail: 'docenteEmail',
   capacidad: 'capacidad',
   alumnosInscritos: 'alumnosInscritos',
@@ -639,6 +645,10 @@ export const ExamScalarFieldEnum = {
   coverageTo: 'coverageTo',
   description: 'description',
   isPublished: 'isPublished',
+  examType: 'examType',
+  showResultsToStudents: 'showResultsToStudents',
+  weekId: 'weekId',
+  scheduledAt: 'scheduledAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -653,7 +663,12 @@ export const ExamResultScalarFieldEnum = {
   score: 'score',
   percentage: 'percentage',
   passed: 'passed',
-  completedAt: 'completedAt'
+  completedAt: 'completedAt',
+  aiScore: 'aiScore',
+  aiAudit: 'aiAudit',
+  aiBreakdown: 'aiBreakdown',
+  showResultsToStudents: 'showResultsToStudents',
+  evaluatedAt: 'evaluatedAt'
 } as const
 
 export type ExamResultScalarFieldEnum = (typeof ExamResultScalarFieldEnum)[keyof typeof ExamResultScalarFieldEnum]
@@ -767,7 +782,12 @@ export const MallaWeekScalarFieldEnum = {
   title: 'title',
   shortTitle: 'shortTitle',
   mcer: 'mcer',
-  grammarFocus: 'grammarFocus'
+  grammarFocus: 'grammarFocus',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  isVacation: 'isVacation',
+  sessionsCount: 'sessionsCount',
+  examType: 'examType'
 } as const
 
 export type MallaWeekScalarFieldEnum = (typeof MallaWeekScalarFieldEnum)[keyof typeof MallaWeekScalarFieldEnum]
@@ -793,7 +813,16 @@ export const ProgramSemesterScalarFieldEnum = {
   code: 'code',
   name: 'name',
   order: 'order',
-  cefrTag: 'cefrTag'
+  cefrTag: 'cefrTag',
+  mcerLevel: 'mcerLevel',
+  totalHours: 'totalHours',
+  sessionsPerWeek: 'sessionsPerWeek',
+  hoursPerSession: 'hoursPerSession',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  vacationStart: 'vacationStart',
+  vacationEnd: 'vacationEnd',
+  calendarRef: 'calendarRef'
 } as const
 
 export type ProgramSemesterScalarFieldEnum = (typeof ProgramSemesterScalarFieldEnum)[keyof typeof ProgramSemesterScalarFieldEnum]
@@ -1025,14 +1054,36 @@ export const StudentGradeRecordScalarFieldEnum = {
   progressPct: 'progressPct',
   riskStatus: 'riskStatus',
   aiBreakdown: 'aiBreakdown',
+  aiAudit: 'aiAudit',
   source: 'source',
   consolidatedBy: 'consolidatedBy',
   consolidatedAt: 'consolidatedAt',
+  lastEvaluatedAt: 'lastEvaluatedAt',
+  lastEvaluationBy: 'lastEvaluationBy',
+  lastEvaluationDiffs: 'lastEvaluationDiffs',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type StudentGradeRecordScalarFieldEnum = (typeof StudentGradeRecordScalarFieldEnum)[keyof typeof StudentGradeRecordScalarFieldEnum]
+
+
+export const ClassSessionScalarFieldEnum = {
+  id: 'id',
+  weekId: 'weekId',
+  sessionNumber: 'sessionNumber',
+  date: 'date',
+  durationMinutes: 'durationMinutes',
+  type: 'type',
+  lessonId: 'lessonId',
+  examType: 'examType',
+  title: 'title',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClassSessionScalarFieldEnum = (typeof ClassSessionScalarFieldEnum)[keyof typeof ClassSessionScalarFieldEnum]
 
 
 export const AdvisorAvailabilityScalarFieldEnum = {

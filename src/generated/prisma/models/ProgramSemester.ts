@@ -28,10 +28,16 @@ export type AggregateProgramSemester = {
 
 export type ProgramSemesterAvgAggregateOutputType = {
   order: number | null
+  totalHours: number | null
+  sessionsPerWeek: number | null
+  hoursPerSession: number | null
 }
 
 export type ProgramSemesterSumAggregateOutputType = {
   order: number | null
+  totalHours: number | null
+  sessionsPerWeek: number | null
+  hoursPerSession: number | null
 }
 
 export type ProgramSemesterMinAggregateOutputType = {
@@ -40,6 +46,15 @@ export type ProgramSemesterMinAggregateOutputType = {
   name: string | null
   order: number | null
   cefrTag: string | null
+  mcerLevel: string | null
+  totalHours: number | null
+  sessionsPerWeek: number | null
+  hoursPerSession: number | null
+  startDate: Date | null
+  endDate: Date | null
+  vacationStart: Date | null
+  vacationEnd: Date | null
+  calendarRef: string | null
 }
 
 export type ProgramSemesterMaxAggregateOutputType = {
@@ -48,6 +63,15 @@ export type ProgramSemesterMaxAggregateOutputType = {
   name: string | null
   order: number | null
   cefrTag: string | null
+  mcerLevel: string | null
+  totalHours: number | null
+  sessionsPerWeek: number | null
+  hoursPerSession: number | null
+  startDate: Date | null
+  endDate: Date | null
+  vacationStart: Date | null
+  vacationEnd: Date | null
+  calendarRef: string | null
 }
 
 export type ProgramSemesterCountAggregateOutputType = {
@@ -56,16 +80,31 @@ export type ProgramSemesterCountAggregateOutputType = {
   name: number
   order: number
   cefrTag: number
+  mcerLevel: number
+  totalHours: number
+  sessionsPerWeek: number
+  hoursPerSession: number
+  startDate: number
+  endDate: number
+  vacationStart: number
+  vacationEnd: number
+  calendarRef: number
   _all: number
 }
 
 
 export type ProgramSemesterAvgAggregateInputType = {
   order?: true
+  totalHours?: true
+  sessionsPerWeek?: true
+  hoursPerSession?: true
 }
 
 export type ProgramSemesterSumAggregateInputType = {
   order?: true
+  totalHours?: true
+  sessionsPerWeek?: true
+  hoursPerSession?: true
 }
 
 export type ProgramSemesterMinAggregateInputType = {
@@ -74,6 +113,15 @@ export type ProgramSemesterMinAggregateInputType = {
   name?: true
   order?: true
   cefrTag?: true
+  mcerLevel?: true
+  totalHours?: true
+  sessionsPerWeek?: true
+  hoursPerSession?: true
+  startDate?: true
+  endDate?: true
+  vacationStart?: true
+  vacationEnd?: true
+  calendarRef?: true
 }
 
 export type ProgramSemesterMaxAggregateInputType = {
@@ -82,6 +130,15 @@ export type ProgramSemesterMaxAggregateInputType = {
   name?: true
   order?: true
   cefrTag?: true
+  mcerLevel?: true
+  totalHours?: true
+  sessionsPerWeek?: true
+  hoursPerSession?: true
+  startDate?: true
+  endDate?: true
+  vacationStart?: true
+  vacationEnd?: true
+  calendarRef?: true
 }
 
 export type ProgramSemesterCountAggregateInputType = {
@@ -90,6 +147,15 @@ export type ProgramSemesterCountAggregateInputType = {
   name?: true
   order?: true
   cefrTag?: true
+  mcerLevel?: true
+  totalHours?: true
+  sessionsPerWeek?: true
+  hoursPerSession?: true
+  startDate?: true
+  endDate?: true
+  vacationStart?: true
+  vacationEnd?: true
+  calendarRef?: true
   _all?: true
 }
 
@@ -185,6 +251,15 @@ export type ProgramSemesterGroupByOutputType = {
   name: string
   order: number
   cefrTag: string
+  mcerLevel: string | null
+  totalHours: number
+  sessionsPerWeek: number
+  hoursPerSession: number
+  startDate: Date | null
+  endDate: Date | null
+  vacationStart: Date | null
+  vacationEnd: Date | null
+  calendarRef: string | null
   _count: ProgramSemesterCountAggregateOutputType | null
   _avg: ProgramSemesterAvgAggregateOutputType | null
   _sum: ProgramSemesterSumAggregateOutputType | null
@@ -216,6 +291,15 @@ export type ProgramSemesterWhereInput = {
   name?: Prisma.StringFilter<"ProgramSemester"> | string
   order?: Prisma.IntFilter<"ProgramSemester"> | number
   cefrTag?: Prisma.StringFilter<"ProgramSemester"> | string
+  mcerLevel?: Prisma.StringNullableFilter<"ProgramSemester"> | string | null
+  totalHours?: Prisma.IntFilter<"ProgramSemester"> | number
+  sessionsPerWeek?: Prisma.IntFilter<"ProgramSemester"> | number
+  hoursPerSession?: Prisma.IntFilter<"ProgramSemester"> | number
+  startDate?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  endDate?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  vacationStart?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  vacationEnd?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  calendarRef?: Prisma.StringNullableFilter<"ProgramSemester"> | string | null
   skills?: Prisma.SemesterSkillListRelationFilter
 }
 
@@ -225,6 +309,15 @@ export type ProgramSemesterOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
   cefrTag?: Prisma.SortOrder
+  mcerLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalHours?: Prisma.SortOrder
+  sessionsPerWeek?: Prisma.SortOrder
+  hoursPerSession?: Prisma.SortOrder
+  startDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  vacationStart?: Prisma.SortOrderInput | Prisma.SortOrder
+  vacationEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  calendarRef?: Prisma.SortOrderInput | Prisma.SortOrder
   skills?: Prisma.SemesterSkillOrderByRelationAggregateInput
 }
 
@@ -237,6 +330,15 @@ export type ProgramSemesterWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"ProgramSemester"> | string
   order?: Prisma.IntFilter<"ProgramSemester"> | number
   cefrTag?: Prisma.StringFilter<"ProgramSemester"> | string
+  mcerLevel?: Prisma.StringNullableFilter<"ProgramSemester"> | string | null
+  totalHours?: Prisma.IntFilter<"ProgramSemester"> | number
+  sessionsPerWeek?: Prisma.IntFilter<"ProgramSemester"> | number
+  hoursPerSession?: Prisma.IntFilter<"ProgramSemester"> | number
+  startDate?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  endDate?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  vacationStart?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  vacationEnd?: Prisma.DateTimeNullableFilter<"ProgramSemester"> | Date | string | null
+  calendarRef?: Prisma.StringNullableFilter<"ProgramSemester"> | string | null
   skills?: Prisma.SemesterSkillListRelationFilter
 }, "id" | "code">
 
@@ -246,6 +348,15 @@ export type ProgramSemesterOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
   cefrTag?: Prisma.SortOrder
+  mcerLevel?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalHours?: Prisma.SortOrder
+  sessionsPerWeek?: Prisma.SortOrder
+  hoursPerSession?: Prisma.SortOrder
+  startDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  vacationStart?: Prisma.SortOrderInput | Prisma.SortOrder
+  vacationEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  calendarRef?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ProgramSemesterCountOrderByAggregateInput
   _avg?: Prisma.ProgramSemesterAvgOrderByAggregateInput
   _max?: Prisma.ProgramSemesterMaxOrderByAggregateInput
@@ -262,6 +373,15 @@ export type ProgramSemesterScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"ProgramSemester"> | string
   order?: Prisma.IntWithAggregatesFilter<"ProgramSemester"> | number
   cefrTag?: Prisma.StringWithAggregatesFilter<"ProgramSemester"> | string
+  mcerLevel?: Prisma.StringNullableWithAggregatesFilter<"ProgramSemester"> | string | null
+  totalHours?: Prisma.IntWithAggregatesFilter<"ProgramSemester"> | number
+  sessionsPerWeek?: Prisma.IntWithAggregatesFilter<"ProgramSemester"> | number
+  hoursPerSession?: Prisma.IntWithAggregatesFilter<"ProgramSemester"> | number
+  startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ProgramSemester"> | Date | string | null
+  endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ProgramSemester"> | Date | string | null
+  vacationStart?: Prisma.DateTimeNullableWithAggregatesFilter<"ProgramSemester"> | Date | string | null
+  vacationEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"ProgramSemester"> | Date | string | null
+  calendarRef?: Prisma.StringNullableWithAggregatesFilter<"ProgramSemester"> | string | null
 }
 
 export type ProgramSemesterCreateInput = {
@@ -270,6 +390,15 @@ export type ProgramSemesterCreateInput = {
   name: string
   order: number
   cefrTag: string
+  mcerLevel?: string | null
+  totalHours?: number
+  sessionsPerWeek?: number
+  hoursPerSession?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  vacationStart?: Date | string | null
+  vacationEnd?: Date | string | null
+  calendarRef?: string | null
   skills?: Prisma.SemesterSkillCreateNestedManyWithoutSemesterInput
 }
 
@@ -279,6 +408,15 @@ export type ProgramSemesterUncheckedCreateInput = {
   name: string
   order: number
   cefrTag: string
+  mcerLevel?: string | null
+  totalHours?: number
+  sessionsPerWeek?: number
+  hoursPerSession?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  vacationStart?: Date | string | null
+  vacationEnd?: Date | string | null
+  calendarRef?: string | null
   skills?: Prisma.SemesterSkillUncheckedCreateNestedManyWithoutSemesterInput
 }
 
@@ -288,6 +426,15 @@ export type ProgramSemesterUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   cefrTag?: Prisma.StringFieldUpdateOperationsInput | string
+  mcerLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalHours?: Prisma.IntFieldUpdateOperationsInput | number
+  sessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  hoursPerSession?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calendarRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.SemesterSkillUpdateManyWithoutSemesterNestedInput
 }
 
@@ -297,6 +444,15 @@ export type ProgramSemesterUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   cefrTag?: Prisma.StringFieldUpdateOperationsInput | string
+  mcerLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalHours?: Prisma.IntFieldUpdateOperationsInput | number
+  sessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  hoursPerSession?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calendarRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.SemesterSkillUncheckedUpdateManyWithoutSemesterNestedInput
 }
 
@@ -306,6 +462,15 @@ export type ProgramSemesterCreateManyInput = {
   name: string
   order: number
   cefrTag: string
+  mcerLevel?: string | null
+  totalHours?: number
+  sessionsPerWeek?: number
+  hoursPerSession?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  vacationStart?: Date | string | null
+  vacationEnd?: Date | string | null
+  calendarRef?: string | null
 }
 
 export type ProgramSemesterUpdateManyMutationInput = {
@@ -314,6 +479,15 @@ export type ProgramSemesterUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   cefrTag?: Prisma.StringFieldUpdateOperationsInput | string
+  mcerLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalHours?: Prisma.IntFieldUpdateOperationsInput | number
+  sessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  hoursPerSession?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calendarRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProgramSemesterUncheckedUpdateManyInput = {
@@ -322,6 +496,15 @@ export type ProgramSemesterUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   cefrTag?: Prisma.StringFieldUpdateOperationsInput | string
+  mcerLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalHours?: Prisma.IntFieldUpdateOperationsInput | number
+  sessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  hoursPerSession?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calendarRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProgramSemesterCountOrderByAggregateInput = {
@@ -330,10 +513,22 @@ export type ProgramSemesterCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
   cefrTag?: Prisma.SortOrder
+  mcerLevel?: Prisma.SortOrder
+  totalHours?: Prisma.SortOrder
+  sessionsPerWeek?: Prisma.SortOrder
+  hoursPerSession?: Prisma.SortOrder
+  startDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrder
+  vacationStart?: Prisma.SortOrder
+  vacationEnd?: Prisma.SortOrder
+  calendarRef?: Prisma.SortOrder
 }
 
 export type ProgramSemesterAvgOrderByAggregateInput = {
   order?: Prisma.SortOrder
+  totalHours?: Prisma.SortOrder
+  sessionsPerWeek?: Prisma.SortOrder
+  hoursPerSession?: Prisma.SortOrder
 }
 
 export type ProgramSemesterMaxOrderByAggregateInput = {
@@ -342,6 +537,15 @@ export type ProgramSemesterMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
   cefrTag?: Prisma.SortOrder
+  mcerLevel?: Prisma.SortOrder
+  totalHours?: Prisma.SortOrder
+  sessionsPerWeek?: Prisma.SortOrder
+  hoursPerSession?: Prisma.SortOrder
+  startDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrder
+  vacationStart?: Prisma.SortOrder
+  vacationEnd?: Prisma.SortOrder
+  calendarRef?: Prisma.SortOrder
 }
 
 export type ProgramSemesterMinOrderByAggregateInput = {
@@ -350,10 +554,22 @@ export type ProgramSemesterMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   order?: Prisma.SortOrder
   cefrTag?: Prisma.SortOrder
+  mcerLevel?: Prisma.SortOrder
+  totalHours?: Prisma.SortOrder
+  sessionsPerWeek?: Prisma.SortOrder
+  hoursPerSession?: Prisma.SortOrder
+  startDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrder
+  vacationStart?: Prisma.SortOrder
+  vacationEnd?: Prisma.SortOrder
+  calendarRef?: Prisma.SortOrder
 }
 
 export type ProgramSemesterSumOrderByAggregateInput = {
   order?: Prisma.SortOrder
+  totalHours?: Prisma.SortOrder
+  sessionsPerWeek?: Prisma.SortOrder
+  hoursPerSession?: Prisma.SortOrder
 }
 
 export type ProgramSemesterScalarRelationFilter = {
@@ -381,6 +597,15 @@ export type ProgramSemesterCreateWithoutSkillsInput = {
   name: string
   order: number
   cefrTag: string
+  mcerLevel?: string | null
+  totalHours?: number
+  sessionsPerWeek?: number
+  hoursPerSession?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  vacationStart?: Date | string | null
+  vacationEnd?: Date | string | null
+  calendarRef?: string | null
 }
 
 export type ProgramSemesterUncheckedCreateWithoutSkillsInput = {
@@ -389,6 +614,15 @@ export type ProgramSemesterUncheckedCreateWithoutSkillsInput = {
   name: string
   order: number
   cefrTag: string
+  mcerLevel?: string | null
+  totalHours?: number
+  sessionsPerWeek?: number
+  hoursPerSession?: number
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  vacationStart?: Date | string | null
+  vacationEnd?: Date | string | null
+  calendarRef?: string | null
 }
 
 export type ProgramSemesterCreateOrConnectWithoutSkillsInput = {
@@ -413,6 +647,15 @@ export type ProgramSemesterUpdateWithoutSkillsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   cefrTag?: Prisma.StringFieldUpdateOperationsInput | string
+  mcerLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalHours?: Prisma.IntFieldUpdateOperationsInput | number
+  sessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  hoursPerSession?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calendarRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ProgramSemesterUncheckedUpdateWithoutSkillsInput = {
@@ -421,6 +664,15 @@ export type ProgramSemesterUncheckedUpdateWithoutSkillsInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   order?: Prisma.IntFieldUpdateOperationsInput | number
   cefrTag?: Prisma.StringFieldUpdateOperationsInput | string
+  mcerLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalHours?: Prisma.IntFieldUpdateOperationsInput | number
+  sessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  hoursPerSession?: Prisma.IntFieldUpdateOperationsInput | number
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vacationEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calendarRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -460,6 +712,15 @@ export type ProgramSemesterSelect<ExtArgs extends runtime.Types.Extensions.Inter
   name?: boolean
   order?: boolean
   cefrTag?: boolean
+  mcerLevel?: boolean
+  totalHours?: boolean
+  sessionsPerWeek?: boolean
+  hoursPerSession?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  vacationStart?: boolean
+  vacationEnd?: boolean
+  calendarRef?: boolean
   skills?: boolean | Prisma.ProgramSemester$skillsArgs<ExtArgs>
   _count?: boolean | Prisma.ProgramSemesterCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["programSemester"]>
@@ -470,6 +731,15 @@ export type ProgramSemesterSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   name?: boolean
   order?: boolean
   cefrTag?: boolean
+  mcerLevel?: boolean
+  totalHours?: boolean
+  sessionsPerWeek?: boolean
+  hoursPerSession?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  vacationStart?: boolean
+  vacationEnd?: boolean
+  calendarRef?: boolean
 }, ExtArgs["result"]["programSemester"]>
 
 export type ProgramSemesterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -478,6 +748,15 @@ export type ProgramSemesterSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   name?: boolean
   order?: boolean
   cefrTag?: boolean
+  mcerLevel?: boolean
+  totalHours?: boolean
+  sessionsPerWeek?: boolean
+  hoursPerSession?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  vacationStart?: boolean
+  vacationEnd?: boolean
+  calendarRef?: boolean
 }, ExtArgs["result"]["programSemester"]>
 
 export type ProgramSemesterSelectScalar = {
@@ -486,9 +765,18 @@ export type ProgramSemesterSelectScalar = {
   name?: boolean
   order?: boolean
   cefrTag?: boolean
+  mcerLevel?: boolean
+  totalHours?: boolean
+  sessionsPerWeek?: boolean
+  hoursPerSession?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  vacationStart?: boolean
+  vacationEnd?: boolean
+  calendarRef?: boolean
 }
 
-export type ProgramSemesterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "order" | "cefrTag", ExtArgs["result"]["programSemester"]>
+export type ProgramSemesterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "name" | "order" | "cefrTag" | "mcerLevel" | "totalHours" | "sessionsPerWeek" | "hoursPerSession" | "startDate" | "endDate" | "vacationStart" | "vacationEnd" | "calendarRef", ExtArgs["result"]["programSemester"]>
 export type ProgramSemesterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   skills?: boolean | Prisma.ProgramSemester$skillsArgs<ExtArgs>
   _count?: boolean | Prisma.ProgramSemesterCountOutputTypeDefaultArgs<ExtArgs>
@@ -507,6 +795,15 @@ export type $ProgramSemesterPayload<ExtArgs extends runtime.Types.Extensions.Int
     name: string
     order: number
     cefrTag: string
+    mcerLevel: string | null
+    totalHours: number
+    sessionsPerWeek: number
+    hoursPerSession: number
+    startDate: Date | null
+    endDate: Date | null
+    vacationStart: Date | null
+    vacationEnd: Date | null
+    calendarRef: string | null
   }, ExtArgs["result"]["programSemester"]>
   composites: {}
 }
@@ -936,6 +1233,15 @@ export interface ProgramSemesterFieldRefs {
   readonly name: Prisma.FieldRef<"ProgramSemester", 'String'>
   readonly order: Prisma.FieldRef<"ProgramSemester", 'Int'>
   readonly cefrTag: Prisma.FieldRef<"ProgramSemester", 'String'>
+  readonly mcerLevel: Prisma.FieldRef<"ProgramSemester", 'String'>
+  readonly totalHours: Prisma.FieldRef<"ProgramSemester", 'Int'>
+  readonly sessionsPerWeek: Prisma.FieldRef<"ProgramSemester", 'Int'>
+  readonly hoursPerSession: Prisma.FieldRef<"ProgramSemester", 'Int'>
+  readonly startDate: Prisma.FieldRef<"ProgramSemester", 'DateTime'>
+  readonly endDate: Prisma.FieldRef<"ProgramSemester", 'DateTime'>
+  readonly vacationStart: Prisma.FieldRef<"ProgramSemester", 'DateTime'>
+  readonly vacationEnd: Prisma.FieldRef<"ProgramSemester", 'DateTime'>
+  readonly calendarRef: Prisma.FieldRef<"ProgramSemester", 'String'>
 }
     
 

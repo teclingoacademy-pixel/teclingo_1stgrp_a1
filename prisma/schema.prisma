@@ -147,6 +147,7 @@ model Lesson {
   duracionMin    Int?
   semana         Int?
   sesion         String?
+  classSessions  ClassSession[]
 
   @@index([weekId])
 }
@@ -288,6 +289,7 @@ model DirectorProfile {
   turnoDistancia        Boolean   @default(false)
   modalidad             String?
   semestres             String?
+  academicScheduleConfig Json?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -346,6 +348,10 @@ model EnglishGroup {
   nivel            String
   carrera          String?
   turno            String?
+  room             String?
+  recesoInicio     String?
+  recesoFin        String?
+  sesionesPorDia   Int?
   docenteEmail     String?
   capacidad        Int      @default(30)
   alumnosInscritos Int      @default(0)
@@ -635,12 +641,19 @@ model Exam {
   coverageTo      String?
   description     String?
   isPublished     Boolean        @default(true)
+  examType        String?
+  showResultsToStudents Boolean @default(false)
+  weekId          String?
+  scheduledAt     DateTime?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   results         ExamResult[]
+  week            MallaWeek?     @relation(fields: [weekId], references: [id], onDelete: SetNull)
 
   @@index([type])
   @@index([weekNumber])
+  @@index([weekId])
+  @@index([showResultsToStudents])
 }
 
 model ExamResult {
@@ -651,6 +664,11 @@ model ExamResult {
   percentage  Float
   passed      Boolean
   completedAt DateTime @default(now())
+  aiScore            Float?
+  aiAudit            Json?
+  aiBreakdown        Json?
+  showResultsToStudents Boolean @default(false)
+  evaluatedAt        DateTime?
   exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -765,18 +783,25 @@ model ClassKnowledgeMap {
 }
 
 model MallaWeek {
-  id            String   @id @default(uuid())
+  id            String         @id @default(uuid())
   levelCode     String
   weekNumber    Int
   phase         String?
-  lessonIds     String[] @default([])
-  isExamWeek    Boolean  @default(false)
-  isClosingWeek Boolean  @default(false)
+  lessonIds     String[]       @default([])
+  isExamWeek    Boolean        @default(false)
+  isClosingWeek Boolean        @default(false)
   title         String?
   shortTitle    String?
   mcer          String?
   grammarFocus  String?
-  lessons       Lesson[] @relation("MallaWeekLessons")
+  startDate     DateTime?
+  endDate       DateTime?
+  isVacation    Boolean        @default(false)
+  sessionsCount Int            @default(3)
+  examType      String?
+  lessons       Lesson[]       @relation("MallaWeekLessons")
+  sessions      ClassSession[]
+  exams         Exam[]
 
   @@unique([levelCode, weekNumber])
   @@index([levelCode])
@@ -795,12 +820,21 @@ model CoursePhase {
 }
 
 model ProgramSemester {
-  id      String          @id @default(uuid())
-  code    String          @unique
-  name    String
-  order   Int
-  cefrTag String
-  skills  SemesterSkill[]
+  id              String          @id @default(uuid())
+  code            String          @unique
+  name            String
+  order           Int
+  cefrTag         String
+  mcerLevel       String?
+  totalHours      Int             @default(90)
+  sessionsPerWeek Int             @default(3)
+  hoursPerSession Int             @default(2)
+  startDate       DateTime?
+  endDate         DateTime?
+  vacationStart   DateTime?
+  vacationEnd     DateTime?
+  calendarRef     String?
+  skills          SemesterSkill[]
 }
 
 model SemesterSkill {
@@ -1026,9 +1060,13 @@ model StudentGradeRecord {
   progressPct    Int      @default(0)
   riskStatus     String   @default("SAFE")
   aiBreakdown    Json?
+  aiAudit            Json?
   source         String   @default("AI")
   consolidatedBy String?
   consolidatedAt DateTime @default(now())
+  lastEvaluatedAt     DateTime?
+  lastEvaluationBy    String?
+  lastEvaluationDiffs Json?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -1038,6 +1076,27 @@ model StudentGradeRecord {
   @@unique([groupId, studentEmail, period])
   @@index([groupId, period])
   @@index([studentEmail])
+}
+
+model ClassSession {
+  id              String    @id @default(uuid())
+  weekId          String
+  sessionNumber   Int
+  date            DateTime?
+  durationMinutes Int       @default(120)
+  type            String    @default("class")
+  lessonId        String?
+  examType        String?
+  title           String?
+  description     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  week            MallaWeek @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  lesson          Lesson?   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+
+  @@unique([weekId, sessionNumber])
+  @@index([weekId])
+  @@index([lessonId])
 }
 
 model AdvisorAvailability {
@@ -1073,31 +1132,31 @@ model EvidenceRecord {
 }
 
 model Task {
-  id                 String            @id @default(uuid())
+  id                 String    @id @default(uuid())
   title              String
   description        String?
   fileName           String
   fileUrl            String
   fileMimeType       String
   dueDate            DateTime?
-  value              Int               @default(10)
-  deliveryPercentage Int               @default(100)
+  value              Int       @default(10)
+  deliveryPercentage Int       @default(100)
   explanation        String?
   activityType       String?
   weekNumber         Int?
   semesterCode       String?
   moduleCode         String?
-  aiGenerated        Boolean           @default(false)
+  aiGenerated        Boolean   @default(false)
   aiPrompt           String?
   aiResponse         String?
   groupId            String
   teacherEmail       String
-  status             String            @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, GRADED
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  status             String    @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, GRADED
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  group       EnglishGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  user        User              @relation(fields: [teacherEmail], references: [email], onDelete: Cascade)
+  group       EnglishGroup     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [teacherEmail], references: [email], onDelete: Cascade)
   attachments TaskAttachment[]
   completions TaskCompletion[]
 

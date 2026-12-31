@@ -27,11 +27,13 @@ export type AggregateEnglishGroup = {
 }
 
 export type EnglishGroupAvgAggregateOutputType = {
+  sesionesPorDia: number | null
   capacidad: number | null
   alumnosInscritos: number | null
 }
 
 export type EnglishGroupSumAggregateOutputType = {
+  sesionesPorDia: number | null
   capacidad: number | null
   alumnosInscritos: number | null
 }
@@ -44,6 +46,10 @@ export type EnglishGroupMinAggregateOutputType = {
   nivel: string | null
   carrera: string | null
   turno: string | null
+  room: string | null
+  recesoInicio: string | null
+  recesoFin: string | null
+  sesionesPorDia: number | null
   docenteEmail: string | null
   capacidad: number | null
   alumnosInscritos: number | null
@@ -62,6 +68,10 @@ export type EnglishGroupMaxAggregateOutputType = {
   nivel: string | null
   carrera: string | null
   turno: string | null
+  room: string | null
+  recesoInicio: string | null
+  recesoFin: string | null
+  sesionesPorDia: number | null
   docenteEmail: string | null
   capacidad: number | null
   alumnosInscritos: number | null
@@ -80,6 +90,10 @@ export type EnglishGroupCountAggregateOutputType = {
   nivel: number
   carrera: number
   turno: number
+  room: number
+  recesoInicio: number
+  recesoFin: number
+  sesionesPorDia: number
   docenteEmail: number
   capacidad: number
   alumnosInscritos: number
@@ -93,11 +107,13 @@ export type EnglishGroupCountAggregateOutputType = {
 
 
 export type EnglishGroupAvgAggregateInputType = {
+  sesionesPorDia?: true
   capacidad?: true
   alumnosInscritos?: true
 }
 
 export type EnglishGroupSumAggregateInputType = {
+  sesionesPorDia?: true
   capacidad?: true
   alumnosInscritos?: true
 }
@@ -110,6 +126,10 @@ export type EnglishGroupMinAggregateInputType = {
   nivel?: true
   carrera?: true
   turno?: true
+  room?: true
+  recesoInicio?: true
+  recesoFin?: true
+  sesionesPorDia?: true
   docenteEmail?: true
   capacidad?: true
   alumnosInscritos?: true
@@ -128,6 +148,10 @@ export type EnglishGroupMaxAggregateInputType = {
   nivel?: true
   carrera?: true
   turno?: true
+  room?: true
+  recesoInicio?: true
+  recesoFin?: true
+  sesionesPorDia?: true
   docenteEmail?: true
   capacidad?: true
   alumnosInscritos?: true
@@ -146,6 +170,10 @@ export type EnglishGroupCountAggregateInputType = {
   nivel?: true
   carrera?: true
   turno?: true
+  room?: true
+  recesoInicio?: true
+  recesoFin?: true
+  sesionesPorDia?: true
   docenteEmail?: true
   capacidad?: true
   alumnosInscritos?: true
@@ -251,6 +279,10 @@ export type EnglishGroupGroupByOutputType = {
   nivel: string
   carrera: string | null
   turno: string | null
+  room: string | null
+  recesoInicio: string | null
+  recesoFin: string | null
+  sesionesPorDia: number | null
   docenteEmail: string | null
   capacidad: number
   alumnosInscritos: number
@@ -292,6 +324,10 @@ export type EnglishGroupWhereInput = {
   nivel?: Prisma.StringFilter<"EnglishGroup"> | string
   carrera?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
   turno?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  room?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  recesoInicio?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  recesoFin?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  sesionesPorDia?: Prisma.IntNullableFilter<"EnglishGroup"> | number | null
   docenteEmail?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
   capacidad?: Prisma.IntFilter<"EnglishGroup"> | number
   alumnosInscritos?: Prisma.IntFilter<"EnglishGroup"> | number
@@ -316,6 +352,10 @@ export type EnglishGroupOrderByWithRelationInput = {
   nivel?: Prisma.SortOrder
   carrera?: Prisma.SortOrderInput | Prisma.SortOrder
   turno?: Prisma.SortOrderInput | Prisma.SortOrder
+  room?: Prisma.SortOrderInput | Prisma.SortOrder
+  recesoInicio?: Prisma.SortOrderInput | Prisma.SortOrder
+  recesoFin?: Prisma.SortOrderInput | Prisma.SortOrder
+  sesionesPorDia?: Prisma.SortOrderInput | Prisma.SortOrder
   docenteEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   capacidad?: Prisma.SortOrder
   alumnosInscritos?: Prisma.SortOrder
@@ -343,6 +383,10 @@ export type EnglishGroupWhereUniqueInput = Prisma.AtLeast<{
   nivel?: Prisma.StringFilter<"EnglishGroup"> | string
   carrera?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
   turno?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  room?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  recesoInicio?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  recesoFin?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
+  sesionesPorDia?: Prisma.IntNullableFilter<"EnglishGroup"> | number | null
   docenteEmail?: Prisma.StringNullableFilter<"EnglishGroup"> | string | null
   capacidad?: Prisma.IntFilter<"EnglishGroup"> | number
   alumnosInscritos?: Prisma.IntFilter<"EnglishGroup"> | number
@@ -367,6 +411,10 @@ export type EnglishGroupOrderByWithAggregationInput = {
   nivel?: Prisma.SortOrder
   carrera?: Prisma.SortOrderInput | Prisma.SortOrder
   turno?: Prisma.SortOrderInput | Prisma.SortOrder
+  room?: Prisma.SortOrderInput | Prisma.SortOrder
+  recesoInicio?: Prisma.SortOrderInput | Prisma.SortOrder
+  recesoFin?: Prisma.SortOrderInput | Prisma.SortOrder
+  sesionesPorDia?: Prisma.SortOrderInput | Prisma.SortOrder
   docenteEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   capacidad?: Prisma.SortOrder
   alumnosInscritos?: Prisma.SortOrder
@@ -393,6 +441,10 @@ export type EnglishGroupScalarWhereWithAggregatesInput = {
   nivel?: Prisma.StringWithAggregatesFilter<"EnglishGroup"> | string
   carrera?: Prisma.StringNullableWithAggregatesFilter<"EnglishGroup"> | string | null
   turno?: Prisma.StringNullableWithAggregatesFilter<"EnglishGroup"> | string | null
+  room?: Prisma.StringNullableWithAggregatesFilter<"EnglishGroup"> | string | null
+  recesoInicio?: Prisma.StringNullableWithAggregatesFilter<"EnglishGroup"> | string | null
+  recesoFin?: Prisma.StringNullableWithAggregatesFilter<"EnglishGroup"> | string | null
+  sesionesPorDia?: Prisma.IntNullableWithAggregatesFilter<"EnglishGroup"> | number | null
   docenteEmail?: Prisma.StringNullableWithAggregatesFilter<"EnglishGroup"> | string | null
   capacidad?: Prisma.IntWithAggregatesFilter<"EnglishGroup"> | number
   alumnosInscritos?: Prisma.IntWithAggregatesFilter<"EnglishGroup"> | number
@@ -411,6 +463,10 @@ export type EnglishGroupCreateInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -435,6 +491,10 @@ export type EnglishGroupUncheckedCreateInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -459,6 +519,10 @@ export type EnglishGroupUpdateInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -483,6 +547,10 @@ export type EnglishGroupUncheckedUpdateInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -507,6 +575,10 @@ export type EnglishGroupCreateManyInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -525,6 +597,10 @@ export type EnglishGroupUpdateManyMutationInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -543,6 +619,10 @@ export type EnglishGroupUncheckedUpdateManyInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -561,6 +641,10 @@ export type EnglishGroupCountOrderByAggregateInput = {
   nivel?: Prisma.SortOrder
   carrera?: Prisma.SortOrder
   turno?: Prisma.SortOrder
+  room?: Prisma.SortOrder
+  recesoInicio?: Prisma.SortOrder
+  recesoFin?: Prisma.SortOrder
+  sesionesPorDia?: Prisma.SortOrder
   docenteEmail?: Prisma.SortOrder
   capacidad?: Prisma.SortOrder
   alumnosInscritos?: Prisma.SortOrder
@@ -572,6 +656,7 @@ export type EnglishGroupCountOrderByAggregateInput = {
 }
 
 export type EnglishGroupAvgOrderByAggregateInput = {
+  sesionesPorDia?: Prisma.SortOrder
   capacidad?: Prisma.SortOrder
   alumnosInscritos?: Prisma.SortOrder
 }
@@ -584,6 +669,10 @@ export type EnglishGroupMaxOrderByAggregateInput = {
   nivel?: Prisma.SortOrder
   carrera?: Prisma.SortOrder
   turno?: Prisma.SortOrder
+  room?: Prisma.SortOrder
+  recesoInicio?: Prisma.SortOrder
+  recesoFin?: Prisma.SortOrder
+  sesionesPorDia?: Prisma.SortOrder
   docenteEmail?: Prisma.SortOrder
   capacidad?: Prisma.SortOrder
   alumnosInscritos?: Prisma.SortOrder
@@ -602,6 +691,10 @@ export type EnglishGroupMinOrderByAggregateInput = {
   nivel?: Prisma.SortOrder
   carrera?: Prisma.SortOrder
   turno?: Prisma.SortOrder
+  room?: Prisma.SortOrder
+  recesoInicio?: Prisma.SortOrder
+  recesoFin?: Prisma.SortOrder
+  sesionesPorDia?: Prisma.SortOrder
   docenteEmail?: Prisma.SortOrder
   capacidad?: Prisma.SortOrder
   alumnosInscritos?: Prisma.SortOrder
@@ -613,6 +706,7 @@ export type EnglishGroupMinOrderByAggregateInput = {
 }
 
 export type EnglishGroupSumOrderByAggregateInput = {
+  sesionesPorDia?: Prisma.SortOrder
   capacidad?: Prisma.SortOrder
   alumnosInscritos?: Prisma.SortOrder
 }
@@ -721,6 +815,10 @@ export type EnglishGroupCreateWithoutSchedulesInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -744,6 +842,10 @@ export type EnglishGroupUncheckedCreateWithoutSchedulesInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -783,6 +885,10 @@ export type EnglishGroupUpdateWithoutSchedulesInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -806,6 +912,10 @@ export type EnglishGroupUncheckedUpdateWithoutSchedulesInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -829,6 +939,10 @@ export type EnglishGroupCreateWithoutMembersInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -852,6 +966,10 @@ export type EnglishGroupUncheckedCreateWithoutMembersInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -891,6 +1009,10 @@ export type EnglishGroupUpdateWithoutMembersInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -914,6 +1036,10 @@ export type EnglishGroupUncheckedUpdateWithoutMembersInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -937,6 +1063,10 @@ export type EnglishGroupCreateWithoutAttendancesInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -960,6 +1090,10 @@ export type EnglishGroupUncheckedCreateWithoutAttendancesInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -999,6 +1133,10 @@ export type EnglishGroupUpdateWithoutAttendancesInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1022,6 +1160,10 @@ export type EnglishGroupUncheckedUpdateWithoutAttendancesInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1045,6 +1187,10 @@ export type EnglishGroupCreateWithoutConversationsInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -1068,6 +1214,10 @@ export type EnglishGroupUncheckedCreateWithoutConversationsInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -1107,6 +1257,10 @@ export type EnglishGroupUpdateWithoutConversationsInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1130,6 +1284,10 @@ export type EnglishGroupUncheckedUpdateWithoutConversationsInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1153,6 +1311,10 @@ export type EnglishGroupCreateWithoutGradeRecordsInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -1176,6 +1338,10 @@ export type EnglishGroupUncheckedCreateWithoutGradeRecordsInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -1215,6 +1381,10 @@ export type EnglishGroupUpdateWithoutGradeRecordsInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1238,6 +1408,10 @@ export type EnglishGroupUncheckedUpdateWithoutGradeRecordsInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1261,6 +1435,10 @@ export type EnglishGroupCreateWithoutTasksInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -1284,6 +1462,10 @@ export type EnglishGroupUncheckedCreateWithoutTasksInput = {
   nivel: string
   carrera?: string | null
   turno?: string | null
+  room?: string | null
+  recesoInicio?: string | null
+  recesoFin?: string | null
+  sesionesPorDia?: number | null
   docenteEmail?: string | null
   capacidad?: number
   alumnosInscritos?: number
@@ -1323,6 +1505,10 @@ export type EnglishGroupUpdateWithoutTasksInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1346,6 +1532,10 @@ export type EnglishGroupUncheckedUpdateWithoutTasksInput = {
   nivel?: Prisma.StringFieldUpdateOperationsInput | string
   carrera?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   turno?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  room?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoInicio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  recesoFin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sesionesPorDia?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   docenteEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   capacidad?: Prisma.IntFieldUpdateOperationsInput | number
   alumnosInscritos?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1445,6 +1635,10 @@ export type EnglishGroupSelect<ExtArgs extends runtime.Types.Extensions.Internal
   nivel?: boolean
   carrera?: boolean
   turno?: boolean
+  room?: boolean
+  recesoInicio?: boolean
+  recesoFin?: boolean
+  sesionesPorDia?: boolean
   docenteEmail?: boolean
   capacidad?: boolean
   alumnosInscritos?: boolean
@@ -1470,6 +1664,10 @@ export type EnglishGroupSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   nivel?: boolean
   carrera?: boolean
   turno?: boolean
+  room?: boolean
+  recesoInicio?: boolean
+  recesoFin?: boolean
+  sesionesPorDia?: boolean
   docenteEmail?: boolean
   capacidad?: boolean
   alumnosInscritos?: boolean
@@ -1488,6 +1686,10 @@ export type EnglishGroupSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   nivel?: boolean
   carrera?: boolean
   turno?: boolean
+  room?: boolean
+  recesoInicio?: boolean
+  recesoFin?: boolean
+  sesionesPorDia?: boolean
   docenteEmail?: boolean
   capacidad?: boolean
   alumnosInscritos?: boolean
@@ -1506,6 +1708,10 @@ export type EnglishGroupSelectScalar = {
   nivel?: boolean
   carrera?: boolean
   turno?: boolean
+  room?: boolean
+  recesoInicio?: boolean
+  recesoFin?: boolean
+  sesionesPorDia?: boolean
   docenteEmail?: boolean
   capacidad?: boolean
   alumnosInscritos?: boolean
@@ -1516,7 +1722,7 @@ export type EnglishGroupSelectScalar = {
   updatedAt?: boolean
 }
 
-export type EnglishGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "codeId" | "nombre" | "grupo" | "nivel" | "carrera" | "turno" | "docenteEmail" | "capacidad" | "alumnosInscritos" | "status" | "directorEmail" | "institutionCode" | "createdAt" | "updatedAt", ExtArgs["result"]["englishGroup"]>
+export type EnglishGroupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "codeId" | "nombre" | "grupo" | "nivel" | "carrera" | "turno" | "room" | "recesoInicio" | "recesoFin" | "sesionesPorDia" | "docenteEmail" | "capacidad" | "alumnosInscritos" | "status" | "directorEmail" | "institutionCode" | "createdAt" | "updatedAt", ExtArgs["result"]["englishGroup"]>
 export type EnglishGroupInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   members?: boolean | Prisma.EnglishGroup$membersArgs<ExtArgs>
   attendances?: boolean | Prisma.EnglishGroup$attendancesArgs<ExtArgs>
@@ -1547,6 +1753,10 @@ export type $EnglishGroupPayload<ExtArgs extends runtime.Types.Extensions.Intern
     nivel: string
     carrera: string | null
     turno: string | null
+    room: string | null
+    recesoInicio: string | null
+    recesoFin: string | null
+    sesionesPorDia: number | null
     docenteEmail: string | null
     capacidad: number
     alumnosInscritos: number
@@ -1991,6 +2201,10 @@ export interface EnglishGroupFieldRefs {
   readonly nivel: Prisma.FieldRef<"EnglishGroup", 'String'>
   readonly carrera: Prisma.FieldRef<"EnglishGroup", 'String'>
   readonly turno: Prisma.FieldRef<"EnglishGroup", 'String'>
+  readonly room: Prisma.FieldRef<"EnglishGroup", 'String'>
+  readonly recesoInicio: Prisma.FieldRef<"EnglishGroup", 'String'>
+  readonly recesoFin: Prisma.FieldRef<"EnglishGroup", 'String'>
+  readonly sesionesPorDia: Prisma.FieldRef<"EnglishGroup", 'Int'>
   readonly docenteEmail: Prisma.FieldRef<"EnglishGroup", 'String'>
   readonly capacidad: Prisma.FieldRef<"EnglishGroup", 'Int'>
   readonly alumnosInscritos: Prisma.FieldRef<"EnglishGroup", 'Int'>

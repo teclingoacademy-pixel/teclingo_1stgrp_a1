@@ -317,6 +317,7 @@ export type LessonWhereInput = {
   grammarTips?: Prisma.LessonGrammarTipListRelationFilter
   quickVocab?: Prisma.LessonQuickVocabListRelationFilter
   mallaWeeks?: Prisma.MallaWeekListRelationFilter
+  classSessions?: Prisma.ClassSessionListRelationFilter
 }
 
 export type LessonOrderByWithRelationInput = {
@@ -348,6 +349,7 @@ export type LessonOrderByWithRelationInput = {
   grammarTips?: Prisma.LessonGrammarTipOrderByRelationAggregateInput
   quickVocab?: Prisma.LessonQuickVocabOrderByRelationAggregateInput
   mallaWeeks?: Prisma.MallaWeekOrderByRelationAggregateInput
+  classSessions?: Prisma.ClassSessionOrderByRelationAggregateInput
 }
 
 export type LessonWhereUniqueInput = Prisma.AtLeast<{
@@ -382,6 +384,7 @@ export type LessonWhereUniqueInput = Prisma.AtLeast<{
   grammarTips?: Prisma.LessonGrammarTipListRelationFilter
   quickVocab?: Prisma.LessonQuickVocabListRelationFilter
   mallaWeeks?: Prisma.MallaWeekListRelationFilter
+  classSessions?: Prisma.ClassSessionListRelationFilter
 }, "id">
 
 export type LessonOrderByWithAggregationInput = {
@@ -456,6 +459,7 @@ export type LessonCreateInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateInput = {
@@ -486,6 +490,7 @@ export type LessonUncheckedCreateInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUpdateInput = {
@@ -516,6 +521,7 @@ export type LessonUpdateInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateInput = {
@@ -546,6 +552,7 @@ export type LessonUncheckedUpdateInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateManyInput = {
@@ -680,6 +687,11 @@ export type LessonOrderByRelationAggregateInput = {
 export type LessonScalarRelationFilter = {
   is?: Prisma.LessonWhereInput
   isNot?: Prisma.LessonWhereInput
+}
+
+export type LessonNullableScalarRelationFilter = {
+  is?: Prisma.LessonWhereInput | null
+  isNot?: Prisma.LessonWhereInput | null
 }
 
 export type NullableIntFieldUpdateOperationsInput = {
@@ -924,6 +936,22 @@ export type LessonUpdateOneRequiredWithoutQuickVocabNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.LessonUpdateToOneWithWhereWithoutQuickVocabInput, Prisma.LessonUpdateWithoutQuickVocabInput>, Prisma.LessonUncheckedUpdateWithoutQuickVocabInput>
 }
 
+export type LessonCreateNestedOneWithoutClassSessionsInput = {
+  create?: Prisma.XOR<Prisma.LessonCreateWithoutClassSessionsInput, Prisma.LessonUncheckedCreateWithoutClassSessionsInput>
+  connectOrCreate?: Prisma.LessonCreateOrConnectWithoutClassSessionsInput
+  connect?: Prisma.LessonWhereUniqueInput
+}
+
+export type LessonUpdateOneWithoutClassSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.LessonCreateWithoutClassSessionsInput, Prisma.LessonUncheckedCreateWithoutClassSessionsInput>
+  connectOrCreate?: Prisma.LessonCreateOrConnectWithoutClassSessionsInput
+  upsert?: Prisma.LessonUpsertWithoutClassSessionsInput
+  disconnect?: Prisma.LessonWhereInput | boolean
+  delete?: Prisma.LessonWhereInput | boolean
+  connect?: Prisma.LessonWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LessonUpdateToOneWithWhereWithoutClassSessionsInput, Prisma.LessonUpdateWithoutClassSessionsInput>, Prisma.LessonUncheckedUpdateWithoutClassSessionsInput>
+}
+
 export type LessonCreateWithoutWeekInput = {
   id: string
   level: string
@@ -951,6 +979,7 @@ export type LessonCreateWithoutWeekInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutWeekInput = {
@@ -980,6 +1009,7 @@ export type LessonUncheckedCreateWithoutWeekInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutWeekInput = {
@@ -1056,6 +1086,7 @@ export type LessonCreateWithoutExercisesInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutExercisesInput = {
@@ -1085,6 +1116,7 @@ export type LessonUncheckedCreateWithoutExercisesInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutExercisesInput = {
@@ -1130,6 +1162,7 @@ export type LessonUpdateWithoutExercisesInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutExercisesInput = {
@@ -1159,6 +1192,7 @@ export type LessonUncheckedUpdateWithoutExercisesInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutUserProgressInput = {
@@ -1188,6 +1222,7 @@ export type LessonCreateWithoutUserProgressInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutUserProgressInput = {
@@ -1217,6 +1252,7 @@ export type LessonUncheckedCreateWithoutUserProgressInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutUserProgressInput = {
@@ -1262,6 +1298,7 @@ export type LessonUpdateWithoutUserProgressInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutUserProgressInput = {
@@ -1291,6 +1328,7 @@ export type LessonUncheckedUpdateWithoutUserProgressInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutVocabularyInput = {
@@ -1320,6 +1358,7 @@ export type LessonCreateWithoutVocabularyInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutVocabularyInput = {
@@ -1349,6 +1388,7 @@ export type LessonUncheckedCreateWithoutVocabularyInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutVocabularyInput = {
@@ -1394,6 +1434,7 @@ export type LessonUpdateWithoutVocabularyInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutVocabularyInput = {
@@ -1423,6 +1464,7 @@ export type LessonUncheckedUpdateWithoutVocabularyInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutTextsInput = {
@@ -1452,6 +1494,7 @@ export type LessonCreateWithoutTextsInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutTextsInput = {
@@ -1481,6 +1524,7 @@ export type LessonUncheckedCreateWithoutTextsInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutTextsInput = {
@@ -1526,6 +1570,7 @@ export type LessonUpdateWithoutTextsInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutTextsInput = {
@@ -1555,6 +1600,7 @@ export type LessonUncheckedUpdateWithoutTextsInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutTeacherScriptInput = {
@@ -1584,6 +1630,7 @@ export type LessonCreateWithoutTeacherScriptInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutTeacherScriptInput = {
@@ -1613,6 +1660,7 @@ export type LessonUncheckedCreateWithoutTeacherScriptInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutTeacherScriptInput = {
@@ -1658,6 +1706,7 @@ export type LessonUpdateWithoutTeacherScriptInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutTeacherScriptInput = {
@@ -1687,6 +1736,7 @@ export type LessonUncheckedUpdateWithoutTeacherScriptInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutTheorySectionsInput = {
@@ -1716,6 +1766,7 @@ export type LessonCreateWithoutTheorySectionsInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutTheorySectionsInput = {
@@ -1745,6 +1796,7 @@ export type LessonUncheckedCreateWithoutTheorySectionsInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutTheorySectionsInput = {
@@ -1790,6 +1842,7 @@ export type LessonUpdateWithoutTheorySectionsInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutTheorySectionsInput = {
@@ -1819,6 +1872,7 @@ export type LessonUncheckedUpdateWithoutTheorySectionsInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutKnowledgeMapInput = {
@@ -1848,6 +1902,7 @@ export type LessonCreateWithoutKnowledgeMapInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutKnowledgeMapInput = {
@@ -1877,6 +1932,7 @@ export type LessonUncheckedCreateWithoutKnowledgeMapInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutKnowledgeMapInput = {
@@ -1922,6 +1978,7 @@ export type LessonUpdateWithoutKnowledgeMapInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutKnowledgeMapInput = {
@@ -1951,6 +2008,7 @@ export type LessonUncheckedUpdateWithoutKnowledgeMapInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutMallaWeeksInput = {
@@ -1980,6 +2038,7 @@ export type LessonCreateWithoutMallaWeeksInput = {
   curriculum?: Prisma.LessonCurriculumCreateNestedOneWithoutLessonInput
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutMallaWeeksInput = {
@@ -2009,6 +2068,7 @@ export type LessonUncheckedCreateWithoutMallaWeeksInput = {
   curriculum?: Prisma.LessonCurriculumUncheckedCreateNestedOneWithoutLessonInput
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutMallaWeeksInput = {
@@ -2059,6 +2119,7 @@ export type LessonCreateWithoutContractInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutContractInput = {
@@ -2088,6 +2149,7 @@ export type LessonUncheckedCreateWithoutContractInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutContractInput = {
@@ -2133,6 +2195,7 @@ export type LessonUpdateWithoutContractInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutContractInput = {
@@ -2162,6 +2225,7 @@ export type LessonUncheckedUpdateWithoutContractInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutCurriculumInput = {
@@ -2191,6 +2255,7 @@ export type LessonCreateWithoutCurriculumInput = {
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutCurriculumInput = {
@@ -2220,6 +2285,7 @@ export type LessonUncheckedCreateWithoutCurriculumInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutCurriculumInput = {
@@ -2265,6 +2331,7 @@ export type LessonUpdateWithoutCurriculumInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutCurriculumInput = {
@@ -2294,6 +2361,7 @@ export type LessonUncheckedUpdateWithoutCurriculumInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutGrammarTipsInput = {
@@ -2323,6 +2391,7 @@ export type LessonCreateWithoutGrammarTipsInput = {
   curriculum?: Prisma.LessonCurriculumCreateNestedOneWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutGrammarTipsInput = {
@@ -2352,6 +2421,7 @@ export type LessonUncheckedCreateWithoutGrammarTipsInput = {
   curriculum?: Prisma.LessonCurriculumUncheckedCreateNestedOneWithoutLessonInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutGrammarTipsInput = {
@@ -2397,6 +2467,7 @@ export type LessonUpdateWithoutGrammarTipsInput = {
   curriculum?: Prisma.LessonCurriculumUpdateOneWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutGrammarTipsInput = {
@@ -2426,6 +2497,7 @@ export type LessonUncheckedUpdateWithoutGrammarTipsInput = {
   curriculum?: Prisma.LessonCurriculumUncheckedUpdateOneWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonCreateWithoutQuickVocabInput = {
@@ -2455,6 +2527,7 @@ export type LessonCreateWithoutQuickVocabInput = {
   curriculum?: Prisma.LessonCurriculumCreateNestedOneWithoutLessonInput
   grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionCreateNestedManyWithoutLessonInput
 }
 
 export type LessonUncheckedCreateWithoutQuickVocabInput = {
@@ -2484,6 +2557,7 @@ export type LessonUncheckedCreateWithoutQuickVocabInput = {
   curriculum?: Prisma.LessonCurriculumUncheckedCreateNestedOneWithoutLessonInput
   grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
   mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+  classSessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutLessonInput
 }
 
 export type LessonCreateOrConnectWithoutQuickVocabInput = {
@@ -2529,6 +2603,7 @@ export type LessonUpdateWithoutQuickVocabInput = {
   curriculum?: Prisma.LessonCurriculumUpdateOneWithoutLessonNestedInput
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutQuickVocabInput = {
@@ -2557,6 +2632,143 @@ export type LessonUncheckedUpdateWithoutQuickVocabInput = {
   contract?: Prisma.LessonContractUncheckedUpdateOneWithoutLessonNestedInput
   curriculum?: Prisma.LessonCurriculumUncheckedUpdateOneWithoutLessonNestedInput
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
+  mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
+}
+
+export type LessonCreateWithoutClassSessionsInput = {
+  id: string
+  level: string
+  title: string
+  description?: string | null
+  order?: number
+  isPublished?: boolean
+  createdAt?: Date | string
+  videoUrl?: string | null
+  tituloVideo?: string | null
+  temaPrincipal?: string | null
+  tipoContenido?: string | null
+  duracionMin?: number | null
+  semana?: number | null
+  sesion?: string | null
+  week?: Prisma.StudyWeekCreateNestedOneWithoutLessonsInput
+  exercises?: Prisma.ExerciseCreateNestedManyWithoutLessonInput
+  userProgress?: Prisma.UserProgressCreateNestedManyWithoutLessonInput
+  texts?: Prisma.TextBaseCreateNestedManyWithoutLessonInput
+  vocabulary?: Prisma.VocabularyItemCreateNestedManyWithoutLessonInput
+  teacherScript?: Prisma.TeacherScriptCreateNestedOneWithoutLessonInput
+  theorySections?: Prisma.LessonTheorySectionCreateNestedManyWithoutLessonInput
+  knowledgeMap?: Prisma.ClassKnowledgeMapCreateNestedOneWithoutLessonInput
+  contract?: Prisma.LessonContractCreateNestedOneWithoutLessonInput
+  curriculum?: Prisma.LessonCurriculumCreateNestedOneWithoutLessonInput
+  grammarTips?: Prisma.LessonGrammarTipCreateNestedManyWithoutLessonInput
+  quickVocab?: Prisma.LessonQuickVocabCreateNestedManyWithoutLessonInput
+  mallaWeeks?: Prisma.MallaWeekCreateNestedManyWithoutLessonsInput
+}
+
+export type LessonUncheckedCreateWithoutClassSessionsInput = {
+  id: string
+  level: string
+  title: string
+  description?: string | null
+  order?: number
+  isPublished?: boolean
+  createdAt?: Date | string
+  weekId?: string | null
+  videoUrl?: string | null
+  tituloVideo?: string | null
+  temaPrincipal?: string | null
+  tipoContenido?: string | null
+  duracionMin?: number | null
+  semana?: number | null
+  sesion?: string | null
+  exercises?: Prisma.ExerciseUncheckedCreateNestedManyWithoutLessonInput
+  userProgress?: Prisma.UserProgressUncheckedCreateNestedManyWithoutLessonInput
+  texts?: Prisma.TextBaseUncheckedCreateNestedManyWithoutLessonInput
+  vocabulary?: Prisma.VocabularyItemUncheckedCreateNestedManyWithoutLessonInput
+  teacherScript?: Prisma.TeacherScriptUncheckedCreateNestedOneWithoutLessonInput
+  theorySections?: Prisma.LessonTheorySectionUncheckedCreateNestedManyWithoutLessonInput
+  knowledgeMap?: Prisma.ClassKnowledgeMapUncheckedCreateNestedOneWithoutLessonInput
+  contract?: Prisma.LessonContractUncheckedCreateNestedOneWithoutLessonInput
+  curriculum?: Prisma.LessonCurriculumUncheckedCreateNestedOneWithoutLessonInput
+  grammarTips?: Prisma.LessonGrammarTipUncheckedCreateNestedManyWithoutLessonInput
+  quickVocab?: Prisma.LessonQuickVocabUncheckedCreateNestedManyWithoutLessonInput
+  mallaWeeks?: Prisma.MallaWeekUncheckedCreateNestedManyWithoutLessonsInput
+}
+
+export type LessonCreateOrConnectWithoutClassSessionsInput = {
+  where: Prisma.LessonWhereUniqueInput
+  create: Prisma.XOR<Prisma.LessonCreateWithoutClassSessionsInput, Prisma.LessonUncheckedCreateWithoutClassSessionsInput>
+}
+
+export type LessonUpsertWithoutClassSessionsInput = {
+  update: Prisma.XOR<Prisma.LessonUpdateWithoutClassSessionsInput, Prisma.LessonUncheckedUpdateWithoutClassSessionsInput>
+  create: Prisma.XOR<Prisma.LessonCreateWithoutClassSessionsInput, Prisma.LessonUncheckedCreateWithoutClassSessionsInput>
+  where?: Prisma.LessonWhereInput
+}
+
+export type LessonUpdateToOneWithWhereWithoutClassSessionsInput = {
+  where?: Prisma.LessonWhereInput
+  data: Prisma.XOR<Prisma.LessonUpdateWithoutClassSessionsInput, Prisma.LessonUncheckedUpdateWithoutClassSessionsInput>
+}
+
+export type LessonUpdateWithoutClassSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tituloVideo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  temaPrincipal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tipoContenido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duracionMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semana?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sesion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  week?: Prisma.StudyWeekUpdateOneWithoutLessonsNestedInput
+  exercises?: Prisma.ExerciseUpdateManyWithoutLessonNestedInput
+  userProgress?: Prisma.UserProgressUpdateManyWithoutLessonNestedInput
+  texts?: Prisma.TextBaseUpdateManyWithoutLessonNestedInput
+  vocabulary?: Prisma.VocabularyItemUpdateManyWithoutLessonNestedInput
+  teacherScript?: Prisma.TeacherScriptUpdateOneWithoutLessonNestedInput
+  theorySections?: Prisma.LessonTheorySectionUpdateManyWithoutLessonNestedInput
+  knowledgeMap?: Prisma.ClassKnowledgeMapUpdateOneWithoutLessonNestedInput
+  contract?: Prisma.LessonContractUpdateOneWithoutLessonNestedInput
+  curriculum?: Prisma.LessonCurriculumUpdateOneWithoutLessonNestedInput
+  grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
+  quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
+  mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+}
+
+export type LessonUncheckedUpdateWithoutClassSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  level?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  isPublished?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  weekId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tituloVideo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  temaPrincipal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tipoContenido?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  duracionMin?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  semana?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sesion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exercises?: Prisma.ExerciseUncheckedUpdateManyWithoutLessonNestedInput
+  userProgress?: Prisma.UserProgressUncheckedUpdateManyWithoutLessonNestedInput
+  texts?: Prisma.TextBaseUncheckedUpdateManyWithoutLessonNestedInput
+  vocabulary?: Prisma.VocabularyItemUncheckedUpdateManyWithoutLessonNestedInput
+  teacherScript?: Prisma.TeacherScriptUncheckedUpdateOneWithoutLessonNestedInput
+  theorySections?: Prisma.LessonTheorySectionUncheckedUpdateManyWithoutLessonNestedInput
+  knowledgeMap?: Prisma.ClassKnowledgeMapUncheckedUpdateOneWithoutLessonNestedInput
+  contract?: Prisma.LessonContractUncheckedUpdateOneWithoutLessonNestedInput
+  curriculum?: Prisma.LessonCurriculumUncheckedUpdateOneWithoutLessonNestedInput
+  grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
+  quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
 }
 
@@ -2604,6 +2816,7 @@ export type LessonUpdateWithoutWeekInput = {
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutWeekInput = {
@@ -2633,6 +2846,7 @@ export type LessonUncheckedUpdateWithoutWeekInput = {
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
   mallaWeeks?: Prisma.MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateManyWithoutWeekInput = {
@@ -2679,6 +2893,7 @@ export type LessonUpdateWithoutMallaWeeksInput = {
   curriculum?: Prisma.LessonCurriculumUpdateOneWithoutLessonNestedInput
   grammarTips?: Prisma.LessonGrammarTipUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUpdateManyWithoutLessonNestedInput
+  classSessions?: Prisma.ClassSessionUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateWithoutMallaWeeksInput = {
@@ -2708,6 +2923,7 @@ export type LessonUncheckedUpdateWithoutMallaWeeksInput = {
   curriculum?: Prisma.LessonCurriculumUncheckedUpdateOneWithoutLessonNestedInput
   grammarTips?: Prisma.LessonGrammarTipUncheckedUpdateManyWithoutLessonNestedInput
   quickVocab?: Prisma.LessonQuickVocabUncheckedUpdateManyWithoutLessonNestedInput
+  classSessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutLessonNestedInput
 }
 
 export type LessonUncheckedUpdateManyWithoutMallaWeeksInput = {
@@ -2742,6 +2958,7 @@ export type LessonCountOutputType = {
   grammarTips: number
   quickVocab: number
   mallaWeeks: number
+  classSessions: number
 }
 
 export type LessonCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2753,6 +2970,7 @@ export type LessonCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   grammarTips?: boolean | LessonCountOutputTypeCountGrammarTipsArgs
   quickVocab?: boolean | LessonCountOutputTypeCountQuickVocabArgs
   mallaWeeks?: boolean | LessonCountOutputTypeCountMallaWeeksArgs
+  classSessions?: boolean | LessonCountOutputTypeCountClassSessionsArgs
 }
 
 /**
@@ -2821,6 +3039,13 @@ export type LessonCountOutputTypeCountMallaWeeksArgs<ExtArgs extends runtime.Typ
   where?: Prisma.MallaWeekWhereInput
 }
 
+/**
+ * LessonCountOutputType without action
+ */
+export type LessonCountOutputTypeCountClassSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassSessionWhereInput
+}
+
 
 export type LessonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2851,6 +3076,7 @@ export type LessonSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   grammarTips?: boolean | Prisma.Lesson$grammarTipsArgs<ExtArgs>
   quickVocab?: boolean | Prisma.Lesson$quickVocabArgs<ExtArgs>
   mallaWeeks?: boolean | Prisma.Lesson$mallaWeeksArgs<ExtArgs>
+  classSessions?: boolean | Prisma.Lesson$classSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.LessonCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lesson"]>
 
@@ -2925,6 +3151,7 @@ export type LessonInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   grammarTips?: boolean | Prisma.Lesson$grammarTipsArgs<ExtArgs>
   quickVocab?: boolean | Prisma.Lesson$quickVocabArgs<ExtArgs>
   mallaWeeks?: boolean | Prisma.Lesson$mallaWeeksArgs<ExtArgs>
+  classSessions?: boolean | Prisma.Lesson$classSessionsArgs<ExtArgs>
   _count?: boolean | Prisma.LessonCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LessonIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2950,6 +3177,7 @@ export type $LessonPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     grammarTips: Prisma.$LessonGrammarTipPayload<ExtArgs>[]
     quickVocab: Prisma.$LessonQuickVocabPayload<ExtArgs>[]
     mallaWeeks: Prisma.$MallaWeekPayload<ExtArgs>[]
+    classSessions: Prisma.$ClassSessionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3374,6 +3602,7 @@ export interface Prisma__LessonClient<T, Null = never, ExtArgs extends runtime.T
   grammarTips<T extends Prisma.Lesson$grammarTipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$grammarTipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonGrammarTipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   quickVocab<T extends Prisma.Lesson$quickVocabArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$quickVocabArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonQuickVocabPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   mallaWeeks<T extends Prisma.Lesson$mallaWeeksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$mallaWeeksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MallaWeekPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  classSessions<T extends Prisma.Lesson$classSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Lesson$classSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4098,6 +4327,30 @@ export type Lesson$mallaWeeksArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.MallaWeekScalarFieldEnum | Prisma.MallaWeekScalarFieldEnum[]
+}
+
+/**
+ * Lesson.classSessions
+ */
+export type Lesson$classSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassSession
+   */
+  select?: Prisma.ClassSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassSession
+   */
+  omit?: Prisma.ClassSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassSessionInclude<ExtArgs> | null
+  where?: Prisma.ClassSessionWhereInput
+  orderBy?: Prisma.ClassSessionOrderByWithRelationInput | Prisma.ClassSessionOrderByWithRelationInput[]
+  cursor?: Prisma.ClassSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClassSessionScalarFieldEnum | Prisma.ClassSessionScalarFieldEnum[]
 }
 
 /**

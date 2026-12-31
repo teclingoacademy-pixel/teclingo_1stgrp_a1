@@ -444,6 +444,7 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   NotificationPreference: 'NotificationPreference',
   StudentGradeRecord: 'StudentGradeRecord',
+  ClassSession: 'ClassSession',
   AdvisorAvailability: 'AdvisorAvailability',
   EvidenceRecord: 'EvidenceRecord',
   Task: 'Task',
@@ -464,7 +465,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord" | "advisorAvailability" | "evidenceRecord" | "task" | "taskCompletion" | "taskAttachment"
+    modelProps: "user" | "credential" | "accessPass" | "passGrant" | "lesson" | "studyLevel" | "studyWeek" | "exercise" | "userProgress" | "submission" | "directorProfile" | "teacherProfile" | "studentProfile" | "englishGroup" | "englishGroupSchedule" | "groupMember" | "attendance" | "goal" | "achievement" | "calendarEvent" | "conversation" | "conversationMember" | "message" | "vocabularyItem" | "exerciseVocabulary" | "textBase" | "exam" | "examResult" | "examQuestion" | "teacherScript" | "lessonTheorySection" | "skillTutorial" | "grammarTopic" | "grammarExample" | "classKnowledgeMap" | "mallaWeek" | "coursePhase" | "programSemester" | "semesterSkill" | "productionModelText" | "grammarBlock" | "grammarStructure" | "vocabBlock" | "lessonContract" | "lessonCurriculum" | "lessonGrammarTip" | "lessonQuickVocab" | "studentPresentation" | "pronunciationAttempt" | "userSession" | "userActivity" | "pushSubscription" | "notificationPreference" | "studentGradeRecord" | "classSession" | "advisorAvailability" | "evidenceRecord" | "task" | "taskCompletion" | "taskAttachment"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4464,6 +4465,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ClassSession: {
+      payload: Prisma.$ClassSessionPayload<ExtArgs>
+      fields: Prisma.ClassSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClassSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClassSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.ClassSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClassSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>
+        }
+        findMany: {
+          args: Prisma.ClassSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>[]
+        }
+        create: {
+          args: Prisma.ClassSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>
+        }
+        createMany: {
+          args: Prisma.ClassSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClassSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.ClassSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>
+        }
+        update: {
+          args: Prisma.ClassSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ClassSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClassSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClassSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ClassSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClassSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.ClassSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClassSession>
+        }
+        groupBy: {
+          args: Prisma.ClassSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClassSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClassSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClassSessionCountAggregateOutputType> | number
+        }
+      }
+    }
     AdvisorAvailability: {
       payload: Prisma.$AdvisorAvailabilityPayload<ExtArgs>
       fields: Prisma.AdvisorAvailabilityFieldRefs
@@ -5101,6 +5176,7 @@ export const DirectorProfileScalarFieldEnum = {
   turnoDistancia: 'turnoDistancia',
   modalidad: 'modalidad',
   semestres: 'semestres',
+  academicScheduleConfig: 'academicScheduleConfig',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -5161,6 +5237,10 @@ export const EnglishGroupScalarFieldEnum = {
   nivel: 'nivel',
   carrera: 'carrera',
   turno: 'turno',
+  room: 'room',
+  recesoInicio: 'recesoInicio',
+  recesoFin: 'recesoFin',
+  sesionesPorDia: 'sesionesPorDia',
   docenteEmail: 'docenteEmail',
   capacidad: 'capacidad',
   alumnosInscritos: 'alumnosInscritos',
@@ -5386,6 +5466,10 @@ export const ExamScalarFieldEnum = {
   coverageTo: 'coverageTo',
   description: 'description',
   isPublished: 'isPublished',
+  examType: 'examType',
+  showResultsToStudents: 'showResultsToStudents',
+  weekId: 'weekId',
+  scheduledAt: 'scheduledAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -5400,7 +5484,12 @@ export const ExamResultScalarFieldEnum = {
   score: 'score',
   percentage: 'percentage',
   passed: 'passed',
-  completedAt: 'completedAt'
+  completedAt: 'completedAt',
+  aiScore: 'aiScore',
+  aiAudit: 'aiAudit',
+  aiBreakdown: 'aiBreakdown',
+  showResultsToStudents: 'showResultsToStudents',
+  evaluatedAt: 'evaluatedAt'
 } as const
 
 export type ExamResultScalarFieldEnum = (typeof ExamResultScalarFieldEnum)[keyof typeof ExamResultScalarFieldEnum]
@@ -5514,7 +5603,12 @@ export const MallaWeekScalarFieldEnum = {
   title: 'title',
   shortTitle: 'shortTitle',
   mcer: 'mcer',
-  grammarFocus: 'grammarFocus'
+  grammarFocus: 'grammarFocus',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  isVacation: 'isVacation',
+  sessionsCount: 'sessionsCount',
+  examType: 'examType'
 } as const
 
 export type MallaWeekScalarFieldEnum = (typeof MallaWeekScalarFieldEnum)[keyof typeof MallaWeekScalarFieldEnum]
@@ -5540,7 +5634,16 @@ export const ProgramSemesterScalarFieldEnum = {
   code: 'code',
   name: 'name',
   order: 'order',
-  cefrTag: 'cefrTag'
+  cefrTag: 'cefrTag',
+  mcerLevel: 'mcerLevel',
+  totalHours: 'totalHours',
+  sessionsPerWeek: 'sessionsPerWeek',
+  hoursPerSession: 'hoursPerSession',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  vacationStart: 'vacationStart',
+  vacationEnd: 'vacationEnd',
+  calendarRef: 'calendarRef'
 } as const
 
 export type ProgramSemesterScalarFieldEnum = (typeof ProgramSemesterScalarFieldEnum)[keyof typeof ProgramSemesterScalarFieldEnum]
@@ -5772,14 +5875,36 @@ export const StudentGradeRecordScalarFieldEnum = {
   progressPct: 'progressPct',
   riskStatus: 'riskStatus',
   aiBreakdown: 'aiBreakdown',
+  aiAudit: 'aiAudit',
   source: 'source',
   consolidatedBy: 'consolidatedBy',
   consolidatedAt: 'consolidatedAt',
+  lastEvaluatedAt: 'lastEvaluatedAt',
+  lastEvaluationBy: 'lastEvaluationBy',
+  lastEvaluationDiffs: 'lastEvaluationDiffs',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type StudentGradeRecordScalarFieldEnum = (typeof StudentGradeRecordScalarFieldEnum)[keyof typeof StudentGradeRecordScalarFieldEnum]
+
+
+export const ClassSessionScalarFieldEnum = {
+  id: 'id',
+  weekId: 'weekId',
+  sessionNumber: 'sessionNumber',
+  date: 'date',
+  durationMinutes: 'durationMinutes',
+  type: 'type',
+  lessonId: 'lessonId',
+  examType: 'examType',
+  title: 'title',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClassSessionScalarFieldEnum = (typeof ClassSessionScalarFieldEnum)[keyof typeof ClassSessionScalarFieldEnum]
 
 
 export const AdvisorAvailabilityScalarFieldEnum = {
@@ -6195,6 +6320,7 @@ export type GlobalOmitConfig = {
   pushSubscription?: Prisma.PushSubscriptionOmit
   notificationPreference?: Prisma.NotificationPreferenceOmit
   studentGradeRecord?: Prisma.StudentGradeRecordOmit
+  classSession?: Prisma.ClassSessionOmit
   advisorAvailability?: Prisma.AdvisorAvailabilityOmit
   evidenceRecord?: Prisma.EvidenceRecordOmit
   task?: Prisma.TaskOmit

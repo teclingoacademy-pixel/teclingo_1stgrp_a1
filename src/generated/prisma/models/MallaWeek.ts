@@ -28,10 +28,12 @@ export type AggregateMallaWeek = {
 
 export type MallaWeekAvgAggregateOutputType = {
   weekNumber: number | null
+  sessionsCount: number | null
 }
 
 export type MallaWeekSumAggregateOutputType = {
   weekNumber: number | null
+  sessionsCount: number | null
 }
 
 export type MallaWeekMinAggregateOutputType = {
@@ -45,6 +47,11 @@ export type MallaWeekMinAggregateOutputType = {
   shortTitle: string | null
   mcer: string | null
   grammarFocus: string | null
+  startDate: Date | null
+  endDate: Date | null
+  isVacation: boolean | null
+  sessionsCount: number | null
+  examType: string | null
 }
 
 export type MallaWeekMaxAggregateOutputType = {
@@ -58,6 +65,11 @@ export type MallaWeekMaxAggregateOutputType = {
   shortTitle: string | null
   mcer: string | null
   grammarFocus: string | null
+  startDate: Date | null
+  endDate: Date | null
+  isVacation: boolean | null
+  sessionsCount: number | null
+  examType: string | null
 }
 
 export type MallaWeekCountAggregateOutputType = {
@@ -72,16 +84,23 @@ export type MallaWeekCountAggregateOutputType = {
   shortTitle: number
   mcer: number
   grammarFocus: number
+  startDate: number
+  endDate: number
+  isVacation: number
+  sessionsCount: number
+  examType: number
   _all: number
 }
 
 
 export type MallaWeekAvgAggregateInputType = {
   weekNumber?: true
+  sessionsCount?: true
 }
 
 export type MallaWeekSumAggregateInputType = {
   weekNumber?: true
+  sessionsCount?: true
 }
 
 export type MallaWeekMinAggregateInputType = {
@@ -95,6 +114,11 @@ export type MallaWeekMinAggregateInputType = {
   shortTitle?: true
   mcer?: true
   grammarFocus?: true
+  startDate?: true
+  endDate?: true
+  isVacation?: true
+  sessionsCount?: true
+  examType?: true
 }
 
 export type MallaWeekMaxAggregateInputType = {
@@ -108,6 +132,11 @@ export type MallaWeekMaxAggregateInputType = {
   shortTitle?: true
   mcer?: true
   grammarFocus?: true
+  startDate?: true
+  endDate?: true
+  isVacation?: true
+  sessionsCount?: true
+  examType?: true
 }
 
 export type MallaWeekCountAggregateInputType = {
@@ -122,6 +151,11 @@ export type MallaWeekCountAggregateInputType = {
   shortTitle?: true
   mcer?: true
   grammarFocus?: true
+  startDate?: true
+  endDate?: true
+  isVacation?: true
+  sessionsCount?: true
+  examType?: true
   _all?: true
 }
 
@@ -223,6 +257,11 @@ export type MallaWeekGroupByOutputType = {
   shortTitle: string | null
   mcer: string | null
   grammarFocus: string | null
+  startDate: Date | null
+  endDate: Date | null
+  isVacation: boolean
+  sessionsCount: number
+  examType: string | null
   _count: MallaWeekCountAggregateOutputType | null
   _avg: MallaWeekAvgAggregateOutputType | null
   _sum: MallaWeekSumAggregateOutputType | null
@@ -260,7 +299,14 @@ export type MallaWeekWhereInput = {
   shortTitle?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   mcer?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   grammarFocus?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
+  startDate?: Prisma.DateTimeNullableFilter<"MallaWeek"> | Date | string | null
+  endDate?: Prisma.DateTimeNullableFilter<"MallaWeek"> | Date | string | null
+  isVacation?: Prisma.BoolFilter<"MallaWeek"> | boolean
+  sessionsCount?: Prisma.IntFilter<"MallaWeek"> | number
+  examType?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   lessons?: Prisma.LessonListRelationFilter
+  sessions?: Prisma.ClassSessionListRelationFilter
+  exams?: Prisma.ExamListRelationFilter
 }
 
 export type MallaWeekOrderByWithRelationInput = {
@@ -275,7 +321,14 @@ export type MallaWeekOrderByWithRelationInput = {
   shortTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   mcer?: Prisma.SortOrderInput | Prisma.SortOrder
   grammarFocus?: Prisma.SortOrderInput | Prisma.SortOrder
+  startDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVacation?: Prisma.SortOrder
+  sessionsCount?: Prisma.SortOrder
+  examType?: Prisma.SortOrderInput | Prisma.SortOrder
   lessons?: Prisma.LessonOrderByRelationAggregateInput
+  sessions?: Prisma.ClassSessionOrderByRelationAggregateInput
+  exams?: Prisma.ExamOrderByRelationAggregateInput
 }
 
 export type MallaWeekWhereUniqueInput = Prisma.AtLeast<{
@@ -294,7 +347,14 @@ export type MallaWeekWhereUniqueInput = Prisma.AtLeast<{
   shortTitle?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   mcer?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   grammarFocus?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
+  startDate?: Prisma.DateTimeNullableFilter<"MallaWeek"> | Date | string | null
+  endDate?: Prisma.DateTimeNullableFilter<"MallaWeek"> | Date | string | null
+  isVacation?: Prisma.BoolFilter<"MallaWeek"> | boolean
+  sessionsCount?: Prisma.IntFilter<"MallaWeek"> | number
+  examType?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   lessons?: Prisma.LessonListRelationFilter
+  sessions?: Prisma.ClassSessionListRelationFilter
+  exams?: Prisma.ExamListRelationFilter
 }, "id" | "levelCode_weekNumber">
 
 export type MallaWeekOrderByWithAggregationInput = {
@@ -309,6 +369,11 @@ export type MallaWeekOrderByWithAggregationInput = {
   shortTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   mcer?: Prisma.SortOrderInput | Prisma.SortOrder
   grammarFocus?: Prisma.SortOrderInput | Prisma.SortOrder
+  startDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  endDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVacation?: Prisma.SortOrder
+  sessionsCount?: Prisma.SortOrder
+  examType?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MallaWeekCountOrderByAggregateInput
   _avg?: Prisma.MallaWeekAvgOrderByAggregateInput
   _max?: Prisma.MallaWeekMaxOrderByAggregateInput
@@ -331,6 +396,11 @@ export type MallaWeekScalarWhereWithAggregatesInput = {
   shortTitle?: Prisma.StringNullableWithAggregatesFilter<"MallaWeek"> | string | null
   mcer?: Prisma.StringNullableWithAggregatesFilter<"MallaWeek"> | string | null
   grammarFocus?: Prisma.StringNullableWithAggregatesFilter<"MallaWeek"> | string | null
+  startDate?: Prisma.DateTimeNullableWithAggregatesFilter<"MallaWeek"> | Date | string | null
+  endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"MallaWeek"> | Date | string | null
+  isVacation?: Prisma.BoolWithAggregatesFilter<"MallaWeek"> | boolean
+  sessionsCount?: Prisma.IntWithAggregatesFilter<"MallaWeek"> | number
+  examType?: Prisma.StringNullableWithAggregatesFilter<"MallaWeek"> | string | null
 }
 
 export type MallaWeekCreateInput = {
@@ -345,7 +415,14 @@ export type MallaWeekCreateInput = {
   shortTitle?: string | null
   mcer?: string | null
   grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
   lessons?: Prisma.LessonCreateNestedManyWithoutMallaWeeksInput
+  sessions?: Prisma.ClassSessionCreateNestedManyWithoutWeekInput
+  exams?: Prisma.ExamCreateNestedManyWithoutWeekInput
 }
 
 export type MallaWeekUncheckedCreateInput = {
@@ -360,7 +437,14 @@ export type MallaWeekUncheckedCreateInput = {
   shortTitle?: string | null
   mcer?: string | null
   grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
   lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutMallaWeeksInput
+  sessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutWeekInput
+  exams?: Prisma.ExamUncheckedCreateNestedManyWithoutWeekInput
 }
 
 export type MallaWeekUpdateInput = {
@@ -375,7 +459,14 @@ export type MallaWeekUpdateInput = {
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lessons?: Prisma.LessonUpdateManyWithoutMallaWeeksNestedInput
+  sessions?: Prisma.ClassSessionUpdateManyWithoutWeekNestedInput
+  exams?: Prisma.ExamUpdateManyWithoutWeekNestedInput
 }
 
 export type MallaWeekUncheckedUpdateInput = {
@@ -390,7 +481,14 @@ export type MallaWeekUncheckedUpdateInput = {
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lessons?: Prisma.LessonUncheckedUpdateManyWithoutMallaWeeksNestedInput
+  sessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutWeekNestedInput
+  exams?: Prisma.ExamUncheckedUpdateManyWithoutWeekNestedInput
 }
 
 export type MallaWeekCreateManyInput = {
@@ -405,6 +503,11 @@ export type MallaWeekCreateManyInput = {
   shortTitle?: string | null
   mcer?: string | null
   grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
 }
 
 export type MallaWeekUpdateManyMutationInput = {
@@ -419,6 +522,11 @@ export type MallaWeekUpdateManyMutationInput = {
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MallaWeekUncheckedUpdateManyInput = {
@@ -433,6 +541,11 @@ export type MallaWeekUncheckedUpdateManyInput = {
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type MallaWeekListRelationFilter = {
@@ -443,6 +556,11 @@ export type MallaWeekListRelationFilter = {
 
 export type MallaWeekOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
+}
+
+export type MallaWeekNullableScalarRelationFilter = {
+  is?: Prisma.MallaWeekWhereInput | null
+  isNot?: Prisma.MallaWeekWhereInput | null
 }
 
 export type MallaWeekLevelCodeWeekNumberCompoundUniqueInput = {
@@ -462,10 +580,16 @@ export type MallaWeekCountOrderByAggregateInput = {
   shortTitle?: Prisma.SortOrder
   mcer?: Prisma.SortOrder
   grammarFocus?: Prisma.SortOrder
+  startDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrder
+  isVacation?: Prisma.SortOrder
+  sessionsCount?: Prisma.SortOrder
+  examType?: Prisma.SortOrder
 }
 
 export type MallaWeekAvgOrderByAggregateInput = {
   weekNumber?: Prisma.SortOrder
+  sessionsCount?: Prisma.SortOrder
 }
 
 export type MallaWeekMaxOrderByAggregateInput = {
@@ -479,6 +603,11 @@ export type MallaWeekMaxOrderByAggregateInput = {
   shortTitle?: Prisma.SortOrder
   mcer?: Prisma.SortOrder
   grammarFocus?: Prisma.SortOrder
+  startDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrder
+  isVacation?: Prisma.SortOrder
+  sessionsCount?: Prisma.SortOrder
+  examType?: Prisma.SortOrder
 }
 
 export type MallaWeekMinOrderByAggregateInput = {
@@ -492,10 +621,21 @@ export type MallaWeekMinOrderByAggregateInput = {
   shortTitle?: Prisma.SortOrder
   mcer?: Prisma.SortOrder
   grammarFocus?: Prisma.SortOrder
+  startDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrder
+  isVacation?: Prisma.SortOrder
+  sessionsCount?: Prisma.SortOrder
+  examType?: Prisma.SortOrder
 }
 
 export type MallaWeekSumOrderByAggregateInput = {
   weekNumber?: Prisma.SortOrder
+  sessionsCount?: Prisma.SortOrder
+}
+
+export type MallaWeekScalarRelationFilter = {
+  is?: Prisma.MallaWeekWhereInput
+  isNot?: Prisma.MallaWeekWhereInput
 }
 
 export type MallaWeekCreateNestedManyWithoutLessonsInput = {
@@ -536,6 +676,22 @@ export type MallaWeekUncheckedUpdateManyWithoutLessonsNestedInput = {
   deleteMany?: Prisma.MallaWeekScalarWhereInput | Prisma.MallaWeekScalarWhereInput[]
 }
 
+export type MallaWeekCreateNestedOneWithoutExamsInput = {
+  create?: Prisma.XOR<Prisma.MallaWeekCreateWithoutExamsInput, Prisma.MallaWeekUncheckedCreateWithoutExamsInput>
+  connectOrCreate?: Prisma.MallaWeekCreateOrConnectWithoutExamsInput
+  connect?: Prisma.MallaWeekWhereUniqueInput
+}
+
+export type MallaWeekUpdateOneWithoutExamsNestedInput = {
+  create?: Prisma.XOR<Prisma.MallaWeekCreateWithoutExamsInput, Prisma.MallaWeekUncheckedCreateWithoutExamsInput>
+  connectOrCreate?: Prisma.MallaWeekCreateOrConnectWithoutExamsInput
+  upsert?: Prisma.MallaWeekUpsertWithoutExamsInput
+  disconnect?: Prisma.MallaWeekWhereInput | boolean
+  delete?: Prisma.MallaWeekWhereInput | boolean
+  connect?: Prisma.MallaWeekWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MallaWeekUpdateToOneWithWhereWithoutExamsInput, Prisma.MallaWeekUpdateWithoutExamsInput>, Prisma.MallaWeekUncheckedUpdateWithoutExamsInput>
+}
+
 export type MallaWeekCreatelessonIdsInput = {
   set: string[]
 }
@@ -543,6 +699,20 @@ export type MallaWeekCreatelessonIdsInput = {
 export type MallaWeekUpdatelessonIdsInput = {
   set?: string[]
   push?: string | string[]
+}
+
+export type MallaWeekCreateNestedOneWithoutSessionsInput = {
+  create?: Prisma.XOR<Prisma.MallaWeekCreateWithoutSessionsInput, Prisma.MallaWeekUncheckedCreateWithoutSessionsInput>
+  connectOrCreate?: Prisma.MallaWeekCreateOrConnectWithoutSessionsInput
+  connect?: Prisma.MallaWeekWhereUniqueInput
+}
+
+export type MallaWeekUpdateOneRequiredWithoutSessionsNestedInput = {
+  create?: Prisma.XOR<Prisma.MallaWeekCreateWithoutSessionsInput, Prisma.MallaWeekUncheckedCreateWithoutSessionsInput>
+  connectOrCreate?: Prisma.MallaWeekCreateOrConnectWithoutSessionsInput
+  upsert?: Prisma.MallaWeekUpsertWithoutSessionsInput
+  connect?: Prisma.MallaWeekWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MallaWeekUpdateToOneWithWhereWithoutSessionsInput, Prisma.MallaWeekUpdateWithoutSessionsInput>, Prisma.MallaWeekUncheckedUpdateWithoutSessionsInput>
 }
 
 export type MallaWeekCreateWithoutLessonsInput = {
@@ -557,6 +727,13 @@ export type MallaWeekCreateWithoutLessonsInput = {
   shortTitle?: string | null
   mcer?: string | null
   grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
+  sessions?: Prisma.ClassSessionCreateNestedManyWithoutWeekInput
+  exams?: Prisma.ExamCreateNestedManyWithoutWeekInput
 }
 
 export type MallaWeekUncheckedCreateWithoutLessonsInput = {
@@ -571,6 +748,13 @@ export type MallaWeekUncheckedCreateWithoutLessonsInput = {
   shortTitle?: string | null
   mcer?: string | null
   grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
+  sessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutWeekInput
+  exams?: Prisma.ExamUncheckedCreateNestedManyWithoutWeekInput
 }
 
 export type MallaWeekCreateOrConnectWithoutLessonsInput = {
@@ -609,6 +793,211 @@ export type MallaWeekScalarWhereInput = {
   shortTitle?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   mcer?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
   grammarFocus?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
+  startDate?: Prisma.DateTimeNullableFilter<"MallaWeek"> | Date | string | null
+  endDate?: Prisma.DateTimeNullableFilter<"MallaWeek"> | Date | string | null
+  isVacation?: Prisma.BoolFilter<"MallaWeek"> | boolean
+  sessionsCount?: Prisma.IntFilter<"MallaWeek"> | number
+  examType?: Prisma.StringNullableFilter<"MallaWeek"> | string | null
+}
+
+export type MallaWeekCreateWithoutExamsInput = {
+  id?: string
+  levelCode: string
+  weekNumber: number
+  phase?: string | null
+  lessonIds?: Prisma.MallaWeekCreatelessonIdsInput | string[]
+  isExamWeek?: boolean
+  isClosingWeek?: boolean
+  title?: string | null
+  shortTitle?: string | null
+  mcer?: string | null
+  grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
+  lessons?: Prisma.LessonCreateNestedManyWithoutMallaWeeksInput
+  sessions?: Prisma.ClassSessionCreateNestedManyWithoutWeekInput
+}
+
+export type MallaWeekUncheckedCreateWithoutExamsInput = {
+  id?: string
+  levelCode: string
+  weekNumber: number
+  phase?: string | null
+  lessonIds?: Prisma.MallaWeekCreatelessonIdsInput | string[]
+  isExamWeek?: boolean
+  isClosingWeek?: boolean
+  title?: string | null
+  shortTitle?: string | null
+  mcer?: string | null
+  grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
+  lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutMallaWeeksInput
+  sessions?: Prisma.ClassSessionUncheckedCreateNestedManyWithoutWeekInput
+}
+
+export type MallaWeekCreateOrConnectWithoutExamsInput = {
+  where: Prisma.MallaWeekWhereUniqueInput
+  create: Prisma.XOR<Prisma.MallaWeekCreateWithoutExamsInput, Prisma.MallaWeekUncheckedCreateWithoutExamsInput>
+}
+
+export type MallaWeekUpsertWithoutExamsInput = {
+  update: Prisma.XOR<Prisma.MallaWeekUpdateWithoutExamsInput, Prisma.MallaWeekUncheckedUpdateWithoutExamsInput>
+  create: Prisma.XOR<Prisma.MallaWeekCreateWithoutExamsInput, Prisma.MallaWeekUncheckedCreateWithoutExamsInput>
+  where?: Prisma.MallaWeekWhereInput
+}
+
+export type MallaWeekUpdateToOneWithWhereWithoutExamsInput = {
+  where?: Prisma.MallaWeekWhereInput
+  data: Prisma.XOR<Prisma.MallaWeekUpdateWithoutExamsInput, Prisma.MallaWeekUncheckedUpdateWithoutExamsInput>
+}
+
+export type MallaWeekUpdateWithoutExamsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  levelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  weekNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  phase?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessonIds?: Prisma.MallaWeekUpdatelessonIdsInput | string[]
+  isExamWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClosingWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessons?: Prisma.LessonUpdateManyWithoutMallaWeeksNestedInput
+  sessions?: Prisma.ClassSessionUpdateManyWithoutWeekNestedInput
+}
+
+export type MallaWeekUncheckedUpdateWithoutExamsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  levelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  weekNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  phase?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessonIds?: Prisma.MallaWeekUpdatelessonIdsInput | string[]
+  isExamWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClosingWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessons?: Prisma.LessonUncheckedUpdateManyWithoutMallaWeeksNestedInput
+  sessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutWeekNestedInput
+}
+
+export type MallaWeekCreateWithoutSessionsInput = {
+  id?: string
+  levelCode: string
+  weekNumber: number
+  phase?: string | null
+  lessonIds?: Prisma.MallaWeekCreatelessonIdsInput | string[]
+  isExamWeek?: boolean
+  isClosingWeek?: boolean
+  title?: string | null
+  shortTitle?: string | null
+  mcer?: string | null
+  grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
+  lessons?: Prisma.LessonCreateNestedManyWithoutMallaWeeksInput
+  exams?: Prisma.ExamCreateNestedManyWithoutWeekInput
+}
+
+export type MallaWeekUncheckedCreateWithoutSessionsInput = {
+  id?: string
+  levelCode: string
+  weekNumber: number
+  phase?: string | null
+  lessonIds?: Prisma.MallaWeekCreatelessonIdsInput | string[]
+  isExamWeek?: boolean
+  isClosingWeek?: boolean
+  title?: string | null
+  shortTitle?: string | null
+  mcer?: string | null
+  grammarFocus?: string | null
+  startDate?: Date | string | null
+  endDate?: Date | string | null
+  isVacation?: boolean
+  sessionsCount?: number
+  examType?: string | null
+  lessons?: Prisma.LessonUncheckedCreateNestedManyWithoutMallaWeeksInput
+  exams?: Prisma.ExamUncheckedCreateNestedManyWithoutWeekInput
+}
+
+export type MallaWeekCreateOrConnectWithoutSessionsInput = {
+  where: Prisma.MallaWeekWhereUniqueInput
+  create: Prisma.XOR<Prisma.MallaWeekCreateWithoutSessionsInput, Prisma.MallaWeekUncheckedCreateWithoutSessionsInput>
+}
+
+export type MallaWeekUpsertWithoutSessionsInput = {
+  update: Prisma.XOR<Prisma.MallaWeekUpdateWithoutSessionsInput, Prisma.MallaWeekUncheckedUpdateWithoutSessionsInput>
+  create: Prisma.XOR<Prisma.MallaWeekCreateWithoutSessionsInput, Prisma.MallaWeekUncheckedCreateWithoutSessionsInput>
+  where?: Prisma.MallaWeekWhereInput
+}
+
+export type MallaWeekUpdateToOneWithWhereWithoutSessionsInput = {
+  where?: Prisma.MallaWeekWhereInput
+  data: Prisma.XOR<Prisma.MallaWeekUpdateWithoutSessionsInput, Prisma.MallaWeekUncheckedUpdateWithoutSessionsInput>
+}
+
+export type MallaWeekUpdateWithoutSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  levelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  weekNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  phase?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessonIds?: Prisma.MallaWeekUpdatelessonIdsInput | string[]
+  isExamWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClosingWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessons?: Prisma.LessonUpdateManyWithoutMallaWeeksNestedInput
+  exams?: Prisma.ExamUpdateManyWithoutWeekNestedInput
+}
+
+export type MallaWeekUncheckedUpdateWithoutSessionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  levelCode?: Prisma.StringFieldUpdateOperationsInput | string
+  weekNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  phase?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessonIds?: Prisma.MallaWeekUpdatelessonIdsInput | string[]
+  isExamWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isClosingWeek?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lessons?: Prisma.LessonUncheckedUpdateManyWithoutMallaWeeksNestedInput
+  exams?: Prisma.ExamUncheckedUpdateManyWithoutWeekNestedInput
 }
 
 export type MallaWeekUpdateWithoutLessonsInput = {
@@ -623,6 +1012,13 @@ export type MallaWeekUpdateWithoutLessonsInput = {
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessions?: Prisma.ClassSessionUpdateManyWithoutWeekNestedInput
+  exams?: Prisma.ExamUpdateManyWithoutWeekNestedInput
 }
 
 export type MallaWeekUncheckedUpdateWithoutLessonsInput = {
@@ -637,6 +1033,13 @@ export type MallaWeekUncheckedUpdateWithoutLessonsInput = {
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sessions?: Prisma.ClassSessionUncheckedUpdateManyWithoutWeekNestedInput
+  exams?: Prisma.ExamUncheckedUpdateManyWithoutWeekNestedInput
 }
 
 export type MallaWeekUncheckedUpdateManyWithoutLessonsInput = {
@@ -651,6 +1054,11 @@ export type MallaWeekUncheckedUpdateManyWithoutLessonsInput = {
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mcer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   grammarFocus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  isVacation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionsCount?: Prisma.IntFieldUpdateOperationsInput | number
+  examType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -660,10 +1068,14 @@ export type MallaWeekUncheckedUpdateManyWithoutLessonsInput = {
 
 export type MallaWeekCountOutputType = {
   lessons: number
+  sessions: number
+  exams: number
 }
 
 export type MallaWeekCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lessons?: boolean | MallaWeekCountOutputTypeCountLessonsArgs
+  sessions?: boolean | MallaWeekCountOutputTypeCountSessionsArgs
+  exams?: boolean | MallaWeekCountOutputTypeCountExamsArgs
 }
 
 /**
@@ -683,6 +1095,20 @@ export type MallaWeekCountOutputTypeCountLessonsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.LessonWhereInput
 }
 
+/**
+ * MallaWeekCountOutputType without action
+ */
+export type MallaWeekCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClassSessionWhereInput
+}
+
+/**
+ * MallaWeekCountOutputType without action
+ */
+export type MallaWeekCountOutputTypeCountExamsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ExamWhereInput
+}
+
 
 export type MallaWeekSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -696,7 +1122,14 @@ export type MallaWeekSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   shortTitle?: boolean
   mcer?: boolean
   grammarFocus?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  isVacation?: boolean
+  sessionsCount?: boolean
+  examType?: boolean
   lessons?: boolean | Prisma.MallaWeek$lessonsArgs<ExtArgs>
+  sessions?: boolean | Prisma.MallaWeek$sessionsArgs<ExtArgs>
+  exams?: boolean | Prisma.MallaWeek$examsArgs<ExtArgs>
   _count?: boolean | Prisma.MallaWeekCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mallaWeek"]>
 
@@ -712,6 +1145,11 @@ export type MallaWeekSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   shortTitle?: boolean
   mcer?: boolean
   grammarFocus?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  isVacation?: boolean
+  sessionsCount?: boolean
+  examType?: boolean
 }, ExtArgs["result"]["mallaWeek"]>
 
 export type MallaWeekSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -726,6 +1164,11 @@ export type MallaWeekSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   shortTitle?: boolean
   mcer?: boolean
   grammarFocus?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  isVacation?: boolean
+  sessionsCount?: boolean
+  examType?: boolean
 }, ExtArgs["result"]["mallaWeek"]>
 
 export type MallaWeekSelectScalar = {
@@ -740,11 +1183,18 @@ export type MallaWeekSelectScalar = {
   shortTitle?: boolean
   mcer?: boolean
   grammarFocus?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  isVacation?: boolean
+  sessionsCount?: boolean
+  examType?: boolean
 }
 
-export type MallaWeekOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "levelCode" | "weekNumber" | "phase" | "lessonIds" | "isExamWeek" | "isClosingWeek" | "title" | "shortTitle" | "mcer" | "grammarFocus", ExtArgs["result"]["mallaWeek"]>
+export type MallaWeekOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "levelCode" | "weekNumber" | "phase" | "lessonIds" | "isExamWeek" | "isClosingWeek" | "title" | "shortTitle" | "mcer" | "grammarFocus" | "startDate" | "endDate" | "isVacation" | "sessionsCount" | "examType", ExtArgs["result"]["mallaWeek"]>
 export type MallaWeekInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   lessons?: boolean | Prisma.MallaWeek$lessonsArgs<ExtArgs>
+  sessions?: boolean | Prisma.MallaWeek$sessionsArgs<ExtArgs>
+  exams?: boolean | Prisma.MallaWeek$examsArgs<ExtArgs>
   _count?: boolean | Prisma.MallaWeekCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MallaWeekIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -754,6 +1204,8 @@ export type $MallaWeekPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "MallaWeek"
   objects: {
     lessons: Prisma.$LessonPayload<ExtArgs>[]
+    sessions: Prisma.$ClassSessionPayload<ExtArgs>[]
+    exams: Prisma.$ExamPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -767,6 +1219,11 @@ export type $MallaWeekPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     shortTitle: string | null
     mcer: string | null
     grammarFocus: string | null
+    startDate: Date | null
+    endDate: Date | null
+    isVacation: boolean
+    sessionsCount: number
+    examType: string | null
   }, ExtArgs["result"]["mallaWeek"]>
   composites: {}
 }
@@ -1162,6 +1619,8 @@ readonly fields: MallaWeekFieldRefs;
 export interface Prisma__MallaWeekClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   lessons<T extends Prisma.MallaWeek$lessonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MallaWeek$lessonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LessonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sessions<T extends Prisma.MallaWeek$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MallaWeek$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClassSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  exams<T extends Prisma.MallaWeek$examsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MallaWeek$examsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExamPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1202,6 +1661,11 @@ export interface MallaWeekFieldRefs {
   readonly shortTitle: Prisma.FieldRef<"MallaWeek", 'String'>
   readonly mcer: Prisma.FieldRef<"MallaWeek", 'String'>
   readonly grammarFocus: Prisma.FieldRef<"MallaWeek", 'String'>
+  readonly startDate: Prisma.FieldRef<"MallaWeek", 'DateTime'>
+  readonly endDate: Prisma.FieldRef<"MallaWeek", 'DateTime'>
+  readonly isVacation: Prisma.FieldRef<"MallaWeek", 'Boolean'>
+  readonly sessionsCount: Prisma.FieldRef<"MallaWeek", 'Int'>
+  readonly examType: Prisma.FieldRef<"MallaWeek", 'String'>
 }
     
 
@@ -1611,6 +2075,54 @@ export type MallaWeek$lessonsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.LessonScalarFieldEnum | Prisma.LessonScalarFieldEnum[]
+}
+
+/**
+ * MallaWeek.sessions
+ */
+export type MallaWeek$sessionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClassSession
+   */
+  select?: Prisma.ClassSessionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClassSession
+   */
+  omit?: Prisma.ClassSessionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClassSessionInclude<ExtArgs> | null
+  where?: Prisma.ClassSessionWhereInput
+  orderBy?: Prisma.ClassSessionOrderByWithRelationInput | Prisma.ClassSessionOrderByWithRelationInput[]
+  cursor?: Prisma.ClassSessionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClassSessionScalarFieldEnum | Prisma.ClassSessionScalarFieldEnum[]
+}
+
+/**
+ * MallaWeek.exams
+ */
+export type MallaWeek$examsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Exam
+   */
+  select?: Prisma.ExamSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Exam
+   */
+  omit?: Prisma.ExamOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ExamInclude<ExtArgs> | null
+  where?: Prisma.ExamWhereInput
+  orderBy?: Prisma.ExamOrderByWithRelationInput | Prisma.ExamOrderByWithRelationInput[]
+  cursor?: Prisma.ExamWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ExamScalarFieldEnum | Prisma.ExamScalarFieldEnum[]
 }
 
 /**
