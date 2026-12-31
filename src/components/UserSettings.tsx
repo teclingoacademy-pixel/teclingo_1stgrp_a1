@@ -83,6 +83,7 @@ export function UserSettings({
   } = useAppContext();
   
   const effectiveRole = role || contextRole;
+  const canEditSchedule = effectiveRole === 'DIRECTOR';
   
   const [activeTab, setActiveTab] = useState<'IDENTITY' | 'PERSONAL' | 'PROFESSIONAL' | 'SECURITY' | 'DIGITAL_CARD' | 'MODULES' | 'INSTITUTION'>(effectiveRole === 'ALUMNO' ? 'PERSONAL' : 'PERSONAL');
   const [isDirty, setIsDirty] = useState(false);
@@ -1620,7 +1621,7 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                      Horario académico: 50 minutos = 1 hora, sin acumulación.
                                    </p>
                                  </div>
-                                 <select
+                                 <select disabled={!canEditSchedule}
                                    value=""
                                    onChange={event => {
                                        const shift = ACADEMIC_SHIFTS.find(option => option.value === event.target.value);
@@ -1635,7 +1636,7 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                      .map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
                                  </select>
                                </div>
-                               <button
+                               <button disabled={!canEditSchedule}
                                  type="button"
                                  onClick={() => setShowSpecialShifts(value => !value)}
                                  aria-expanded={showSpecialShifts}
@@ -1656,7 +1657,7 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                    return (
                                      <div key={shift} className="rounded-xl border border-white/10 bg-black/20 p-3 sm:p-4">
                                        <label className="flex items-center gap-3 text-[10px] font-black uppercase tracking-wider text-white">
-                                         <input
+                                         <input disabled={!canEditSchedule}
                                            type="checkbox"
                                            checked={enabled}
                                            onChange={event => toggleAcademicShift(shift, event.target.checked)}
@@ -1673,7 +1674,7 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                              ] as const).map(([field, fieldLabel]) => (
                                                <label key={field} className="space-y-1">
                                                  <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">{fieldLabel}</span>
-                                                 <select
+                                                 <select disabled={!canEditSchedule}
                                                    value={shiftConfig[field]}
                                                    onChange={event => updateAcademicShift(shift, { [field]: event.target.value })}
                                                    className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
@@ -1685,7 +1686,7 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                              ))}
                                              <label className="space-y-1">
                                                <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">Sesiones por día</span>
-                                               <select
+                                               <select disabled={!canEditSchedule}
                                                  value={shiftConfig.sessionsPerDay || ''}
                                                  onChange={event => updateAcademicShift(shift, {
                                                    sessionsPerDay: parseSessionsPerDay(event.target.value),
@@ -1699,7 +1700,7 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                            </div>
                                            {!isSpecialShift && (
                                              <label className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-widest text-white/60">
-                                               <input
+                                               <input disabled={!canEditSchedule}
                                                  type="checkbox"
                                                  checked={shiftConfig.specialHours}
                                                  onChange={event => updateAcademicShift(shift, { specialHours: event.target.checked })}
@@ -1716,7 +1717,7 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                                ] as const).map(([field, fieldLabel]) => (
                                                  <label key={field} className="space-y-1">
                                                    <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">{fieldLabel}</span>
-                                                   <select
+                                                   <select disabled={!canEditSchedule}
                                                      value={shiftConfig[field]}
                                                      onChange={event => updateAcademicShift(shift, { [field]: event.target.value })}
                                                      className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
