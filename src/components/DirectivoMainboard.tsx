@@ -333,11 +333,31 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
     { id: 'alerts', label: 'Innovation Logs', icon: Terminal, badge: '12', category: 'Monitoreo & Innovación' },
   ];
 
-  const quickStats = [
-    { label: 'Matrícula Total', value: '1,284', trend: '+12%', icon: Users, color: 'text-cyan-400' },
-    { label: 'Retención IA', value: '94.2%', trend: '+3%', icon: TrendingUp, color: 'text-[#DEFF9A]' },
-    { label: 'Eficiencia Docente', value: '88%', trend: '-2%', icon: Zap, color: 'text-orange-400' },
-  ];
+  const [quickStats, setQuickStats] = useState([
+    { label: 'Matrícula Total', value: '—', trend: '', icon: Users, color: 'text-cyan-400' },
+    { label: 'Retención IA', value: '—', trend: '', icon: TrendingUp, color: 'text-[#DEFF9A]' },
+    { label: 'Eficiencia Docente', value: '—', trend: '', icon: Zap, color: 'text-orange-400' },
+  ]);
+
+  useEffect(() => {
+    const loadKpis = async () => {
+      if (!userEmail) return;
+      try {
+        const resp = await fetch(`${apiUrl('/api/director/kpis')}?email=${encodeURIComponent(userEmail)}`);
+        const json = await resp.json();
+        if (!json?.ok) return;
+        const d = json.data;
+        setQuickStats([
+          { label: 'Matrícula Total', value: String(d.matriculaTotal ?? 0), trend: '', icon: Users, color: 'text-cyan-400' },
+          { label: 'Retención IA', value: `${d.retencionIA ?? 0}%`, trend: '', icon: TrendingUp, color: 'text-[#DEFF9A]' },
+          { label: 'Eficiencia Docente', value: `${d.eficienciaDocente ?? 0}%`, trend: '', icon: Zap, color: 'text-orange-400' },
+        ]);
+      } catch (err) {
+        console.warn('[DirectivoMainboard] Error loading kpis:', err);
+      }
+    };
+    loadKpis();
+  }, [userEmail]);
 
   const filteredSidebarItems = sidebarItems.filter(item => {
     // Siempre mostrar estos botones críticos
@@ -613,9 +633,11 @@ export function DirectivoMainboard({ currentRole, onRoleChange }: DirectivoMainb
                               <div className={`w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center ${stat.color}`}>
                                  <stat.icon size={24} />
                               </div>
-                              <span className={`text-[10px] font-black px-2 py-1 rounded-lg ${stat.trend.startsWith('+') ? 'bg-[#DEFF9A]/10 text-[#DEFF9A]' : 'bg-red-500/10 text-red-400'}`}>
-                                 {stat.trend}
-                              </span>
+                              {stat.trend && (
+                                <span className={`text-[10px] font-black px-2 py-1 rounded-lg ${stat.trend.startsWith('+') ? 'bg-[#DEFF9A]/10 text-[#DEFF9A]' : 'bg-red-500/10 text-red-400'}`}>
+                                   {stat.trend}
+                                </span>
+                              )}
                            </div>
                            <p className="text-white/40 text-[10px] font-black uppercase tracking-widest mb-1">{stat.label}</p>
                            <h3 className="text-3xl font-black text-white tracking-tighter">{stat.value}</h3>

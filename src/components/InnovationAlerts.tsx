@@ -3,15 +3,43 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useEffect, useState } from 'react';
 import { MessageSquare, Bell, Zap, User } from 'lucide-react';
 import { GlassCard } from './GlassCard';
+import { apiUrl } from '../services/apiConfig';
 
-const alerts = [
-  { student: 'Ana Maria', risk: 'High', reason: 'Attendance < 70%' },
-  { student: 'Juan Pérez', risk: 'Medium', reason: 'Grammar scores dropping' },
-];
+interface DirectorAlert {
+  student: string;
+  email: string;
+  group?: string;
+  risk: 'High' | 'Medium';
+  riskStatus: string;
+  reason: string;
+}
 
 export function InnovationAlerts() {
+  const [alerts, setAlerts] = useState<DirectorAlert[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadAlerts = async () => {
+      const email = localStorage.getItem('teclingo_user_email') || '';
+      if (!email) { setLoading(false); return; }
+      try {
+        const resp = await fetch(`${apiUrl('/api/director/alerts')}?email=${encodeURIComponent(email)}`);
+        const json = await resp.json();
+        if (json?.ok && Array.isArray(json.data)) {
+          setAlerts(json.data);
+        }
+      } catch (err) {
+        console.warn('[InnovationAlerts] Error loading alerts:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadAlerts();
+  }, []);
+
   return (
     <div className="space-y-6">
       <GlassCard title="The Bridge" icon={MessageSquare} accent="cyan" delay={0.4}>
@@ -33,7 +61,13 @@ export function InnovationAlerts() {
 
       <GlassCard title="Alertas Tempranas" icon={Bell} accent="orange" delay={0.45}>
         <div className="space-y-3">
-          {alerts.map((alert, idx) => (
+          {loading && (
+            <p className="text-white/40 text-[10px] text-center py-4">Cargando alertas…</p>
+          )}
+          {!loading && alerts.length === 0 && (
+            <p className="text-white/40 text-[10px] text-center py-4">Sin alertas tempranas.</p>
+          )}
+          {!loading && alerts.map((alert, idx) => (
             <div key={idx} className="p-3 rounded-2xl bg-white/[0.02] border border-white/5 flex items-center gap-3">
               <div className={`w-1 h-8 rounded-full ${alert.risk === 'High' ? 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]' : 'bg-[#F59E0B]'}`} />
               <div className="flex-1">
