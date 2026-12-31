@@ -5,6 +5,7 @@ import { useAppContext } from '../context/AppContext';
 import identityService from '../services/identityService';
 import { obtenerConfigAcademica, listarUsuarios } from '../services/identityService';
 import type { GrupoIngles, MiembroGrupo, UsuarioComunidad, SesionHorario } from '../services/identityService';
+import { ACADEMIC_SHIFTS, type AcademicScheduleConfig } from '../utils/academicSchedule';
 
 const MODULOS = ['MODULO I', 'MODULO II', 'MODULO III', 'MODULO IV', 'MODULO V', 'MODULO VI'];
 
@@ -34,7 +35,7 @@ interface SesionForm {
 }
 
 function newSesion(): SesionForm {
-  return { id: Date.now().toString(), horaInicio: '08:00', horaFin: '10:00', diasArr: [] };
+  return { id: Date.now().toString(), horaInicio: '', horaFin: '', diasArr: [] };
 }
 
 export function GruposInglesDirector() {
@@ -48,7 +49,9 @@ export function GruposInglesDirector() {
   const [miembros, setMiembros] = useState<MiembroGrupo[]>([]);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [turnos, setTurnos] = useState<string[]>([]);
+  const [academicScheduleConfig, setAcademicScheduleConfig] = useState<AcademicScheduleConfig | null>(null);
   const [docentes, setDocentes] = useState<UsuarioComunidad[]>([]);
+  const [room, setRoom] = useState('');
   const [form, setForm] = useState({
     nombre: 'MODULO I',
     grupo: 'A',
@@ -71,10 +74,20 @@ export function GruposInglesDirector() {
     if (!email) return;
     try {
       const cfg = await obtenerConfigAcademica({ email });
-      if (cfg.ok && Array.isArray(cfg.turnos) && cfg.turnos.length > 0) {
-        setTurnos(cfg.turnos);
-        if (!form.turno) {
-          setForm(prev => ({ ...prev, turno: cfg.turnos![0] }));
+      if (cfg.ok) {
+        const configured = cfg.academicScheduleConfig || { sessionDurationMinutes: 50, shifts: {} };
+        const configuredShifts = ACADEMIC_SHIFTS
+          .map(({ value }) => value)
+          .filter(shift => Boolean(configured.shifts[shift]));
+        setAcademicScheduleConfig(configured);
+        setTurnos(configuredShifts);
+        if (configuredShifts.length > 0) {
+          const firstShift = configuredShifts[0];
+          const preset = configured.shifts[firstShift];
+          setForm(prev => ({ ...prev, turno: prev.turno || firstShift }));
+          setSesiones(prev => prev.map((session, index) => index === 0
+            ? { ...session, horaInicio: preset?.startTime || '', horaFin: preset?.endTime || '' }
+            : session));
         }
       }
     } catch (err) {
@@ -91,13 +104,32 @@ export function GruposInglesDirector() {
   useEffect(() => { cargarTurnos(); }, [email]);
   useEffect(() => { cargarDocentes(); }, []);
 
+  const selectedShift = ACADEMIC_SHIFTS.find(shift => shift.value === form.turno)?.value;
+  const selectedPreset = selectedShift ? academicScheduleConfig?.shifts[selectedShift] : undefined;
+
+  const handleShiftChange = (turno: string) => {
+    setForm(prev => ({ ...prev, turno }));
+    const shift = ACADEMIC_SHIFTS.find(option => option.value === turno)?.value;
+    const preset = shift ? academicScheduleConfig?.shifts[shift] : undefined;
+    setSesiones(prev => prev.map(session => ({
+      ...session,
+      horaInicio: preset?.startTime || '',
+      horaFin: preset?.endTime || '',
+    })));
+  };
+
   const handleCrear = async () => {
     setError('');
     if (!form.nombre.trim()) { setError('Selecciona un módulo'); return; }
     if (!form.turno) { setError('Selecciona un turno'); return; }
+    const preset = selectedPreset;
+    if (!preset?.startTime || !preset.endTime || !preset.sessionsPerDay) {
+      setError('El turno seleccionado no tiene horario o sesiones por día configurados en Settings.');
+      return;
+    }
 
     const validSesiones = sesiones
-      .filter(s => s.diasArr.length > 0)
+      .filter(s => s.diasArr.length > 0 && s.horaInicio && s.horaFin)
       .map((s, i) => ({
         horaInicio: s.horaInicio,
         horaFin: s.horaFin,
@@ -116,13 +148,18 @@ export function GruposInglesDirector() {
       nivel: form.nivel,
       turno: form.turno,
       sesiones: validSesiones,
-      capacidad: form.capacidad
+      capacidad: form.capacidad,
+      room: room.trim(),
+      recesoInicio: preset.recessStart,
+      recesoFin: preset.recessEnd,
+      sesionesPorDia: preset.sessionsPerDay,
     };
 
     const res = await identityService.crearGrupoIngles(email, payload);
     if (res.ok) {
       setShowCreate(false);
       setForm({ nombre: 'MODULO I', grupo: 'A', nivel: 'A1', turno: turnos[0] || '', capacidad: 30 });
+      setRoom('');
       setSesiones([newSesion()]);
       cargarGrupos();
     } else {
@@ -234,7 +271,7 @@ export function GruposInglesDirector() {
             {turnos.length > 0 ? (
               <select
                 value={form.turno}
-                onChange={e => setForm({ ...form, turno: e.target.value })}
+                onChange={e => handleShiftChange(e.target.value)}
                 className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#DEFF9A]"
               >
                 {turnos.map(t => (
@@ -248,6 +285,30 @@ export function GruposInglesDirector() {
             )}
           </div>
 
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="space-y-1.5">
+              <span className="block text-white/40 text-[10px] font-bold uppercase tracking-wider">Aula / ubicación</span>
+              <input
+                value={room}
+                onChange={event => setRoom(event.target.value)}
+                placeholder="Sin configurar"
+                className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#DEFF9A]"
+              />
+            </label>
+            <div className="space-y-1.5">
+              <span className="block text-white/40 text-[10px] font-bold uppercase tracking-wider">Horario heredado</span>
+              <p className="rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-white/70 text-xs">
+                {selectedPreset?.startTime && selectedPreset.endTime
+                  ? `${selectedPreset.startTime} — ${selectedPreset.endTime}`
+                  : 'Sin horario configurado'}
+                {' · '}Sesiones por día: {selectedPreset?.sessionsPerDay ?? '—'}
+                {' · '}Receso: {selectedPreset?.recessStart && selectedPreset.recessEnd
+                  ? `${selectedPreset.recessStart}–${selectedPreset.recessEnd}`
+                  : '—'}
+              </p>
+            </div>
+          </div>
+
           {/* SESIONES DE CLASE */}
           <div>
             <div className="flex items-center justify-between mb-3">
@@ -256,7 +317,12 @@ export function GruposInglesDirector() {
               </label>
               <button
                 type="button"
-                onClick={() => setSesiones(prev => [...prev, newSesion()])}
+                onClick={() => setSesiones(prev => [...prev, {
+                  ...newSesion(),
+                  horaInicio: selectedPreset?.startTime || '',
+                  horaFin: selectedPreset?.endTime || '',
+                }])}
+                disabled={sesiones.length >= (selectedPreset?.sessionsPerDay || 1)}
                 className="flex items-center gap-1 px-2 py-1 bg-[#DEFF9A]/10 border border-[#DEFF9A]/30 text-[#DEFF9A] text-[10px] font-bold uppercase rounded hover:bg-[#DEFF9A]/20 transition-colors"
               >
                 <Plus size={12} /> Agregar Sesión
@@ -370,7 +436,7 @@ export function GruposInglesDirector() {
 
           <button
             onClick={handleCrear}
-            disabled={!turnos.length}
+            disabled={!turnos.length || !selectedPreset?.startTime || !selectedPreset.endTime || !selectedPreset.sessionsPerDay}
             className="px-4 py-2 bg-[#DEFF9A] text-[#061a1a] font-black text-xs uppercase rounded hover:bg-[#c5e68a] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             Crear Grupo
@@ -411,6 +477,8 @@ export function GruposInglesDirector() {
                   <span className="text-white/30"> / {g.capacidad} (límite)</span>
                 </p>
                 {g.docente_email && <p>Docente: <span className="text-white">{g.docente_email}</span></p>}
+                <p>Aula: <span className="text-white">{g.room || 'Sin configurar'}</span> · Sesiones por día: <span className="text-white">{g.sesionesPorDia || '—'}</span></p>
+                <p>Receso: <span className="text-white">{g.recesoInicio && g.recesoFin ? `${g.recesoInicio}–${g.recesoFin}` : 'Sin configurar'}</span></p>
                 {g.sesiones && g.sesiones.length > 0 ? (
                   <div className="mt-2 space-y-1">
                     <p className="text-white/30 text-[9px] font-bold uppercase tracking-wider">Sesiones:</p>

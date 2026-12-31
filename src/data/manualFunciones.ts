@@ -447,7 +447,7 @@ export const MANUAL_FUNCIONES: FuncionManual[] = [
     id: 'dashboard-docente',
     titulo: 'Mi Clase',
     descripcion: 'Panel principal del docente.',
-    howTo: 'Es tu pantalla de inicio docente. Muestra grupos, asistencia y pendientes. Desde aquí accedes a planeación y calificaciones. Incluye accesos rápidos a tareas y evidencias.',
+    howTo: 'El panel SESIONES ACADÉMICAS toma turno, horario, aula, receso y sesiones por día del grupo. El tema del día y la siguiente clase se consultan de la planeación TecNM y el Libro Digital según la semana efectiva y el calendario institucional. El reloj usa el horario real del grupo: cada sesión académica equivale a 50 minutos (1 hora), sin acumular tiempo, aunque el bloque programado dure más. Si no hay horario, aula o planeación configurados, se indica sin inventar datos. El simulador de tiempo es una demostración colapsable y no modifica el reloj ni datos reales. La lista del grupo permanece vinculada a sus alumnos.',
     roles: ['DOCENTE'],
     categoria: 'Soporte & Global',
     componente: 'Dashboard inline',

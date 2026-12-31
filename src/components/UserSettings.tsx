@@ -46,10 +46,20 @@ import { QRCodeSVG } from 'qrcode.react';
 import { GlassCard } from './GlassCard';
 import { useAppContext, UserRole } from '../context/AppContext';
 import { ModuleManagement } from './ModuleManagement';
-import { guardarPerfil, obtenerPerfilCompleto, uploadAvatar, uploadCertificationDocument, misGruposIngles, listarHorariosDisponiblesDocente, guardarDirectorProfile, guardarTeacherProfile, guardarStudentProfile } from '../services/identityService';
+import { guardarPerfil, obtenerPerfilCompleto, obtenerDirectorProfile, uploadAvatar, uploadCertificationDocument, misGruposIngles, listarHorariosDisponiblesDocente, guardarDirectorProfile, guardarTeacherProfile, guardarStudentProfile } from '../services/identityService';
 import { CredentialPreviewCard } from './CredentialPreviewCard';
 import { downloadCredentialCardPdf, shareCredentialCardPdf, CredentialCardData } from '../services/credentialPdfService';
 import { WhatsAppButton, WHATSAPP_SALES_MESSAGE } from './WhatsAppButton';
+import {
+  ACADEMIC_SHIFTS,
+  buildTimeOptions,
+  createDefaultShiftConfig,
+  createEmptyAcademicScheduleConfig,
+  normalizeAcademicScheduleConfig,
+  parseSessionsPerDay,
+  type AcademicScheduleConfig,
+  type AcademicShift,
+} from '../utils/academicSchedule';
 
 export function UserSettings({ 
   role, 
@@ -264,6 +274,12 @@ export function UserSettings({
   const cargarPerfilDesdeLake = async () => {
     if (!userEmail) return;
     try {
+    if (effectiveRole === 'DIRECTOR') {
+      const directorProfile = await obtenerDirectorProfile(userEmail);
+      if (directorProfile?.academicScheduleConfig !== undefined) {
+        setAcademicScheduleConfig(normalizeAcademicScheduleConfig(directorProfile.academicScheduleConfig));
+      }
+    }
     // Enviamos `rol` para que el backend consulte la hoja específica
     // (ALUMNOS / DOCENTES / DIRECTORES) además de USUARIOS.
     const perfil = await obtenerPerfilCompleto({ email: userEmail, rol: effectiveRole as 'ALUMNO' | 'DOCENTE' | 'DIRECTOR' });
@@ -778,6 +794,7 @@ export function UserSettings({
     'SABATINO',
     'DISTANCIA / EN LÍNEA',
   ];
+  const SCHEDULE_TIME_OPTIONS = buildTimeOptions();
 
   const MODALIDADES = [
     'PRESENCIAL',
@@ -816,6 +833,37 @@ export function UserSettings({
     modalidad: 'PRESENCIAL',
     semestres: '',
   });
+  const [academicScheduleConfig, setAcademicScheduleConfig] = useState<AcademicScheduleConfig>(
+    createEmptyAcademicScheduleConfig
+  );
+  const [showSpecialShifts, setShowSpecialShifts] = useState(false);
+
+  const updateAcademicShift = (
+    shift: AcademicShift,
+    updates: Partial<NonNullable<AcademicScheduleConfig['shifts'][AcademicShift]>>
+  ) => {
+    setAcademicScheduleConfig(prev => {
+      const current = prev.shifts[shift] || createDefaultShiftConfig(shift);
+      const next = { ...current, ...updates };
+      if (!next.specialHours) {
+        const defaults = createDefaultShiftConfig(shift);
+        next.recessStart = defaults.recessStart;
+        next.recessEnd = defaults.recessEnd;
+      }
+      return { ...prev, shifts: { ...prev.shifts, [shift]: next } };
+    });
+    setIsDirty(true);
+  };
+
+  const toggleAcademicShift = (shift: AcademicShift, enabled: boolean) => {
+    setAcademicScheduleConfig(prev => {
+      const shifts = { ...prev.shifts };
+      if (enabled) shifts[shift] = shifts[shift] || createDefaultShiftConfig(shift);
+      else delete shifts[shift];
+      return { ...prev, shifts };
+    });
+    setIsDirty(true);
+  };
 
   const handleSave = async () => {
     if (isSaving) return;
@@ -890,7 +938,7 @@ export function UserSettings({
       // Guardar en PostgreSQL SIEMPRE (independiente de Google Sheets)
       try {
         if (effectiveRole === 'DIRECTOR') {
-          await guardarDirectorProfile(userEmail, {
+          const savedProfile = await guardarDirectorProfile(userEmail, {
             avatar: dirData.avatar || '',
             phone: dirData.phone, bio: dirData.bio, curp: dirData.curp,
             birthDate: dirData.birthDate, degree: dirData.degree,
@@ -912,7 +960,11 @@ export function UserSettings({
             turnoDistancia: instData.turnos.includes('DISTANCIA / EN LÍNEA'),
             modalidad: instData.modalidad,
             semestres: instData.semestres,
+            academicScheduleConfig,
           });
+          if (!savedProfile.ok) {
+            throw new Error(savedProfile.error || 'No se pudo guardar la configuración de horarios');
+          }
         } else if (effectiveRole === 'DOCENTE') {
           await guardarTeacherProfile(userEmail, {
             avatar: teacherData.avatar || '',
@@ -940,6 +992,7 @@ export function UserSettings({
         }
       } catch (pgErr) {
         console.error('Error guardando en PostgreSQL:', pgErr);
+        if (effectiveRole === 'DIRECTOR') throw pgErr;
       }
 
       const hoja = res.hoja ? ` en ${res.hoja}` : '';
@@ -953,7 +1006,7 @@ export function UserSettings({
       setShowToast(true);
       setIsDirty(false);
     } catch (err) {
-      setToastMessage('Error de conexion al guardar perfil');
+      setToastMessage(err instanceof Error ? `Error al guardar: ${err.message}` : 'Error al guardar perfil');
       setShowToast(true);
     } finally {
       setIsSaving(false);
@@ -1558,6 +1611,133 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                      </div>
                                    ))}
                                 </div>
+                             </div>
+                             <div className="mt-8 space-y-4 rounded-2xl border border-[#DEFF9A]/15 bg-[#DEFF9A]/[0.03] p-4 sm:p-6">
+                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                 <div>
+                                   <h4 className="text-[10px] font-black uppercase tracking-widest text-[#DEFF9A]">Turnos oficiales y horario de grupos</h4>
+                                   <p className="mt-1 text-[9px] font-medium text-white/40">
+                                     Horario académico: 50 minutos = 1 hora, sin acumulación.
+                                   </p>
+                                 </div>
+                                 <select
+                                   value=""
+                                   onChange={event => {
+                                       const shift = ACADEMIC_SHIFTS.find(option => option.value === event.target.value);
+                                       if (shift) toggleAcademicShift(shift.value, true);
+                                   }}
+                                   className="rounded-lg border border-[#DEFF9A]/20 bg-[#0b0f19] px-3 py-2 text-[9px] font-black uppercase tracking-wider text-[#DEFF9A]"
+                                 >
+                                   <option value="">+ Agregar turno</option>
+                                   {ACADEMIC_SHIFTS
+                                     .filter(({ value }) => value !== 'EN_LINEA' && value !== 'ESPECIAL')
+                                     .filter(({ value }) => !academicScheduleConfig.shifts[value])
+                                     .map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                                 </select>
+                               </div>
+                               <button
+                                 type="button"
+                                 onClick={() => setShowSpecialShifts(value => !value)}
+                                 aria-expanded={showSpecialShifts}
+                                 className="rounded-lg border border-white/10 px-3 py-2 text-[9px] font-black uppercase tracking-wider text-white/60"
+                               >
+                                 En línea / Especial {showSpecialShifts ? '−' : '+'}
+                               </button>
+                               <div className="space-y-3">
+                                 {ACADEMIC_SHIFTS.map(({ value: shift, label }) => {
+                                   const isSpecialShift = shift === 'EN_LINEA' || shift === 'ESPECIAL';
+                                   if (isSpecialShift && !showSpecialShifts) return null;
+                                   const shiftConfig = academicScheduleConfig.shifts[shift] || createDefaultShiftConfig(shift);
+                                   const enabled = Boolean(academicScheduleConfig.shifts[shift]);
+                                   const defaultBreak = shift === 'MATUTINO' || shift === 'SABATINO'
+                                     ? '09:30–10:00'
+                                     : shift === 'VESPERTINO' ? '15:30–16:00' : '';
+                                   const customBreak = shiftConfig.specialHours;
+                                   return (
+                                     <div key={shift} className="rounded-xl border border-white/10 bg-black/20 p-3 sm:p-4">
+                                       <label className="flex items-center gap-3 text-[10px] font-black uppercase tracking-wider text-white">
+                                         <input
+                                           type="checkbox"
+                                           checked={enabled}
+                                           onChange={event => toggleAcademicShift(shift, event.target.checked)}
+                                           className="accent-[#DEFF9A]"
+                                         />
+                                         {label}
+                                       </label>
+                                       {enabled && (
+                                         <div className="mt-4 space-y-4">
+                                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                             {([
+                                               ['startTime', 'Hora de inicio'],
+                                               ['endTime', 'Hora de salida'],
+                                             ] as const).map(([field, fieldLabel]) => (
+                                               <label key={field} className="space-y-1">
+                                                 <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">{fieldLabel}</span>
+                                                 <select
+                                                   value={shiftConfig[field]}
+                                                   onChange={event => updateAcademicShift(shift, { [field]: event.target.value })}
+                                                   className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
+                                                 >
+                                                   <option value="">Selecciona hora</option>
+                                                   {SCHEDULE_TIME_OPTIONS.map(time => <option key={time} value={time}>{time}</option>)}
+                                                 </select>
+                                               </label>
+                                             ))}
+                                             <label className="space-y-1">
+                                               <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">Sesiones por día</span>
+                                               <select
+                                                 value={shiftConfig.sessionsPerDay || ''}
+                                                 onChange={event => updateAcademicShift(shift, {
+                                                   sessionsPerDay: parseSessionsPerDay(event.target.value),
+                                                 })}
+                                                 className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
+                                               >
+                                                 <option value="">Selecciona cantidad</option>
+                                                 {[1, 2, 3].map(count => <option key={count} value={count}>{count}</option>)}
+                                               </select>
+                                             </label>
+                                           </div>
+                                           {!isSpecialShift && (
+                                             <label className="flex items-center gap-2 text-[8px] font-bold uppercase tracking-widest text-white/60">
+                                               <input
+                                                 type="checkbox"
+                                                 checked={shiftConfig.specialHours}
+                                                 onChange={event => updateAcademicShift(shift, { specialHours: event.target.checked })}
+                                                 className="accent-[#DEFF9A]"
+                                               />
+                                               Horario especial (permite editar el receso)
+                                             </label>
+                                           )}
+                                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                             {customBreak ? (
+                                               ([
+                                                 ['recessStart', 'Inicio de receso'],
+                                                 ['recessEnd', 'Fin de receso'],
+                                               ] as const).map(([field, fieldLabel]) => (
+                                                 <label key={field} className="space-y-1">
+                                                   <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">{fieldLabel}</span>
+                                                   <select
+                                                     value={shiftConfig[field]}
+                                                     onChange={event => updateAcademicShift(shift, { [field]: event.target.value })}
+                                                     className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
+                                                   >
+                                                     <option value="">Sin receso configurado</option>
+                                                     {SCHEDULE_TIME_OPTIONS.map(time => <option key={time} value={time}>{time}</option>)}
+                                                   </select>
+                                                 </label>
+                                               ))
+                                             ) : (
+                                               <div className="sm:col-span-2 text-[9px] font-bold uppercase tracking-wider text-white/45">
+                                                 Receso preset: {defaultBreak || 'No aplica'} (30 minutos)
+                                               </div>
+                                             )}
+                                           </div>
+                                         </div>
+                                       )}
+                                     </div>
+                                   );
+                                 })}
+                               </div>
                              </div>
                           </div>
                       </div>

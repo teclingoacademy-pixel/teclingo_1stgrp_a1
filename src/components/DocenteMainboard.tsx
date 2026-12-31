@@ -37,7 +37,8 @@ import {
   Sparkles,
   Shield,
   Image,
-  GraduationCap
+  GraduationCap,
+  HelpCircle,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sidebar, SidebarItem } from './Sidebar';
@@ -76,6 +77,17 @@ import { HelpButton } from './HelpButton';
 import { ManualTab } from './ManualTab';
 import { obtenerPerfilCompleto, listarGruposIngles, obtenerMiembrosDeGrupo } from '../services/identityService';
 import type { GrupoIngles, MiembroGrupo } from '../services/identityService';
+import {
+  obtenerDetalleSemestre,
+  obtenerLibroDigital,
+  obtenerSemestresPlaneacion,
+  obtenerSesionesPlaneacionDelDia,
+  obtenerSemanaEfectiva,
+  esDiaLectivoTecNM,
+  type DetalleSemestre,
+  type LibroDigitalResponse,
+} from '../services/planeacionApi';
+import { defaultRecessForShift } from '../utils/academicSchedule';
 
 interface DocenteMainboardProps {
   currentRole: UserRole;
@@ -96,11 +108,29 @@ interface GroupData {
   schedule: string;
   timeStart: string;
   timeEnd: string;
-  type: 'PRESENCIAL' | 'VIRTUAL';
-  topic: string;
+  turno: string;
+  sessions: Array<{ horaInicio: string; horaFin: string; dias: string; orden: number }>;
+  recessStart: string;
+  recessEnd: string;
+  sessionsPerDay: number | null;
   students: AlumnoAsistencia[];
   grupo_id: string;
   nivel: string;
+}
+
+interface PlanningDashboardData {
+  detail: DetalleSemestre | null;
+  book: LibroDigitalResponse | null;
+  error: string | null;
+}
+
+function horaAMinutos(hora: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hora);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+}
+
+function diaHorario(date: Date): string {
+  return ['DO', 'LU', 'MA', 'MI', 'JU', 'VI', 'SA'][date.getDay()];
 }
 
 export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboardProps) {
@@ -146,8 +176,12 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
   const [loadingGroups, setLoadingGroups] = useState(true);
   const [currentGroupIdx, setCurrentGroupIdx] = useState<number>(0);
   const [isGroupDropdownOpen, setIsGroupDropdownOpen] = useState<boolean>(false);
-  const [isAutoScheduleMode, setIsAutoScheduleMode] = useState<boolean>(true); // Option 1
-  const [elapsedMinutes, setElapsedMinutes] = useState<number>(0); // 0 to 50 min
+  const [isScheduleMonitor, setIsScheduleMonitor] = useState(true);
+  const [demoMinutes, setDemoMinutes] = useState(0);
+  const [now, setNow] = useState(() => new Date());
+  const [showTimeSimulator, setShowTimeSimulator] = useState(false);
+  const [simulatedMinutes, setSimulatedMinutes] = useState(0);
+  const [showAcademicContext, setShowAcademicContext] = useState(false);
 
   // Load real groups from API
   useEffect(() => {
@@ -177,21 +211,36 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
             photo: m.avatar || ''
           }));
           
-          // Parse schedule from sesiones
           const sesiones = g.sesiones || [];
-          const firstSession = sesiones[0];
-          const timeStart = firstSession?.horaInicio || '08:00';
-          const timeEnd = firstSession?.horaFin || '09:40';
+          const scheduledSessions = sesiones.map((session, index) => ({
+            horaInicio: session.horaInicio || '',
+            horaFin: session.horaFin || '',
+            dias: session.dias || '',
+            orden: session.orden || index + 1,
+          }));
+          const firstSession = scheduledSessions[0];
+          const timeStart = firstSession?.horaInicio || '';
+          const timeEnd = firstSession?.horaFin || '';
+          const shift = String(g.turno || '');
+          const defaultBreak = defaultRecessForShift(shift);
+          const room = g.room?.trim() || '';
+          const schedule = scheduledSessions
+            .filter(session => session.horaInicio && session.horaFin)
+            .map(session => `${session.horaInicio}–${session.horaFin}`)
+            .join(' • ');
           
           mappedGroups.push({
             id: g.code_id || g.grupo_id,
             name: g.nombre || `Grupo ${g.grupo}`,
-            room: g.turno === 'VIRTUAL' ? 'Zoom Lab' : 'Aula',
-            schedule: `${timeStart} - ${timeEnd}`,
+            room,
+            schedule,
             timeStart,
             timeEnd,
-            type: (g.turno === 'VIRTUAL' ? 'VIRTUAL' : 'PRESENCIAL') as 'PRESENCIAL' | 'VIRTUAL',
-            topic: `Nivel ${g.nivel} — ${g.nombre}`,
+            turno: shift,
+            sessions: scheduledSessions,
+            recessStart: g.recesoInicio || defaultBreak?.recessStart || '',
+            recessEnd: g.recesoFin || defaultBreak?.recessEnd || '',
+            sessionsPerDay: g.sesionesPorDia ?? null,
             students,
             grupo_id: g.grupo_id,
             nivel: g.nivel,
@@ -263,44 +312,122 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
   }, [userEmail]);
 
   const activeGroup = groups[currentGroupIdx];
-  const presentCount = activeGroup ? activeGroup.students.filter(s => s.present).length : 0;
   const totalStudentsCount = activeGroup ? activeGroup.students.length : 0;
+  const institutionalEvents = globalEvents.filter(e =>
+    e.visibility.includes('GLOBAL') || e.visibility.includes('DOCENTE')
+  );
+  const effectiveWeek = obtenerSemanaEfectiva(now);
+  const [planningData, setPlanningData] = useState<PlanningDashboardData>({
+    detail: null,
+    book: null,
+    error: null,
+  });
+  const [loadingPlanning, setLoadingPlanning] = useState(false);
 
-  const [lastClassSwapNotification, setLastClassSwapNotification] = useState<string | null>(null);
-
-  // Auto transition timer logic (Option 1)
   useEffect(() => {
-    let timer: NodeJS.Timeout | null = null;
-    if (isAutoScheduleMode) {
-      timer = setInterval(() => {
-        setElapsedMinutes(prev => {
-          if (prev >= 49) {
-            // Elapse to 50min: swap group and reset timer
-            const nextIdx = (currentGroupIdx + 1) % groups.length;
-            const nextGrp = groups[nextIdx];
-            setLastClassSwapNotification(
-              `¡Límite de clase de 50 min alcanzado! Avanzando al siguiente grupo en el horario: ${nextGrp.id} - ${nextGrp.name}`
-            );
-            setCurrentGroupIdx(nextIdx);
-            
-            // Clear notification after 6 seconds
-            setTimeout(() => {
-              setLastClassSwapNotification(null);
-            }, 6000);
-            
-            return 0;
-          }
-          return prev + 1;
-        });
-      }, 2500); // 2.5 seconds = 1 simulated minute. Easy to demonstrate in real-time.
-    } else {
-      setElapsedMinutes(0);
+    if (!activeGroup || !userEmail || !effectiveWeek) {
+      setPlanningData({ detail: null, book: null, error: null });
+      setLoadingPlanning(false);
+      return;
     }
 
-    return () => {
-      if (timer) clearInterval(timer);
+    let cancelled = false;
+    const loadPlanning = async () => {
+      setLoadingPlanning(true);
+      setPlanningData({ detail: null, book: null, error: null });
+      try {
+        const semesters = await obtenerSemestresPlaneacion(userEmail);
+        const targetLevel = activeGroup.nivel.trim().toUpperCase();
+        const semester = semesters.find(item =>
+          [item.cefrTag, item.code].some(value => value.trim().toUpperCase() === targetLevel)
+        );
+        if (!semester) {
+          if (!cancelled) {
+            setPlanningData({ detail: null, book: null, error: `No hay planeación asociada al nivel ${targetLevel}.` });
+          }
+          return;
+        }
+
+        const detail = await obtenerDetalleSemestre(semester.id, userEmail);
+        const week = detail.weeks.find(item => item.weekNumber === effectiveWeek);
+        if (!week) {
+          if (!cancelled) {
+            setPlanningData({ detail, book: null, error: `La semana efectiva ${effectiveWeek} no está disponible en la planeación.` });
+          }
+          return;
+        }
+
+        const weekId = week.studyWeekId || week.mallaWeekId || week.id;
+        const book = await obtenerLibroDigital({ semesterId: semester.id, weekId }, userEmail);
+        if (!cancelled) setPlanningData({ detail, book, error: null });
+      } catch (error) {
+        console.error('[DocenteMainboard] Error loading planning:', error);
+        if (!cancelled) {
+          setPlanningData({ detail: null, book: null, error: 'No se pudo cargar planeación y libro digital.' });
+        }
+      } finally {
+        if (!cancelled) setLoadingPlanning(false);
+      }
     };
-  }, [isAutoScheduleMode, currentGroupIdx, groups.length]);
+    void loadPlanning();
+    return () => { cancelled = true; };
+  }, [activeGroup?.nivel, effectiveWeek, userEmail]);
+
+  const instructionalDay = esDiaLectivoTecNM(now);
+  const scheduledToday = Boolean(effectiveWeek && instructionalDay && activeGroup?.sessions.some(session =>
+    session.dias.split(',').map(day => day.trim().toUpperCase()).includes(diaHorario(now))
+  ));
+  const dailyPlanningLessons = activeGroup && scheduledToday
+    ? obtenerSesionesPlaneacionDelDia(
+        planningData.detail?.lessons || [],
+        now,
+        activeGroup.sessionsPerDay
+      )
+    : [];
+  const todaysSchedule = scheduledToday ? activeGroup?.sessions
+    .filter(session => session.dias.split(',').map(day => day.trim().toUpperCase()).includes(diaHorario(now)))
+    .sort((a, b) => a.orden - b.orden) || [] : [];
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const currentSchedule = todaysSchedule.find(session => {
+    const start = horaAMinutos(session.horaInicio);
+    const end = horaAMinutos(session.horaFin);
+    return start !== null && end !== null && currentMinutes >= start && currentMinutes < end;
+  }) || null;
+  const nextSchedule = todaysSchedule.find(session => {
+    const start = horaAMinutos(session.horaInicio);
+    return start !== null && start > currentMinutes;
+  }) || null;
+  const recessStartMinutes = activeGroup?.recessStart ? horaAMinutos(activeGroup.recessStart) : null;
+  const recessEndMinutes = activeGroup?.recessEnd ? horaAMinutos(activeGroup.recessEnd) : null;
+  const isRecess = Boolean(effectiveWeek && instructionalDay && recessStartMinutes !== null && recessEndMinutes !== null &&
+    currentMinutes >= recessStartMinutes && currentMinutes < recessEndMinutes);
+  const currentScheduleStart = currentSchedule ? horaAMinutos(currentSchedule.horaInicio) : null;
+  const currentElapsedMinutes = currentScheduleStart !== null
+    ? Math.max(0, Math.min(50, currentMinutes - currentScheduleStart))
+    : 0;
+  const currentPlanningLesson = currentSchedule && dailyPlanningLessons.length
+    ? dailyPlanningLessons[Math.min(Math.max(currentSchedule.orden - 1, 0), dailyPlanningLessons.length - 1)]
+    : null;
+  const topicLesson = currentPlanningLesson || dailyPlanningLessons[0] || null;
+  const topicBookLesson = topicLesson
+    ? planningData.book?.lessons.find(lesson => lesson.id === topicLesson.id) || null
+    : null;
+  const nextPlanningLesson = currentPlanningLesson
+    ? planningData.detail?.lessons
+      .filter(lesson => lesson.semana === effectiveWeek)
+      .sort((a, b) => a.order - b.order)
+      .find(lesson => lesson.order > currentPlanningLesson.order) || null
+    : nextSchedule && dailyPlanningLessons.length
+      ? dailyPlanningLessons[Math.min(Math.max(nextSchedule.orden - 1, 0), dailyPlanningLessons.length - 1)]
+      : dailyPlanningLessons[0] || null;
+  const nextBookLesson = nextPlanningLesson
+    ? planningData.book?.lessons.find(lesson => lesson.id === nextPlanningLesson.id) || null
+    : null;
+
+  useEffect(() => {
+    const clock = setInterval(() => setNow(new Date()), 15_000);
+    return () => clearInterval(clock);
+  }, []);
 
   const sidebarItems: SidebarItem[] = [
     { id: 'dashboard', label: 'Mi Clase', icon: BarChart3, category: 'Soporte & Global', isPrincipal: true },
@@ -425,26 +552,25 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                     </div>
                   ) : (
                     <>
-                  {lastClassSwapNotification && (
-                    <motion.div 
-                      initial={{ opacity: 0, y: -20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      className="mb-8 p-5 bg-[#4ADE80]/15 border-2 border-[#4ADE80] text-white rounded-3xl flex items-center gap-4 backdrop-blur-xl shadow-[0_0_30px_rgba(74,222,128,0.2)]"
-                    >
-                      <CheckCircle2 className="text-[#4ADE80] shrink-0 animate-bounce" size={20} />
-                      <span className="text-xs font-black uppercase tracking-wider leading-relaxed">{lastClassSwapNotification}</span>
-                    </motion.div>
-                  )}
-
                   <header className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
                     <div>
-                        <h2 className="text-[#4ADE80] text-[10px] font-black uppercase tracking-[0.4em] mb-3">Módulo: Operación y Evidencia</h2>
-                        <h1 className="text-3xl md:text-4xl font-black text-white bevel-text uppercase tracking-tight">Clase del Día</h1>
+                        <h2 className="text-[#4ADE80] text-[10px] font-black uppercase tracking-[0.4em] mb-3">Planeación TecNM + Libro Digital</h2>
+                        <div className="flex items-center gap-3">
+                          <h1 className="text-3xl md:text-4xl font-black text-white bevel-text uppercase tracking-tight">Sesiones Académicas</h1>
+                          <button
+                            type="button"
+                            onClick={() => setShowAcademicContext(value => !value)}
+                            aria-label="Ayuda sobre sesiones académicas"
+                            aria-expanded={showAcademicContext}
+                            className="rounded-full border border-[#4ADE80]/40 p-2 text-[#4ADE80] hover:bg-[#4ADE80]/10"
+                          >
+                            <HelpCircle size={18} />
+                          </button>
+                        </div>
                     </div>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full md:w-auto">
                         <WhatsAppButton
-                          label="Teacher Online"
+                          label="WhatsApp"
                           sublabel="WhatsApp 8461108789"
                           message={WHATSAPP_TEACHER_MESSAGE}
                           iconSize={16}
@@ -464,43 +590,51 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                         <div className="text-left md:text-right w-full md:w-auto">
                         <p className="text-white/40 text-[10px] font-bold uppercase tracking-widest mb-1">Status de Sesión</p>
                         <div className="flex items-center gap-2 text-[#4ADE80] md:justify-end">
-                          <div className="w-2 h-2 rounded-full bg-[#4ADE80] animate-pulse shadow-[0_0_8px_#4ADE80]" />
-                          <span className="text-sm font-black uppercase tracking-widest">En Progreso</span>
+                          <div className={`w-2 h-2 rounded-full ${currentSchedule ? 'bg-[#4ADE80] animate-pulse' : 'bg-white/30'}`} />
+                          <span className="text-sm font-black uppercase tracking-widest">
+                            {!effectiveWeek ? 'Fuera del calendario lectivo' : !activeGroup.schedule ? 'Sin horario configurado' : !instructionalDay ? 'Día inhábil' : isRecess ? 'En receso' : currentSchedule ? 'En sesión' : 'Fuera de horario'}
+                          </span>
                         </div>
                     </div>
                   </div>
                 </header>
+                {showAcademicContext && (
+                  <div className="mb-6 rounded-2xl border border-[#4ADE80]/20 bg-[#4ADE80]/[0.05] p-5 text-[10px] leading-relaxed text-white/70">
+                    <p>Las sesiones y el tema se leen de la planeación TecNM y el Libro Digital, según la semana efectiva y el calendario institucional.</p>
+                    <p className="mt-2">El horario y el aula vienen del grupo. El receso configurado se muestra aquí; una sesión académica equivale a 50 minutos (1 hora) y no acumula tiempo. Un bloque del grupo puede durar más; el progreso se limita a 50 minutos desde su hora real de inicio.</p>
+                    <p className="mt-2">El simulador es solo una demostración y nunca modifica el reloj real ni los datos del grupo.</p>
+                  </div>
+                )}
 
-                {/* Switcher de Lógica de Operación (Opción 1 y Opción 2) */}
+                {/* Selector de grupo y vista del horario real */}
                 <div className="mb-8 flex flex-col xl:flex-row gap-4 items-stretch xl:items-center justify-between">
                   <div className="p-1.5 bg-white/5 border border-white/10 rounded-3xl flex flex-col sm:flex-row gap-2 max-w-2xl w-full xl:w-auto">
                     <button 
                       onClick={() => {
-                        setIsAutoScheduleMode(true);
-                        setElapsedMinutes(0);
+                        setIsScheduleMonitor(true);
                         setIsGroupDropdownOpen(false);
                       }}
-                      className={`flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${isAutoScheduleMode ? 'bg-gradient-to-r from-emerald-500 to-[#4ADE80] text-[#061a1a] shadow-[0_0_20px_rgba(74,222,128,0.25)]' : 'text-white/50 hover:bg-white/5 hover:text-white'}`}
+                      className={`flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${isScheduleMonitor ? 'bg-gradient-to-r from-emerald-500 to-[#4ADE80] text-[#061a1a] shadow-[0_0_20px_rgba(74,222,128,0.25)]' : 'text-white/50 hover:bg-white/5 hover:text-white'}`}
                       id="opt-auto-advance"
                     >
                       <Clock size={12} />
-                      Opción 1: Reloj Horario (Auto-Avance 50m)
+                      Horario real
                     </button>
                     <button 
                       onClick={() => {
-                        setIsAutoScheduleMode(false);
+                        setIsScheduleMonitor(false);
                       }}
-                      className={`flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${!isAutoScheduleMode ? 'bg-gradient-to-r from-cyan-500 to-[#22D3EE] text-[#061a1a] shadow-[0_0_20px_rgba(34,211,238,0.25)]' : 'text-white/50 hover:bg-white/5 hover:text-white'}`}
+                      className={`flex-1 px-5 py-3 rounded-2xl text-[10px] font-black uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 ${!isScheduleMonitor ? 'bg-gradient-to-r from-cyan-500 to-[#22D3EE] text-[#061a1a] shadow-[0_0_20px_rgba(34,211,238,0.25)]' : 'text-white/50 hover:bg-white/5 hover:text-white'}`}
                       id="opt-manual-select"
                     >
                       <Users size={12} />
-                      Opción 2: Selector Manual de Grupo
+                      Selector de grupo
                     </button>
                   </div>
 
                   {/* PROMINENT SELECTOR DE GRUPOS DISPONIBLES (ONLY IN OPTION 2 / MANUAL SELECTED MODE) */}
                   <AnimatePresence>
-                    {!isAutoScheduleMode && (
+                    {!isScheduleMonitor && (
                       <motion.div 
                         initial={{ opacity: 0, scale: 0.95, y: -10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -576,39 +710,40 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8">
                   {/* Clase Actual Card */}
                   <div className="col-span-1 md:col-span-2 lg:col-span-8">
-                    <GlassCard accent={isAutoScheduleMode ? "green" : "cyan"} className="!p-6 md:!p-8 h-full flex flex-col justify-between">
+                    <GlassCard accent="green" className="!p-6 md:!p-8 h-full flex flex-col justify-between">
                        <div className="space-y-6 w-full">
                          
-                         {/* Mode Header */}
                          <div className="flex items-center justify-between border-b border-white/5 pb-4">
                            <span className="text-[8px] md:text-[9px] font-black uppercase tracking-[0.25em] text-white/40">
-                             {isAutoScheduleMode ? "MONITOR DE CRONOGRAMA ACTIVO (TRANSICIÓN DE 50 MIN)" : "SELECTOR DE GRUPOS DISPONIBLES (CONTROL DOCENTE)"}
+                             {activeGroup.turno || 'Turno sin configurar'} · {effectiveWeek ? `Semana efectiva ${effectiveWeek} de 16` : 'Sin semana lectiva'}
                            </span>
-                           <div className="flex items-center gap-2">
-                             <span className={`w-2 h-2 rounded-full animate-pulse ${isAutoScheduleMode ? 'bg-[#4ADE80]' : 'bg-[#22D3EE]'}`} />
-                             <span className={`text-[8px] font-black uppercase tracking-widest ${isAutoScheduleMode ? 'text-[#4ADE80]' : 'text-[#22D3EE]'}`}>
-                               {isAutoScheduleMode ? "SISTEMA ACTIVO" : "MANUAL INTERACTIVO"}
-                             </span>
-                           </div>
+                           <span className="text-[8px] font-black uppercase tracking-widest text-white/35">
+                             {now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                           </span>
                          </div>
 
                          <div className="flex flex-col lg:flex-row justify-between gap-8">
                            <div className="space-y-6 flex-1">
                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
                                  <div className="flex items-start sm:items-center gap-4">
-                                   <div className={`px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-base md:text-lg font-black uppercase tracking-tighter ${isAutoScheduleMode ? 'text-[#4ADE80]' : 'text-[#22D3EE]'}`}>
+                                   <div className="px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-base md:text-lg font-black uppercase tracking-tighter text-[#4ADE80]">
                                        {activeGroup.id}
                                    </div>
                                    <div>
                                        <p className="text-white text-xl md:text-2xl font-black tracking-tight uppercase leading-none">{activeGroup.name}</p>
                                        <div className="flex items-center gap-2 mt-2">
                                          <Clock size={12} className="text-white/30" />
-                                         <span className="text-white/40 text-[9px] md:text-[10px] font-bold uppercase tracking-[0.2em]">{activeGroup.schedule} • SALÓN {activeGroup.room}</span>
+                                         <span className="text-white/40 text-[9px] md:text-[10px] font-bold uppercase tracking-[0.2em]">
+                                           {activeGroup.schedule || 'Sin horario configurado'} · {activeGroup.room || 'Aula sin configurar'}
+                                         </span>
                                        </div>
+                                       <p className="mt-1 text-[8px] font-bold uppercase tracking-widest text-white/30">
+                                         Receso: {activeGroup.recessStart && activeGroup.recessEnd ? `${activeGroup.recessStart}–${activeGroup.recessEnd}` : 'sin configurar'}
+                                       </p>
                                    </div>
                                  </div>
 
-                                 {!isAutoScheduleMode && (
+                                 {!isScheduleMonitor && (
                                    <button
                                      onClick={() => setIsGroupDropdownOpen(prev => !prev)}
                                      className="px-4 py-2.5 bg-[#22D3EE]/10 hover:bg-[#22D3EE]/20 border border-[#22D3EE]/20 hover:border-[#22D3EE]/40 rounded-xl text-cyan-400 text-[9px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5 shrink-0 self-start sm:self-center"
@@ -621,80 +756,101 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                                  )}
                                </div>
 
-                               <div className="p-4 rounded-2xl bg-black/20 border border-white/5 flex items-center justify-between gap-4">
-                                 <div>
-                                   <p className="text-white/20 text-[8px] font-black uppercase tracking-widest mb-1">Tema del Día</p>
-                                   <span className="text-white text-xs md:text-sm font-black uppercase tracking-tight">{activeGroup.topic}</span>
-                                 </div>
-                                 <div className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest shrink-0 ${activeGroup.type === 'VIRTUAL' ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' : 'bg-[#4ADE80]/10 text-[#4ADE80] border border-[#4ADE80]/20'}`}>
-                                   {activeGroup.type}
-                                 </div>
+                               <div className="p-4 rounded-2xl bg-black/20 border border-white/5">
+                                 <p className="text-white/35 text-[8px] font-black uppercase tracking-widest mb-1">Tema del Día · Planeación + Libro Digital</p>
+                                 <span className="text-white text-xs md:text-sm font-black uppercase tracking-tight">
+                                   {loadingPlanning
+                                     ? 'Cargando planeación…'
+                                     : planningData.error || topicBookLesson?.temaPrincipal || topicBookLesson?.title ||
+                                       topicLesson?.temaPrincipal || topicLesson?.title || '— sin tema planeado para hoy —'}
+                                 </span>
+                                 {topicBookLesson?.week?.unidadLibro && (
+                                   <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-white/35">
+                                     {topicBookLesson.week.unidadLibro} · {topicBookLesson.week.paginas}
+                                   </p>
+                                 )}
                                </div>
 
                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                  <div className="p-4 rounded-2xl bg-black/20 border border-white/5">
-                                     <p className="text-white/20 text-[8px] font-black uppercase tracking-widest mb-1">Asistencia</p>
-                                     <p className="text-xl font-black text-white">{presentCount} / {totalStudentsCount}</p>
+                                     <p className="text-white/35 text-[8px] font-black uppercase tracking-widest mb-1">Sesiones de hoy</p>
+                                     <p className="text-xl font-black text-white">
+                                       {loadingPlanning ? 'Cargando' : dailyPlanningLessons.length} / {activeGroup.sessionsPerDay || '—'}
+                                     </p>
                                  </div>
                                  <div className="p-4 rounded-2xl bg-black/20 border border-white/5">
-                                     <p className="text-white/20 text-[8px] font-black uppercase tracking-widest mb-1">Evidencia</p>
-                                     <p className="text-xl font-black text-white uppercase text-[10px]">Guardada</p>
+                                     <p className="text-white/35 text-[8px] font-black uppercase tracking-widest mb-1">Sesión actual</p>
+                                     <p className="text-sm font-black text-white">
+                                       {currentSchedule ? `Sesión ${currentSchedule.orden}` : isRecess ? 'Receso' : '—'}
+                                     </p>
                                  </div>
-                                 <div className="p-4 rounded-2xl bg-[#4ADE80]/5 border border-[#4ADE80]/10">
-                                     <p className="text-white/20 text-[8px] font-black uppercase tracking-widest mb-1">Pase de Lista QR</p>
-                                     <p className="text-[10px] font-black text-[#4ADE80] uppercase truncate">Código activo</p>
+                                 <div className="p-4 rounded-2xl bg-black/20 border border-white/5">
+                                     <p className="text-white/35 text-[8px] font-black uppercase tracking-widest mb-1">Duración académica</p>
+                                     <p className="text-sm font-black text-white">50 min = 1 hora</p>
                                  </div>
                                </div>
 
                                {/* Dynamic custom view based on selected Option logic */}
-                               {isAutoScheduleMode ? (
+                               {isScheduleMonitor ? (
                                  <div className="space-y-4 pt-4 border-t border-white/5">
                                    <div className="flex justify-between items-center text-[9px] md:text-[10px] uppercase font-black tracking-widest">
-                                     <span className="text-white/50">Progreso de Clase Activa (50 min límite)</span>
-                                     <span className="text-[#4ADE80]">{elapsedMinutes}m / 50m transcurridos</span>
+                                     <span className="text-white/50">Progreso real de la sesión académica</span>
+                                     <span className="text-[#4ADE80]">
+                                       {!effectiveWeek ? 'Fuera del calendario lectivo' : !activeGroup.schedule ? 'Sin horario configurado' : isRecess ? 'En receso' : currentSchedule ? `${currentElapsedMinutes}m / 50m` : 'Fuera de horario'}
+                                     </span>
                                    </div>
                                    
                                    {/* Gorgeous physical progress bar */}
                                    <div className="w-full h-3.5 bg-white/5 rounded-full overflow-hidden border border-white/10 p-0.5">
                                      <div 
-                                       style={{ width: `${Math.min((elapsedMinutes / 50) * 100, 100)}%` }} 
+                                       style={{ width: `${(currentElapsedMinutes / 50) * 100}%` }}
                                        className="h-full bg-gradient-to-r from-emerald-500 to-[#4ADE80] rounded-full transition-all duration-300 shadow-[0_0_15px_rgba(74,222,128,0.4)]" 
                                      />
                                    </div>
 
-                                   {/* Siguiente clase del horario - Validando la sección horario */}
                                    <div className="bg-white/[0.02] border border-white/5 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                      <div>
-                                       <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em] mb-1">Validación de Próxima Clase (Sección Horario)</p>
+                                       <p className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em] mb-1">Siguiente Clase · Planeación TecNM</p>
                                        <p className="text-[11px] font-black text-white uppercase">
-                                         Siguiente: {groups[(currentGroupIdx + 1) % groups.length].id} - {groups[(currentGroupIdx + 1) % groups.length].name}
+                                         {nextBookLesson?.temaPrincipal || nextBookLesson?.title || nextPlanningLesson?.temaPrincipal || nextPlanningLesson?.title || '— sin siguiente clase en la planeación —'}
                                        </p>
                                        <p className="text-[9px] font-medium text-white/40 mt-1">
-                                         Hora: {groups[(currentGroupIdx + 1) % groups.length].timeStart} ~ {groups[(currentGroupIdx + 1) % groups.length].timeEnd} • Salón {groups[(currentGroupIdx + 1) % groups.length].room}
+                                         {nextSchedule
+                                           ? `Horario: ${nextSchedule.horaInicio}–${nextSchedule.horaFin}`
+                                           : activeGroup.schedule || 'Sin horario configurado'}
                                        </p>
                                      </div>
-                                     <div className="shrink-0 py-1.5 px-3 rounded-xl bg-white/5 border border-white/10 text-[8px] font-black uppercase text-white/60 tracking-wider">
-                                       Auto-Validado
-                                     </div>
+                                     <span className="shrink-0 text-[8px] font-black uppercase tracking-wider text-white/40">
+                                       Sesiones planeadas: {dailyPlanningLessons.length}
+                                     </span>
                                    </div>
 
-                                   {/* Quick simulated timers to make demo very interactive */}
                                    <div className="bg-amber-500/5 border border-amber-500/10 rounded-2xl p-4">
-                                     <p className="text-[8px] font-black text-[#F59E0B] uppercase tracking-widest mb-2.5">Simulador de Tiempo (Demostración de los 50 min)</p>
-                                     <div className="flex flex-wrap gap-2">
-                                       <button 
-                                         onClick={() => setElapsedMinutes(prev => Math.min(prev + 10, 50))}
-                                         className="px-4 py-2 bg-[#F59E0B]/10 border border-[#F59E0B]/20 rounded-xl text-[8px] font-black uppercase tracking-wider text-amber-300 hover:bg-[#F59E0B] hover:text-black transition-all"
-                                       >
-                                         Simular +10 Minutos
-                                       </button>
-                                       <button 
-                                         onClick={() => setElapsedMinutes(49)}
-                                         className="px-4 py-2 bg-[#4ADE80]/15 border border-[#4ADE80]/30 rounded-xl text-[8px] font-black uppercase tracking-wider text-[#4ADE80] hover:bg-[#4ADE80] hover:text-black transition-all"
-                                       >
-                                         Consumir 50 Min (Cambio Automático)
-                                       </button>
-                                     </div>
+                                     <button
+                                       type="button"
+                                       onClick={() => setShowTimeSimulator(value => !value)}
+                                       aria-expanded={showTimeSimulator}
+                                       className="text-left text-[8px] font-black text-[#F59E0B] uppercase tracking-widest"
+                                     >
+                                       Simulador de Tiempo · Demo (no afecta datos reales) {showTimeSimulator ? '−' : '+'}
+                                     </button>
+                                     {showTimeSimulator && (
+                                       <div className="mt-3 flex flex-wrap items-center gap-2">
+                                         <button
+                                           onClick={() => setDemoMinutes(value => Math.min(value + 10, 50))}
+                                           className="px-4 py-2 bg-[#F59E0B]/10 border border-[#F59E0B]/20 rounded-xl text-[8px] font-black uppercase tracking-wider text-amber-300 hover:bg-[#F59E0B] hover:text-black transition-all"
+                                         >
+                                           Simular +10 minutos
+                                         </button>
+                                         <button
+                                           onClick={() => setDemoMinutes(0)}
+                                           className="px-4 py-2 bg-white/5 border border-white/10 rounded-xl text-[8px] font-black uppercase tracking-wider text-white/60 hover:bg-white/10"
+                                         >
+                                           Reiniciar demo
+                                         </button>
+                                         <span className="text-[8px] font-bold uppercase tracking-wider text-white/40">Demo: {demoMinutes}m / 50m</span>
+                                       </div>
+                                     )}
                                    </div>
                                  </div>
                                ) : (
@@ -731,7 +887,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                            <div className="flex flex-col justify-center gap-3">
                                <button 
                                  onClick={() => setIsScanning(true)}
-                                 className={`w-full lg:w-auto text-[#061a1a] rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center gap-4 transition-all group overflow-hidden relative min-h-[140px] ${isAutoScheduleMode ? 'bg-[#4ADE80] hover:shadow-[0_0_30px_rgba(74,222,128,0.35)]' : 'bg-[#22D3EE] hover:shadow-[0_0_30px_rgba(34,211,238,0.35)]'}`}
+                                 className={`w-full lg:w-auto text-[#061a1a] rounded-3xl p-6 md:p-8 flex flex-col items-center justify-center gap-4 transition-all group overflow-hidden relative min-h-[140px] ${isScheduleMonitor ? 'bg-[#4ADE80] hover:shadow-[0_0_30px_rgba(74,222,128,0.35)]' : 'bg-[#22D3EE] hover:shadow-[0_0_30px_rgba(34,211,238,0.35)]'}`}
                                >
                                  <QrCode size={40} className="group-hover:scale-110 transition-transform md:size-48" />
                                  <span className="text-[10px] md:text-[12px] font-black uppercase tracking-widest">Pase de Lista (QR)</span>
@@ -752,7 +908,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
 
                   {/* Monitor de Asistencia Live */}
                   <div className="col-span-1 md:col-span-2 lg:col-span-4">
-                    <GlassCard title="Monitor en Vivo" icon={Users} accent={isAutoScheduleMode ? "green" : "cyan"}>
+                    <GlassCard title="Monitor en Vivo" icon={Users} accent={isScheduleMonitor ? "green" : "cyan"}>
                       <div className="mb-5 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="text-[8px] font-black uppercase tracking-widest text-white/30 shrink-0">Grupo:</span>
@@ -774,7 +930,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                       <div className={`grid gap-3 md:gap-4 mb-6 ${isLiveMonitorExpanded ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6' : 'grid-cols-4 sm:grid-cols-4 md:grid-cols-4'}`}>
                           {(isLiveMonitorExpanded ? activeGroup?.students || [] : (activeGroup?.students || []).slice(0, 8)).map((a) => (
                             <div key={a.id} className="relative group">
-                              <div className={`w-full aspect-square rounded-xl md:rounded-2xl border-2 p-0.5 md:p-1 transition-all ${a.present ? 'border-[#4ADE80]' : 'border-white/5'}`}>
+                              <div className="w-full aspect-square rounded-xl md:rounded-2xl border-2 border-white/5 p-0.5 md:p-1">
                                   {a.photo ? (
                                     <img src={a.photo} className="w-full h-full rounded-lg md:rounded-xl object-cover" alt={a.name} />
                                   ) : (
@@ -783,11 +939,6 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                                     </div>
                                   )}
                               </div>
-                              {a.present && (
-                                <div className="absolute -top-1 -right-1 w-4 h-4 bg-[#4ADE80] rounded-full border-2 border-[#061a1a] flex items-center justify-center text-[10px] font-black">
-                                    ✓
-                                </div>
-                              )}
                               <span className="absolute -bottom-1 -left-1 right-1 bg-black/60 backdrop-blur-md px-1 py-0.5 rounded text-[6px] font-black uppercase text-white/80 truncate">{a.name}</span>
                             </div>
                           ))}
@@ -796,7 +947,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                         <p className="py-8 text-center text-[9px] font-black uppercase tracking-widest text-white/30">No hay grupos disponibles</p>
                       )}
                       <div className="pt-4 border-t border-white/5 flex items-center justify-between gap-3">
-                          <span className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em]">Puntualidad de Sesión: {Math.round((presentCount / (totalStudentsCount || 1)) * 100)}%</span>
+                          <span className="text-[8px] font-black text-white/30 uppercase tracking-[0.2em]">Alumnos vinculados: {totalStudentsCount}</span>
                           <button
                             onClick={() => setIsLiveMonitorExpanded((prev) => !prev)}
                             className="text-[8px] font-black text-[#4ADE80] uppercase tracking-widest hover:underline shrink-0"
@@ -822,7 +973,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                             </div>
                             <div className="space-y-4 text-center sm:text-left">
                                 <p className="text-white/60 text-[11px] md:text-xs font-medium leading-relaxed italic">
-                                  "Sube la evidencia de hoy para validar tu sesión ante Dirección. El sistema TECLINGO PRO 1.1 analizará el contexto pedagógico."
+                                  "Carga imágenes de la sesión del grupo seleccionado. El panel no muestra evidencia como guardada hasta que el envío se complete."
                                 </p>
                                 <div className="flex flex-wrap justify-center sm:justify-start gap-2">
                                   <div className="px-3 py-1.5 rounded-lg bg-[#22D3EE]/10 border border-[#22D3EE]/20 text-[#22D3EE] text-[8px] font-black uppercase tracking-widest">JPG, PNG</div>
@@ -833,24 +984,24 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                       </GlassCard>
                     </div>
 
-                    {/* Folios Pendientes Alert */}
+                    {/* Avisos Institucionales */}
                     <div className="col-span-1 md:col-span-2 lg:col-span-5">
-                      <GlassCard title="Mensajería" icon={Mail} accent="orange">
+                      <GlassCard title="Avisos Institucionales" icon={Mail} accent="orange">
                           <div className="p-5 md:p-6 rounded-2xl md:rounded-3xl bg-[#F59E0B]/5 border border-[#F59E0B]/20 relative overflow-hidden group hover:bg-[#F59E0B]/10 transition-all cursor-pointer">
                             <div className="flex items-center gap-4 md:gap-6 mb-4">
                                 <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl bg-[#F59E0B] shadow-[0_0_20px_#F59E0B40] flex items-center justify-center text-[#061a1a] shrink-0">
-                                  <AlertTriangle size={20} className="md:w-6 md:h-6" />
+                                  <Calendar size={20} className="md:w-6 md:h-6" />
                                 </div>
                                 <div>
-                                  <h4 className="text-white text-md md:text-lg font-black tracking-tight uppercase truncate">Circular Pendiente</h4>
-                                  <p className="text-[#F59E0B] text-[8px] font-black uppercase tracking-widest mt-0.5">Acción: Firma Digital</p>
+                                  <h4 className="text-white text-md md:text-lg font-black tracking-tight uppercase truncate">Calendario institucional</h4>
+                                  <p className="text-[#F59E0B] text-[8px] font-black uppercase tracking-widest mt-0.5">Avisos disponibles</p>
                                 </div>
                             </div>
-                            <p className="text-white/40 text-[10px] md:text-[11px] leading-relaxed mb-6">
-                                Tienes 1 circular del Director esperando tu firma para confirmar el protocolo.
+                            <p className="text-white/40 text-[10px] md:text-[11px] leading-relaxed mb-6 line-clamp-2">
+                              {institutionalEvents[0]?.title || 'Sin avisos institucionales publicados.'}
                             </p>
-                            <button className="w-full bg-[#F59E0B]/20 border border-[#F59E0B]/30 text-[#F59E0B] py-3 rounded-xl md:rounded-2xl text-[9px] md:text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#F59E0B] hover:text-[#061a1a] transition-all">
-                                Ir al Buzón <ChevronRight size={14} />
+                            <button onClick={() => setCurrentView('calendario')} className="w-full bg-[#F59E0B]/20 border border-[#F59E0B]/30 text-[#F59E0B] py-3 rounded-xl md:rounded-2xl text-[9px] md:text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#F59E0B] hover:text-[#061a1a] transition-all">
+                                Ver calendario <ChevronRight size={14} />
                             </button>
                             <div className="absolute top-0 right-0 w-24 h-24 bg-[#F59E0B]/10 blur-[50px] rounded-full -translate-y-1/2 translate-x-1/2" />
                           </div>

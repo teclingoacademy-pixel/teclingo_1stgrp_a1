@@ -25,6 +25,11 @@ const GOOGLE_CLIENT_ID =
   '853891222522-t26sp8ig5kn5vfir05om765vr2i0jsj3.apps.googleusercontent.com';
 
 import { setSessionToken } from './apiSession';
+import {
+  ACADEMIC_SHIFTS,
+  normalizeAcademicScheduleConfig,
+  type AcademicScheduleConfig,
+} from '../utils/academicSchedule';
 
 export interface IdentidadResultado {
   ok: boolean;
@@ -1127,7 +1132,7 @@ export async function eliminarGrupo(email: string, grupoId: string): Promise<Ide
 
 export async function obtenerConfigAcademica(
   args: { email: string; director_email?: string }
-): Promise<{ ok: boolean; institution_type?: string; carreras?: string[]; turnos?: string[]; modalidad?: string; defaults?: boolean; error?: string }> {
+): Promise<{ ok: boolean; institution_type?: string; carreras?: string[]; turnos?: string[]; modalidad?: string; academicScheduleConfig?: AcademicScheduleConfig; defaults?: boolean; error?: string }> {
   try {
     const directorEmail = args.director_email?.toLowerCase().trim() || args.email.toLowerCase().trim();
     const resp = await fetch(`${LOCAL_API_URL}/api/director-profile/${encodeURIComponent(directorEmail)}`);
@@ -1140,6 +1145,10 @@ export async function obtenerConfigAcademica(
       if (d.turnoSemiEscolarizado) turnos.push('SEMI-ESCOLARIZADO');
       if (d.turnoSabatino) turnos.push('SABATINO');
       if (d.turnoDistancia) turnos.push('DISTANCIA / EN LÍNEA');
+      const academicScheduleConfig = normalizeAcademicScheduleConfig(d.academicScheduleConfig);
+      for (const { value } of ACADEMIC_SHIFTS) {
+        if (academicScheduleConfig.shifts[value] && !turnos.includes(value)) turnos.push(value);
+      }
 
       const carreras = [d.carrera1, d.carrera2, d.carrera3, d.carrera4, d.carrera5, d.carrera6, d.carrera7].filter(Boolean);
 
@@ -1149,6 +1158,7 @@ export async function obtenerConfigAcademica(
         carreras,
         turnos,
         modalidad: d.modalidad || undefined,
+        academicScheduleConfig,
         defaults: false,
       };
     }
@@ -1182,6 +1192,10 @@ export interface GrupoIngles {
   docente_email: string;
   director_email?: string;
   capacidad: number;
+  room?: string | null;
+  recesoInicio?: string | null;
+  recesoFin?: string | null;
+  sesionesPorDia?: number | null;
   alumnos_inscritos: number;
   status: string;
   created_at: string;
@@ -1209,7 +1223,21 @@ export interface MiembroGrupo {
 
 export async function crearGrupoIngles(
   email: string,
-  data: { nombre: string; grupo?: string; nivel: string; carrera?: string; turno?: string; sesiones?: SesionHorario[]; horario?: string; dias?: string; capacidad?: number }
+  data: {
+    nombre: string;
+    grupo?: string;
+    nivel: string;
+    carrera?: string;
+    turno?: string;
+    sesiones?: SesionHorario[];
+    horario?: string;
+    dias?: string;
+    capacidad?: number;
+    room?: string;
+    recesoInicio?: string;
+    recesoFin?: string;
+    sesionesPorDia?: number;
+  }
 ): Promise<IdentidadResultado & { grupo_id?: string; code_id?: string }> {
   try {
     const resp = await fetch(`${LOCAL_API_URL}/api/english-groups`, {

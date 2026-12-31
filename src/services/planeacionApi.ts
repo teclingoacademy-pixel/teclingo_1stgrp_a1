@@ -4,6 +4,11 @@
  */
 
 import { apiUrl } from './apiConfig';
+import {
+  getEffectiveWeekNumber,
+  getPlanningSessionsForDate,
+  isTecNMInstructionalDay,
+} from '../utils/academicSchedule';
 
 export interface SemanaPlaneacion {
   id: string;
@@ -18,6 +23,21 @@ export interface SemanaPlaneacion {
   grammarFocus?: string | null;
   isExamWeek?: boolean;
   isClosingWeek?: boolean;
+  isVacation?: boolean;
+  startDate?: string | null;
+  endDate?: string | null;
+  sessionsCount?: number;
+  sessions?: Array<{
+    id: string;
+    sessionNumber: number;
+    date: string | null;
+    durationMinutes: number;
+    type: string;
+    lessonId: string | null;
+    examType: string | null;
+    title: string | null;
+    description: string | null;
+  }>;
   fechas?: string;
   ejeTematico?: string;
   unidadLibro?: string;
@@ -47,7 +67,7 @@ export interface SemestrePlaneacion {
     description?: string;
   }>;
   weeks: SemanaPlaneacion[];
-  counts?: { skills: number; weeks: number; lessons?: number };
+  counts?: Record<string, number>;
 }
 
 export interface DetalleSemestre extends SemestrePlaneacion {
@@ -177,6 +197,22 @@ export interface ContextoCalificacion {
   };
 }
 
+export function obtenerSemanaEfectiva(fecha: Date): number | null {
+  return getEffectiveWeekNumber(fecha);
+}
+
+export function obtenerSesionesPlaneacionDelDia<T extends {
+  semana: number | null;
+  sesion: string | null;
+  order: number;
+}>(lecciones: T[], fecha: Date, sesionesPorDia: number | null | undefined): T[] {
+  return getPlanningSessionsForDate(lecciones, fecha, sesionesPorDia);
+}
+
+export function esDiaLectivoTecNM(fecha: Date): boolean {
+  return isTecNMInstructionalDay(fecha);
+}
+
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(apiUrl(path));
   const json = await res.json().catch(() => null);
@@ -236,5 +272,43 @@ export async function evaluarConPlaneacion(payload: {
     evaluation: { scores: Record<string, number>; finalScore: number; progressPct: number; riskStatus: string; aiBreakdown: Record<string, unknown> };
     saved: boolean;
     gradeRecord: Record<string, unknown> | null;
+    changed: boolean;
+    lastEvaluatedAt: string | null;
   };
+}
+
+export interface EvaluacionExamenResultado {
+  examResultId: string;
+  exam: { id: string; title: string; code: string };
+  student: { id: string; email: string; name: string | null };
+  evaluation: {
+    scores: Record<string, number>;
+    finalScore: number;
+    percentage: number;
+    passed: boolean;
+    riskStatus: string;
+    aiBreakdown: Record<string, unknown>;
+  };
+  saved: boolean;
+  changed: boolean;
+  examResult: Record<string, unknown> | null;
+}
+
+export async function evaluarExamenConPlaneacion(payload: {
+  examResultId?: string;
+  studentId?: string;
+  email?: string | null;
+  groupId?: string;
+  persist?: boolean;
+}) {
+  const res = await fetch(apiUrl('/api/calificaciones/examen/evaluar'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.ok) {
+    throw new Error(json?.error || `Error ${res.status} al evaluar el examen`);
+  }
+  return json.data as EvaluacionExamenResultado;
 }
