@@ -68,3 +68,10 @@ add-*.cjs
 
 *.bak.*
 *.bak
+
+# artefactos no versionados
+src/generated/prisma/*.so.node
+backup_*.sql
+.vscode/
+.agents/
+comandos_codes
