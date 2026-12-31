@@ -125,6 +125,7 @@ export interface ChatThread {
   lastReadAt?: string;
   participantNames?: Record<string, string>;
   participantRoles?: Record<string, UserRole>;
+  participantAvatars?: Record<string, string | null>;
 }
 
 export interface FolioSignature {
@@ -594,6 +595,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               participants: rc.participants || [],
               participantNames: rc.participantNames,
               participantRoles: rc.participantRoles as Record<string, UserRole> | undefined,
+              participantAvatars: rc.participantAvatars as Record<string, string | null> | undefined,
               messages: msgs,
               lastMessage: rc.lastMessage || '',
               unreadCount: rc.unreadCount || 0,

@@ -479,9 +479,23 @@ export function MessagingModule({ initialChatId, initialPrefilledText }: { initi
                   }`}
                 >
                    <div className="relative">
-                      <div className="w-12 h-12 rounded-2xl border border-white/10 overflow-hidden group-hover:border-[#DEFF9A]/40 transition-all bg-black/40 flex items-center justify-center text-[#DEFF9A]">
-                         {chat.type === 'GROUP' ? <Users size={20} /> : <Crown size={20} />}
-                      </div>
+                      {(() => {
+                        const otherEmail = chat.type === 'DIRECT'
+                          ? chat.participants.find(p => p.toLowerCase() !== userEmail.toLowerCase())
+                          : undefined;
+                        const avatarUrl = otherEmail ? chat.participantAvatars?.[otherEmail] : undefined;
+                        return avatarUrl ? (
+                          <img
+                            src={avatarUrl}
+                            alt={chat.name}
+                            className="w-12 h-12 rounded-2xl border border-white/10 object-cover group-hover:border-[#DEFF9A]/40 transition-all bg-black/40"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-2xl border border-white/10 overflow-hidden group-hover:border-[#DEFF9A]/40 transition-all bg-black/40 flex items-center justify-center text-[#DEFF9A]">
+                             {chat.type === 'GROUP' ? <Users size={20} /> : <Crown size={20} />}
+                          </div>
+                        );
+                      })()}
                       <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-[#061a1a] bg-[#4ADE80] shadow-[0_0_10px_#4ADE80]" />
                    </div>
 
@@ -560,9 +574,23 @@ export function MessagingModule({ initialChatId, initialPrefilledText }: { initi
                      <ArrowLeft size={16} />
                    </button>
                    <div className="relative">
-                      <div className="w-14 h-14 rounded-2xl border border-[#DEFF9A]/20 overflow-hidden shadow-2xl bg-black/40 flex items-center justify-center text-[#DEFF9A]">
-                          {selectedChat.type === 'GROUP' ? <Users size={24} /> : <Crown size={24} />}
-                      </div>
+                      {(() => {
+                        const otherEmail = selectedChat.type === 'DIRECT'
+                          ? selectedChat.participants.find(p => p.toLowerCase() !== userEmail.toLowerCase())
+                          : undefined;
+                        const avatarUrl = otherEmail ? selectedChat.participantAvatars?.[otherEmail] : undefined;
+                        return avatarUrl ? (
+                          <img
+                            src={avatarUrl}
+                            alt={selectedChat.name}
+                            className="w-14 h-14 rounded-2xl border border-[#DEFF9A]/20 object-cover shadow-2xl bg-black/40"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 rounded-2xl border border-[#DEFF9A]/20 overflow-hidden shadow-2xl bg-black/40 flex items-center justify-center text-[#DEFF9A]">
+                              {selectedChat.type === 'GROUP' ? <Users size={24} /> : <Crown size={24} />}
+                          </div>
+                        );
+                      })()}
                       <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-[#0a0c10] bg-[#4ADE80] shadow-[0_0_15px_#4ADE80]" />
                    </div>
                     <div>
