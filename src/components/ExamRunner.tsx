@@ -28,7 +28,7 @@ export function ExamRunner({ examIdOrCode, userEmail, onClose, onComplete }: Pro
         const data = await getExamQuestions(examIdOrCode);
         if (!alive) return;
         setExam(data.exam);
-        setQuestions(data.questions);
+        setQuestions(data.questions.map((q) => ({ ...q, optionsJson: Array.isArray(q.optionsJson) ? [...q.optionsJson].sort(() => Math.random() - 0.5) : q.optionsJson })));
       } catch (e: any) {
         if (alive) setError(e?.message || 'Error cargando examen');
       } finally {
