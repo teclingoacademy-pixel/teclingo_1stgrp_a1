@@ -54,9 +54,6 @@ model User {
   messages               Message[]
   gradeRecords           StudentGradeRecord[]
   tasks                  Task[]
-  foliosSent             Folio[]          @relation("FolioSender")
-  folioAssignees         FolioAssignee[]  @relation("FolioAssigneeUser")
-  folioSignatures        FolioSignature[] @relation("FolioSigner")
 }
 
 model Credential {
@@ -1132,80 +1129,4 @@ model TaskAttachment {
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
   @@index([taskId])
-}
-
-// ============ FOLIOS ============
-
-enum FolioStatus {
-  PENDING
-  COMPLETED
-}
-
-model Folio {
-  id            String   @id @default(uuid())
-  folio_code    String?  @unique
-  title         String
-  subject       String
-  content       String
-  date          String?
-  sender_email  String
-  sender_name   String?
-  status        FolioStatus @default(PENDING)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  sender        User              @relation("FolioSender", fields: [sender_email], references: [email])
-  assignees     FolioAssignee[]
-  signatures    FolioSignature[]
-  evidence      FolioEvidence[]
-
-  @@index([sender_email])
-  @@index([status])
-}
-
-model FolioAssignee {
-  id          String   @id @default(uuid())
-  folio_id    String
-  email       String
-  name        String?
-  createdAt   DateTime @default(now())
-
-  folio       Folio    @relation(fields: [folio_id], references: [id], onDelete: Cascade)
-  user        User     @relation("FolioAssigneeUser", fields: [email], references: [email])
-
-  @@unique([folio_id, email])
-  @@index([email])
-}
-
-model FolioSignature {
-  id            String   @id @default(uuid())
-  folio_id      String
-  teacher_email String
-  teacher_name  String
-  signature_url String
-  timestamp     DateTime @default(now())
-  ip_address    String?
-  device        String?
-
-  folio         Folio    @relation(fields: [folio_id], references: [id], onDelete: Cascade)
-  teacher       User     @relation("FolioSigner", fields: [teacher_email], references: [email])
-
-  @@unique([folio_id, teacher_email])
-  @@index([teacher_email])
-}
-
-model FolioEvidence {
-  id            String   @id @default(uuid())
-  folio_id      String
-  teacher_email String?
-  teacher_name  String?
-  fileName      String
-  fileUrl       String
-  mimeType      String?
-  fileSize      Int?
-  createdAt     DateTime @default(now())
-
-  folio         Folio    @relation(fields: [folio_id], references: [id], onDelete: Cascade)
-
-  @@index([folio_id])
 }
