@@ -106,18 +106,41 @@ export function buildTimeOptions(startHour = 5, endHour = 23, stepMinutes = 15):
   return options;
 }
 
-const SEMESTER_START_UTC = Date.UTC(2027, 0, 25);
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_MS = 7 * DAY_MS;
-const VACATIONS = [
-  [Date.UTC(2027, 2, 22), Date.UTC(2027, 3, 2)],
+
+// Semestres oficiales TecNM 2026-2027 (calendario oficial)
+const SEMESTER_STARTS = [
+  { start: Date.UTC(2026, 7, 24), end: Date.UTC(2026, 11, 11) }, // Ago-Dic 2026
+  { start: Date.UTC(2027, 0, 25), end: Date.UTC(2027, 4, 28) },  // Ene-Jun 2027
 ] as const;
+
+const VACATIONS = [
+  [Date.UTC(2026, 11, 21), Date.UTC(2027, 0, 5)], // invierno
+  [Date.UTC(2027, 2, 22), Date.UTC(2027, 3, 2)],  // primavera
+  [Date.UTC(2027, 6, 5), Date.UTC(2027, 7, 2)],   // verano
+] as const;
+
 const INHABILES = new Set([
+  // Ago-Dic 2026
+  '2026-09-16',
+  '2026-11-02',
+  '2026-11-16',
+  '2026-12-25',
+  // Ene-Jun 2027
+  '2027-01-01',
   '2027-02-01',
   '2027-03-15',
   '2027-05-05',
   '2027-05-10',
 ]);
+
+function getSemesterStartFor(dayUtc: number): number | null {
+  for (const sem of SEMESTER_STARTS) {
+    if (dayUtc >= sem.start && dayUtc <= sem.end) return sem.start;
+  }
+  return null;
+}
 
 function localDateKey(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -129,18 +152,19 @@ function utcDateValue(date: Date): number {
 
 export function getEffectiveWeekNumber(date: Date): number | null {
   const currentDay = utcDateValue(date);
-  if (currentDay < SEMESTER_START_UTC || VACATIONS.some(([start, end]) => currentDay >= start && currentDay <= end)) {
-    return null;
-  }
+  const semesterStart = getSemesterStartFor(currentDay);
+  if (semesterStart === null) return null;
+  if (VACATIONS.some(([start, end]) => currentDay >= start && currentDay <= end)) return null;
 
-  const calendarWeek = Math.floor((currentDay - SEMESTER_START_UTC) / WEEK_MS);
-  const calendarWeekStart = SEMESTER_START_UTC + calendarWeek * WEEK_MS;
+  const calendarWeek = Math.floor((currentDay - semesterStart) / WEEK_MS);
+  const calendarWeekStart = semesterStart + calendarWeek * WEEK_MS;
   const calendarWeekEnd = calendarWeekStart + WEEK_MS - DAY_MS;
   if (VACATIONS.some(([start, end]) => calendarWeekStart <= end && calendarWeekEnd >= start)) {
     return null;
   }
   const skippedWeeks = VACATIONS.reduce((count, [start, end]) => {
-    const vacationWeek = Math.floor((start - SEMESTER_START_UTC) / WEEK_MS);
+    if (start < semesterStart) return count;
+    const vacationWeek = Math.floor((start - semesterStart) / WEEK_MS);
     const vacationWeekCount = Math.ceil((end - start + DAY_MS) / WEEK_MS);
     return count + (calendarWeek >= vacationWeek + vacationWeekCount ? vacationWeekCount : 0);
   }, 0);
