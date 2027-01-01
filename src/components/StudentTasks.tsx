@@ -47,8 +47,13 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
 
   useEffect(() => {
     loadTasks();
-    fetchPublishedExams().then(setExams);
+    loadExams();
   }, [grupoId, userEmail]);
+
+  async function loadExams() {
+    const list = await fetchPublishedExams({ email: userEmail || undefined, grupoId: grupoId || undefined });
+    setExams(list);
+  }
 
   async function loadTasks() {
     setLoading(true);
@@ -64,7 +69,7 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
 
   const pendingCount = tasks.filter((t) => t.status === 'PENDING').length;
   const visibleTasks = onlyPending ? tasks.filter((t) => t.status === 'PENDING') : tasks;
-  const activeExam = exams[0] || null;
+  const activeExam = exams.find((e) => e.isCustom) || exams[0] || null;
 
   async function handleToggleDelivery(task: Task) {
     if (!userEmail) return;
@@ -135,6 +140,68 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
         </GlassCard>
       </div>
 
+      {exams.length > 0 && (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="text-white text-xl font-black uppercase tracking-tight flex items-center gap-3">
+              <Zap className="text-cyan-400" size={20} /> Evaluaciones Disponibles ({exams.length})
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {exams.map((exam) => (
+              <div
+                key={exam.id}
+                className={`p-6 rounded-3xl border flex flex-col justify-between gap-5 transition-all ${
+                  exam.isCustom
+                    ? 'bg-cyan-500/[0.04] border-cyan-500/25 hover:border-cyan-400/50'
+                    : 'bg-white/[0.02] border-white/10 hover:border-white/20'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`text-[8px] font-black px-2 py-1 rounded-full border uppercase tracking-widest ${
+                      exam.isCustom
+                        ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
+                        : 'bg-[#DEFF9A]/10 text-[#DEFF9A] border-[#DEFF9A]/20'
+                    }`}>
+                      {exam.isCustom ? 'Examen del Docente' : exam.type}
+                    </span>
+                    {exam.weekNumber && (
+                      <span className="text-[8px] font-black px-2 py-1 rounded-full bg-white/5 text-white/50 border border-white/10 uppercase tracking-widest">
+                        Semana {exam.weekNumbers?.length ? exam.weekNumbers.join(', ') : exam.weekNumber}
+                      </span>
+                    )}
+                  </div>
+                  <h4 className="text-white text-base font-black uppercase tracking-tight leading-snug">{exam.title}</h4>
+                  {exam.description && (
+                    <p className="text-white/40 text-xs leading-relaxed line-clamp-3">{exam.description}</p>
+                  )}
+                  <div className="flex flex-wrap items-center gap-3 text-white/45 text-[10px] font-bold uppercase tracking-wider">
+                    <span>{exam.totalQuestions || exam.questionCount || 0} reactivos</span>
+                    <span>·</span>
+                    <span>{exam.durationMinutes} min</span>
+                    <span>·</span>
+                    <span>Aprueba {Number(exam.passingScore).toFixed(1)}/10</span>
+                  </div>
+                  {exam.isCustom && (
+                    <p className="text-[10px] font-mono text-cyan-300/60">
+                      Destino: {exam.targetGroupLabel && exam.targetGroupLabel !== 'GLOBAL' ? exam.targetGroupLabel : 'Todos los grupos'}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setExamId(exam.id)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 hover:bg-[#DEFF9A] hover:text-[#061a1a] hover:border-[#DEFF9A] text-white text-[10px] font-black uppercase tracking-widest transition-all"
+                >
+                  <Play size={12} fill="currentColor" /> Iniciar Examen
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-4">
           <h3 className="text-white text-xl font-black uppercase tracking-tight flex items-center gap-3">
@@ -162,9 +229,8 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
               <motion.div
                 key={task.id}
                 onClick={() => setSelectedTask(task)}
-                className="cursor-pointer"
                 whileHover={{ y: -5 }}
-                className="p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/10 hover:border-[#DEFF9A]/20 transition-all group flex flex-col justify-between h-full"
+                className="cursor-pointer p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/10 hover:border-[#DEFF9A]/20 transition-all group flex flex-col justify-between h-full"
               >
                 <div className="space-y-6">
                   <div className="flex justify-between items-start">
@@ -246,7 +312,7 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
           examIdOrCode={examId}
           userEmail={userEmail || ''}
           onClose={() => setExamId(null)}
-          onComplete={() => { loadTasks(); fetchPublishedExams().then(setExams); }}
+          onComplete={() => { loadTasks(); loadExams(); }}
         />
       )}
 

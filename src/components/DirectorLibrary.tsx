@@ -52,6 +52,22 @@ import { DirectorModeloA1Plus } from './DirectorModeloA1Plus';
 import { useStudyPlan } from '../hooks/useStudyPlan';
 import { obtenerSemestresPlaneacion, type SemestrePlaneacion } from '../services/planeacionApi';
 import { useAppContext } from '../context/AppContext';
+import {
+  generateExamWithAI,
+  saveExam,
+  fetchBuilderExams,
+  fetchBuilderExam,
+  deleteBuilderExam,
+  fetchExamBuilderOptions,
+  fetchExamBank,
+  type BuilderExam,
+  type BuilderQuestion,
+  type BuilderQuestionType,
+  type GroupDiagnosisData,
+  type ExamGroupOption,
+  type ExamSemesterOption,
+  type ExamBankResponse,
+} from '../services/examService';
 
 const API_URL_READ = (import.meta.env.VITE_IDENTITY_API_URL as string | undefined)?.trim() || "https://script.google.com/macros/s/AKfycbz7buTc2D7FIgWVub6_t4leXfvqc68821957LHOUgP-mBqpWKn_7JaEU-DZWiumAcVb/exec";
 const API_URL_WRITE = API_URL_READ;
@@ -78,58 +94,139 @@ interface TOEFLSkill {
   description: string;
 }
 
-interface GroupDiagnosis {
-  name: string;
-  avgGrade: number;
-  writtenLevel: number;
-  anxietyLevel: number;
-  focusArea: string;
+type CanvasQuestionType = 'multiple-choice' | 'true-false' | 'fill-blanks' | 'speaking';
+
+interface CanvasQuestion {
+  id: string;
+  exerciseId?: string | null;
+  type: CanvasQuestionType;
+  question: string;
+  options: string[];
+  correctAnswer: string;
+  points: number;
+  timeLimit?: string;
+  timeLimitSec?: number;
+  precisionThreshold?: number;
+  instruction?: string;
+  skill?: string;
+  acceptedAnswers?: string[];
+  sourceExerciseId?: string;
+  lessonTitle?: string;
 }
 
-const mockGroupDiagnoses: Record<string, GroupDiagnosis> = {
-  'all': {
-    name: 'Todos los Grupos',
-    avgGrade: 83,
-    writtenLevel: 25,
-    anxietyLevel: 72,
-    focusArea: 'Varios • Fluidez Oral y Miedo Escénico'
-  },
-  'A1-102': {
-    name: 'A1-102 - BASIC ENGLISH LAB',
-    avgGrade: 74,
-    writtenLevel: 8,
-    anxietyLevel: 93,
-    focusArea: 'Temor al hablar (SafeZone) / Pronunciación de Sujetos Obligatorios'
-  },
-  'B2-205': {
-    name: 'B2-205 - DIALOGUE PRACTICE',
-    avgGrade: 91,
-    writtenLevel: 45,
-    anxietyLevel: 52,
-    focusArea: 'Fluidez y Conectores de Discurso Largo'
-  },
-  'B1-105': {
-    name: 'B1-105 - GRAMMAR CONTEXT',
-    avgGrade: 81,
-    writtenLevel: 28,
-    anxietyLevel: 68,
-    focusArea: 'Estructuras de Opción Múltiple & Vocabulario Técnico'
-  },
-  'C1-302': {
-    name: 'C1-302 - ADVANCED FLUENCY',
-    avgGrade: 94,
-    writtenLevel: 75,
-    anxietyLevel: 31,
-    focusArea: 'Oratoria Libre & Debate en Tiempo Real'
-  },
-  'Virtual': {
-    name: 'Virtual - DIAGNOSTICS LAB',
-    avgGrade: 78,
-    writtenLevel: 12,
-    anxietyLevel: 85,
-    focusArea: 'Comprensión Auditiva y Tiempos Verbales Básicos'
+interface CreatedExamItem {
+  id: string;
+  code: string;
+  title: string;
+  description?: string | null;
+  semester: string;
+  semesterCode: string;
+  group: string;
+  groupLabel: string;
+  duration: number;
+  questionCount: number;
+  totalPoints: number;
+  isPublished: boolean;
+  weekNumbers: number[];
+  passingScore: number;
+  passingPercentage: number;
+  createdAt: string;
+  distributedAt?: string | null;
+}
+
+function examSemesterLabelToCode(label: string): string {
+  const m = String(label || '').match(/(\d+)/);
+  const n = m ? parseInt(m[1], 10) : 1;
+  return `S${String(n).padStart(2, '0')}`;
+}
+
+function examSemesterCodeToLabel(code: string): string {
+  const m = String(code || '').match(/(\d+)/);
+  const n = m ? parseInt(m[1], 10) : 1;
+  return `Semestre ${String(n).padStart(2, '0')}`;
+}
+
+function cleanOptionText(raw: string): string {
+  return String(raw || '').replace(/^\s*(?:[A-H]\s*[).:\-])\s*/i, '').trim();
+}
+
+function canonicalBuilderType(raw: unknown): CanvasQuestionType {
+  const t = String(raw || '').toLowerCase().replace(/_/g, '-');
+  if (t.includes('true-false')) return 'true-false';
+  if (t.includes('fill')) return 'fill-blanks';
+  if (t.includes('speaking') || t.includes('speak')) return 'speaking';
+  return 'multiple-choice';
+}
+
+function distributeCanvasPoints(count: number, total = 100): number[] {
+  if (count <= 0) return [];
+  const base = Math.floor(total / count);
+  let rem = total - base * count;
+  return Array.from({ length: count }, () => {
+    const extra = rem > 0 ? 1 : 0;
+    if (rem > 0) rem -= 1;
+    return Math.max(1, base + extra);
+  });
+}
+
+function normalizePointsArrayTo100(points: number[]): number[] {
+  const n = points.length;
+  if (n === 0) return [];
+  if (n > 100) return points.map(() => 1);
+  const sum = points.reduce((a, b) => a + (Number(b) || 0), 0);
+  const raw = sum > 0 ? points.map((p) => ((Number(p) || 0) / sum) * 100) : points.map(() => 100 / n);
+  const ints = raw.map((v) => Math.max(1, Math.floor(v)));
+  let diff = 100 - ints.reduce((a, b) => a + b, 0);
+  // Ajustar residuo en las fracciones más altas (o decrementando pesos > 1)
+  const order = raw.map((v, i) => ({ i, frac: v - Math.floor(v) })).sort((a, b) => b.frac - a.frac);
+  let guard = 0;
+  while (diff !== 0 && guard < 5000) {
+    guard += 1;
+    if (diff > 0) {
+      for (const { i } of order) {
+        if (diff <= 0) break;
+        ints[i] += 1;
+        diff -= 1;
+      }
+    } else {
+      for (const { i } of [...order].reverse()) {
+        if (diff >= 0) break;
+        if (ints[i] > 1) {
+          ints[i] -= 1;
+          diff += 1;
+        }
+      }
+    }
   }
-};
+  return ints;
+}
+
+function summarizeBuilderExam(ex: BuilderExam): CreatedExamItem {
+  const semCode = ex.semesterCode || examSemesterLabelToCode(ex.semesterLabel || 'Semestre 01');
+  const weeks = Array.isArray(ex.weekNumbers) && ex.weekNumbers.length > 0
+    ? ex.weekNumbers
+    : ex.weekNumber ? [ex.weekNumber] : [];
+  const ps = Number(ex.passingScore ?? 7);
+  return {
+    id: ex.id,
+    code: ex.code,
+    title: ex.title,
+    description: ex.description,
+    semester: ex.semesterLabel || examSemesterCodeToLabel(semCode),
+    semesterCode: semCode,
+    group: ex.targetGroupId || 'all',
+    groupLabel: ex.targetGroupId ? (ex.targetGroupLabel || ex.targetGroupCode || ex.targetGroupId) : 'GLOBAL',
+    duration: ex.durationMinutes,
+    questionCount: ex.questionCount ?? ex.totalQuestions ?? (ex.questions?.length || 0),
+    totalPoints: Number(ex.totalPoints ?? (ex.questions ? ex.questions.reduce((a, q) => a + q.points, 0) : 0)),
+    isPublished: Boolean(ex.isPublished),
+    weekNumbers: weeks,
+    passingScore: ps > 10 ? ps / 10 : ps,
+    passingPercentage: ex.passingPercentage ?? (ps > 10 ? ps : ps * 10),
+    createdAt: ex.createdAt || '',
+    distributedAt: ex.distributedAt || null,
+  };
+}
 
 export function DirectorLibrary() {
   const { userEmail } = useAppContext();
@@ -166,233 +263,602 @@ export function DirectorLibrary() {
       });
   }, [userEmail]);
 
-  // States for Exam Builder / Test Maker
-  const [examTitle, setExamTitle] = useState('EVALUACIÓN PARCIAL DE INGLÉS TÉCNICO I');
+  // States for Exam Builder / Test Maker (persistencia real en PostgreSQL vía /api/exams)
+  const [examTitle, setExamTitle] = useState('NUEVA EVALUACIÓN PERSONALIZADA');
+  const [examDescription, setExamDescription] = useState('');
   const [examDuration, setExamDuration] = useState(60);
+  const [examPassingScore, setExamPassingScore] = useState(7);
   const [examGroup, setExamGroup] = useState('all');
   const [examSemester, setExamSemester] = useState('Semestre 01');
+  const examLevelCode = React.useMemo(() => examSemesterLabelToCode(examSemester), [examSemester]);
   const [draggedItemType, setDraggedItemType] = useState<string | null>(null);
   const [isDraggingOverCanvas, setIsDraggingOverCanvas] = useState(false);
   const [isDistributedSuccess, setIsDistributedSuccess] = useState(false);
   const [isGeneratingAi, setIsGeneratingAi] = useState(false);
-  const [selectedWeekForSyllabusTemplate, setSelectedWeekForSyllabusTemplate] = useState<number>(1);
-  
-  const [canvasQuestions, setCanvasQuestions] = useState<Array<{
-    id: string;
-    type: 'multiple-choice' | 'true-false' | 'fill-blanks' | 'speaking';
-    question: string;
-    options: string[];
-    correctAnswer: string;
-    points: number;
-    timeLimit?: string;
-    precisionThreshold?: number;
-  }>>([
+  const [selectedWeekForSyllabusTemplate, setSelectedWeekForSyllabusTemplate] = useState<number>(2);
+  const [examWeekNumbers, setExamWeekNumbers] = useState<number[]>([2]);
+
+  // Controles IA reales
+  const [aiQuestionCount, setAiQuestionCount] = useState(10);
+  const [aiTypes, setAiTypes] = useState<BuilderQuestionType[]>(['multiple-choice', 'true-false', 'fill-blanks', 'speaking']);
+  const [aiDifficulty, setAiDifficulty] = useState('intermedio');
+  const [aiTopic, setAiTopic] = useState('');
+  const [aiInstructions, setAiInstructions] = useState('');
+  const [aiAppendMode, setAiAppendMode] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiSuccessInfo, setAiSuccessInfo] = useState<{
+    provider: string; model: string; generatedCount: number; requestedCount: number; warning?: string; durationMs?: number;
+  } | null>(null);
+
+  // Opciones reales: grupos, semestres/semanas PostgreSQL, diagnóstico real
+  const [examGroups, setExamGroups] = useState<ExamGroupOption[]>([]);
+  const [builderSemesterOptions, setBuilderSemesterOptions] = useState<ExamSemesterOption[]>([]);
+  const [diagnoses, setDiagnoses] = useState<Record<string, GroupDiagnosisData>>({});
+  const [isLoadingDiagnosis, setIsLoadingDiagnosis] = useState(false);
+  const [diagnosisError, setDiagnosisError] = useState<string | null>(null);
+
+  // Banco curricular real de la semana
+  const [examBank, setExamBank] = useState<BuilderQuestion[]>([]);
+  const [examBankMeta, setExamBankMeta] = useState<ExamBankResponse | null>(null);
+  const [isLoadingBank, setIsLoadingBank] = useState(false);
+  const [bankError, setBankError] = useState<string | null>(null);
+  const [bankTypeFilter, setBankTypeFilter] = useState<string>('all');
+
+  // Edición / guardado real
+  const [editingExamId, setEditingExamId] = useState<string | null>(null);
+  const [editingExamCode, setEditingExamCode] = useState<string>('');
+  const [editingIsPublished, setEditingIsPublished] = useState(false);
+  const [titleManuallyEdited, setTitleManuallyEdited] = useState(false);
+  const [isSavingExam, setIsSavingExam] = useState(false);
+  const [saveExamMessage, setSaveExamMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // Historial real desde PostgreSQL
+  const [createdExams, setCreatedExams] = useState<CreatedExamItem[]>([]);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [historyMessage, setHistoryMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [historyActionId, setHistoryActionId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const canvasSectionRef = useRef<HTMLDivElement>(null);
+
+  const [canvasQuestions, setCanvasQuestions] = useState<CanvasQuestion[]>([
     {
       id: 'q_init_1',
       type: 'multiple-choice',
       question: 'Identify the correct personal pronoun to complete: "_____ are developing a cloud storage microservice for the local network configuration."',
       options: ['He', 'They', 'It', 'She'],
       correctAnswer: 'They',
-      points: 20
+      points: 50,
+      timeLimit: '1 min'
     },
     {
       id: 'q_init_2',
       type: 'fill-blanks',
-      question: 'The server administrator must click on the [deploy] button to launch the pipeline successfully.',
+      question: 'The server administrator must click on the ______ button to launch the pipeline successfully.',
       options: [],
       correctAnswer: 'deploy',
-      points: 15
+      points: 50,
+      timeLimit: '1 min'
     }
   ]);
 
-  const [createdExams, setCreatedExams] = useState<Array<{
-    id: string;
-    title: string;
-    semester: string;
-    group: string;
-    duration: number;
-    questionCount: number;
-    totalPoints: number;
-    createdAt: string;
-  }>>(() => {
-    let rawExams = [
-      {
-        id: 'exam_pre_1',
-        title: 'QUIZ SEMANA 01: PLACEMENT DIAGNOSTIC',
-        semester: 'Semestre 01',
-        group: 'all',
-        duration: 40,
-        questionCount: 5,
-        totalPoints: 100,
-        createdAt: '15-May-2026'
-      }
-    ];
+  const availableExamWeeks = React.useMemo(() => {
+    const semOpt = builderSemesterOptions.find((s) => s.code === examLevelCode);
+    if (semOpt && semOpt.weeks.length > 0) {
+      return semOpt.weeks.map((w) => ({
+        semana: w.weekNumber,
+        titulo: w.ejeTematico || w.unidadLibro || `Semana ${w.weekNumber}`,
+      }));
+    }
+    const count = Math.min(24, Math.max(4, semOpt?.mallaWeeksCount || 18));
+    return Array.from({ length: count }, (_, i) => ({ semana: i + 1, titulo: `Semana ${i + 1}` }));
+  }, [builderSemesterOptions, examLevelCode]);
+
+  const loadBuilderOptions = async () => {
+    setIsLoadingDiagnosis(true);
+    setDiagnosisError(null);
     try {
-      const saved = localStorage.getItem('library_created_exams');
-      if (saved) {
-        rawExams = JSON.parse(saved);
-      }
-    } catch (e) {
-      console.error(e);
+      const opts = await fetchExamBuilderOptions();
+      setExamGroups(opts.groups || []);
+      setBuilderSemesterOptions(opts.semesters || []);
+      setDiagnoses(opts.diagnoses || {});
+    } catch (e: any) {
+      setDiagnosisError(e?.message || 'No se pudieron cargar grupos y diagnóstico desde PostgreSQL');
+    } finally {
+      setIsLoadingDiagnosis(false);
     }
-    const seen = new Set<string>();
-    const unique: any[] = [];
-    for (const ex of rawExams) {
-      let id = ex.id;
-      if (!id || seen.has(id)) {
-        id = 'exam_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
-      }
-      seen.add(id);
-      unique.push({ ...ex, id });
+  };
+
+  const loadBuilderHistory = async () => {
+    setIsLoadingHistory(true);
+    setHistoryError(null);
+    try {
+      const list = await fetchBuilderExams({ includeDrafts: true });
+      setCreatedExams(list.map(summarizeBuilderExam));
+    } catch (e: any) {
+      setHistoryError(e?.message || 'Error cargando historial de exámenes desde PostgreSQL');
+    } finally {
+      setIsLoadingHistory(false);
     }
-    return unique;
-  });
+  };
 
   useEffect(() => {
-    try {
-      localStorage.setItem('library_created_exams', JSON.stringify(createdExams));
-    } catch (e) {
-      console.error(e);
-    }
-  }, [createdExams]);
+    if (activeSubTab !== 'Creador de Exámenes') return;
+    loadBuilderOptions();
+    loadBuilderHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSubTab]);
 
-  const handleAddNewQuestion = (type: 'multiple-choice' | 'true-false' | 'fill-blanks' | 'speaking', predefinedData?: any) => {
+  useEffect(() => {
+    if (activeSubTab !== 'Creador de Exámenes') return;
+    let alive = true;
+    setIsLoadingBank(true);
+    setBankError(null);
+    fetchExamBank(examLevelCode, selectedWeekForSyllabusTemplate)
+      .then((data) => {
+        if (!alive) return;
+        setExamBankMeta(data);
+        setExamBank(data.bankQuestions || []);
+      })
+      .catch((e: any) => {
+        if (!alive) return;
+        setBankError(e?.message || 'No se pudo cargar el banco curricular');
+        setExamBank([]);
+      })
+      .finally(() => { if (alive) setIsLoadingBank(false); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeSubTab, examLevelCode, selectedWeekForSyllabusTemplate]);
+
+  const handleExamSemesterChange = (newLabel: string) => {
+    setExamSemester(newLabel);
+    const code = examSemesterLabelToCode(newLabel);
+    const semOpt = builderSemesterOptions.find((s) => s.code === code);
+    const nums = semOpt && semOpt.weeks.length > 0
+      ? semOpt.weeks.map((w) => w.weekNumber)
+      : Array.from({ length: Math.min(24, Math.max(4, semOpt?.mallaWeeksCount || 18)) }, (_, i) => i + 1);
+    const preferred = nums.includes(2) ? 2 : (nums[0] ?? 1);
+    setSelectedWeekForSyllabusTemplate(preferred);
+    setExamWeekNumbers([preferred]);
+    setBankTypeFilter('all');
+  };
+
+  const handleToggleExamWeek = (wn: number) => {
+    setExamWeekNumbers((prev) => {
+      if (prev.includes(wn)) return prev.length > 1 ? prev.filter((x) => x !== wn) : prev;
+      return [...prev, wn].sort((a, b) => a - b);
+    });
+  };
+
+  const handleToggleAiType = (t: BuilderQuestionType) => {
+    setAiTypes((prev) => {
+      if (prev.includes(t)) return prev.length > 1 ? prev.filter((x) => x !== t) : prev;
+      return [...prev, t];
+    });
+  };
+
+  const handleAddNewQuestion = (type: CanvasQuestionType, predefinedData?: any) => {
     const id = 'q_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-    const newQ = {
-      id,
-      type,
-      question: predefinedData?.question || (
-        type === 'multiple-choice' ? 'Identify the correct vocabulary term for: "An environment variable used for public endpoints."' :
-        type === 'true-false' ? 'True or False: Client-side keys are totally safe to publish publicly on client browsers.' :
-        type === 'fill-blanks' ? 'The system administrator should run the [build] command before launching production pipelines.' :
-        'Read the following text block aloud: "We are developing cloud microservices linked directly to the TOEFL standard syllabus."'
-      ),
-      options: predefinedData?.options || (
-        type === 'multiple-choice' ? ['VITE_PUBLIC_URL', 'STRIPE_SECRET_KEY', 'AWS_ACCESS_ID', 'DATABASE_PASSWORD'] :
+    const currentSum = canvasQuestions.reduce((a, q) => a + (q.points || 0), 0);
+    const remainder = Math.max(0, 100 - currentSum);
+    const defaultPoints = remainder > 0 && remainder <= 30 ? remainder : 10;
+
+    const rawOptions: string[] = predefinedData?.options
+      ? predefinedData.options.map((o: any) => String(o))
+      : (
+        type === 'multiple-choice' ? ['Option One', 'Option Two', 'Option Three', 'Option Four'] :
         type === 'true-false' ? ['Verdadero', 'Falso'] : []
-      ),
-      correctAnswer: predefinedData?.correctAnswer || (
-        type === 'multiple-choice' ? 'VITE_PUBLIC_URL' :
+      );
+    const cleanOptions = type === 'multiple-choice'
+      ? rawOptions.map(cleanOptionText).filter(Boolean)
+      : type === 'true-false' ? ['Verdadero', 'Falso'] : [];
+
+    let rawCorrect = predefinedData?.correctAnswer !== undefined
+      ? String(predefinedData.correctAnswer)
+      : (
+        type === 'multiple-choice' ? (cleanOptions[0] || '') :
         type === 'true-false' ? 'Falso' :
-        type === 'fill-blanks' ? 'build' : 'TOEFL Fluency Target'
-      ),
-      points: predefinedData?.points || 20,
+        type === 'fill-blanks' ? 'build' : 'communicate respect clarity meeting'
+      );
+    if (type === 'multiple-choice') {
+      const cleanedCorrect = cleanOptionText(rawCorrect);
+      const exact = cleanOptions.find((o) => o === rawCorrect || o.toLowerCase() === cleanedCorrect.toLowerCase());
+      rawCorrect = exact || cleanOptions[0] || '';
+    }
+
+    let stemText = String(predefinedData?.question || (
+      type === 'multiple-choice' ? 'Select the option that correctly completes: "She ______ a student."' :
+      type === 'true-false' ? 'True or False: "They is my friends" uses the correct form of verb to be.' :
+      type === 'fill-blanks' ? 'Complete the sentence: "We ______ happy to learn English together."' :
+      'Answer aloud in English: "How are you today and what do you like to study?"'
+    ));
+    if (type === 'fill-blanks' && !stemText.includes('______') && /\[[^\]]+\]/.test(stemText)) {
+      stemText = stemText.replace(/\[[^\]]+\]/g, '______');
+    }
+    const newQ: CanvasQuestion = {
+      id,
+      exerciseId: null,
+      type,
+      question: stemText,
+      options: cleanOptions,
+      correctAnswer: type === 'true-false' && !['Verdadero', 'Falso'].includes(rawCorrect) ? 'Falso' : rawCorrect,
+      points: predefinedData?.points ? Math.max(1, Math.round(Number(predefinedData.points))) : defaultPoints,
       timeLimit: predefinedData?.timeLimit || '1 min',
-      precisionThreshold: predefinedData?.precisionThreshold || 80
+      timeLimitSec: predefinedData?.timeLimitSec,
+      precisionThreshold: type === 'speaking' ? (predefinedData?.precisionThreshold || 70) : undefined,
+      instruction: predefinedData?.instruction,
+      skill: predefinedData?.skill,
+      acceptedAnswers: predefinedData?.acceptedAnswers,
+      sourceExerciseId: predefinedData?.sourceExerciseId || predefinedData?.exerciseId,
+      lessonTitle: predefinedData?.lessonTitle,
     };
     setCanvasQuestions(prev => [...prev, newQ]);
+    setSaveExamMessage(null);
     if (typeof addLog === 'function') {
-      addLog(`CLIENT: Añadido reactivo tipo "${type}" al examen lineal.`);
+      addLog(`CLIENT: Añadido reactivo tipo "${type}" al lienzo del examen.`);
     }
   };
 
-  const handleAiGenerateExam = () => {
-    if (typeof addLog === 'function') {
-      addLog(`CLIENT: Consultando planeación académica para semestre [${examSemester}] y grupo [${examGroup}]...`);
-    }
-    const grLabel = examGroup === 'all' ? 'GLOBAL' : examGroup;
-    setExamTitle(`EVALUACIÓN PARCIAL CONTEXTUAL DE IA - GRUPO ${grLabel} (${examSemester})`.toUpperCase());
-    const idSeed = Date.now();
-    const generated = [
-      {
-        id: `ai_mc_${idSeed}_1`,
-        type: 'multiple-choice' as const,
-        question: "Select the option that correctly represents standard Subject Pronoun placement for non-human animate objects or general weather patterns in communicative sentences:",
-        options: [
-          "A) It is extremely windy but we are progressing.",
-          "B) Is extremely windy but they are progressing.",
-          "C) Him is extremely windy but we are progressing.",
-          "D) Her is extremely windy but we are progress."
-        ],
-        correctAnswer: "A) It is extremely windy but we are progressing.",
-        points: 25,
-        timeLimit: "1 min",
-        precisionThreshold: 80
-      },
-      {
-        id: `ai_tf_${idSeed}_2`,
-        type: 'true-false' as const,
-        question: "True or False: In native-like pacing, the optional omission of standard auxiliary verbs under high stress is discouraged in formal evaluations.",
-        options: ["Verdadero", "Falso"],
-        correctAnswer: "Verdadero",
-        points: 20,
-        timeLimit: "1 min",
-        precisionThreshold: 80
-      },
-      {
-        id: `ai_sp_${idSeed}_3`,
-        type: 'speaking' as const,
-        question: "Developing virtual communication interfaces requires solid subject pronoun compliance.",
-        options: ["AI Speaking Setup"],
-        correctAnswer: "SUBJECT PRONOUN COMPLIANCE",
-        points: 30,
-        timeLimit: "1 min",
-        precisionThreshold: 85
-      },
-      {
-        id: `ai_fb_${idSeed}_4`,
-        type: 'fill-blanks' as const,
-        question: "Complete the sentence with standard academic pronouns: 'When configuring the secure gateway for client-side queries, ______ is critical to keep the API key hidden on the server.'",
-        options: ["it"],
-        correctAnswer: "it",
-        points: 25,
-        timeLimit: "1 min",
-        precisionThreshold: 80
-      }
-    ];
-    setCanvasQuestions(generated);
-    if (typeof addLog === 'function') {
-      addLog(`CLIENT: Generador IA pobló el examen de forma automática con 4 reactivos (100 puntos totales).`);
-    }
+  const handleNormalizePoints100 = () => {
+    setCanvasQuestions((prev) => {
+      if (prev.length === 0) return prev;
+      const norm = normalizePointsArrayTo100(prev.map((q) => q.points));
+      return prev.map((q, i) => ({ ...q, points: norm[i] }));
+    });
+    if (typeof addLog === 'function') addLog('CLIENT: Puntajes del lienzo normalizados a suma exacta de 100 puntos.');
   };
 
-  const handleDistributeExam = async () => {
-    if (canvasQuestions.length === 0) return;
-    const totalPoints = canvasQuestions.reduce((acc, q) => acc + q.points, 0);
-    const newExam = {
-      id: 'exam_' + Date.now(),
-      title: examTitle.toUpperCase() || 'EXAMEN ACADÉMICO GENERAL',
-      semester: examSemester,
-      group: examGroup,
-      duration: examDuration || 45,
-      questionCount: canvasQuestions.length,
-      totalPoints,
-      createdAt: 'Hoy, ' + new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).toUpperCase()
-    };
-    setCreatedExams(prev => [newExam, ...prev]);
-    setIsDistributedSuccess(true);
-    setTimeout(() => {
-      setIsDistributedSuccess(false);
-      setCanvasQuestions([]);
-      setExamTitle('NUEVA EVALUACIÓN DE INGLÉS TÉCNICO II');
-    }, 4500);
+  const handleAiGenerateExam = async () => {
+    if (aiTypes.length === 0) {
+      setAiError('Selecciona al menos un tipo de reactivo para la generación con IA.');
+      return;
+    }
+    const effectiveWeeks = examWeekNumbers.length > 0 ? examWeekNumbers : [selectedWeekForSyllabusTemplate];
+    setIsGeneratingAi(true);
+    setAiError(null);
+    setAiSuccessInfo(null);
     if (typeof addLog === 'function') {
-      addLog(`CLIENT: Examen "${newExam.title}" distribuido con éxito a grupo [${examGroup}].`);
+      addLog(`IA: Generando examen real (${aiQuestionCount} reactivos) • ${examSemester} [${examLevelCode}] semana(s) ${effectiveWeeks.join(', ')} para grupo [${examGroup}]...`);
     }
     try {
-      await fetch(API_URL_WRITE, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'append',
-          sheet: 'BancoPreguntas',
-          rowData: {
-            id: newExam.id,
-            tipo: 'examen_completo',
-            pregunta: newExam.title,
-            opciones_json: JSON.stringify(canvasQuestions),
-            respuesta_correcta: 'N/A',
-            puntos: totalPoints,
-            semana_malla: examSemester,
-            semestre: examSemester
-          }
-        })
+      const res = await generateExamWithAI({
+        semesterCode: examLevelCode,
+        semester: examSemester,
+        weekNumbers: effectiveWeeks,
+        targetGroupId: examGroup === 'all' ? null : examGroup,
+        questionCount: aiQuestionCount,
+        types: aiTypes,
+        difficulty: aiDifficulty,
+        topic: aiTopic.trim() || undefined,
+        instructions: aiInstructions.trim() || undefined,
+        totalPoints: 100,
+        existingQuestions: aiAppendMode ? canvasQuestions.map((q) => ({ question: q.question })) : undefined,
       });
-      addLog(`️ CLOUD SUCCESS: Examen "${newExam.title}" guardado en la base de datos central.`);
-    } catch (error) {
-      console.error("Error guardando en Sheets:", error);
-      addLog(`❌ CLOUD ERROR: Fallo al sincronizar el examen con la base de datos.`);
+
+      const mapped: CanvasQuestion[] = (res.questions || []).map((q, i) => ({
+        id: `ai_${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+        exerciseId: null,
+        type: canonicalBuilderType(q.type),
+        question: String(q.question || '').trim(),
+        options: Array.isArray(q.options) ? q.options.map(cleanOptionText).filter(Boolean) : (q.type === 'true-false' ? ['Verdadero', 'Falso'] : []),
+        correctAnswer: String(q.correctAnswer ?? '').trim(),
+        points: Number(q.points) || 10,
+        timeLimit: q.timeLimit || (q.type === 'speaking' ? '1 min' : '30s'),
+        timeLimitSec: q.timeLimitSec,
+        precisionThreshold: q.precisionThreshold ?? (canonicalBuilderType(q.type) === 'speaking' ? 70 : undefined),
+        instruction: q.instruction,
+        skill: q.skill,
+        acceptedAnswers: q.acceptedAnswers,
+      })).filter((q) => q.question.length >= 3 && q.correctAnswer.length > 0);
+
+      if (mapped.length === 0) {
+        throw new Error('El proveedor de IA no devolvió reactivos válidos. No se modificó el lienzo.');
+      }
+
+      if (aiAppendMode) {
+        const combined = [...canvasQuestions, ...mapped];
+        const norm = normalizePointsArrayTo100(combined.map((q) => q.points));
+        setCanvasQuestions(combined.map((q, i) => ({ ...q, points: norm[i] })));
+      } else {
+        setCanvasQuestions(mapped);
+        if (!titleManuallyEdited && res.title) setExamTitle(res.title);
+        if (res.description) setExamDescription(res.description);
+      }
+
+      setAiSuccessInfo({
+        provider: res.meta?.provider || 'groq',
+        model: res.meta?.model || 'desconocido',
+        generatedCount: mapped.length,
+        requestedCount: res.meta?.requestedCount ?? aiQuestionCount,
+        warning: res.meta?.warning,
+        durationMs: res.meta?.durationMs,
+      });
+      if (typeof addLog === 'function') {
+        addLog(`IA SUCCESS (${res.meta?.provider || 'groq'} / ${res.meta?.model}): ${mapped.length} reactivos generados y cargados al lienzo (${aiAppendMode ? 'modo agregar' : 'modo reemplazar'}).`);
+      }
+    } catch (e: any) {
+      const msg = e?.message || 'Error desconocido al contactar la IA';
+      setAiError(msg);
+      if (typeof addLog === 'function') addLog(`❌ IA ERROR: ${msg} (el lienzo previo se conservó intacto).`);
+    } finally {
+      setIsGeneratingAi(false);
     }
+  };
+
+  const validateCanvasForSave = (isPublishing: boolean): string | null => {
+    if (examTitle.trim().length < 3) return 'El título del examen debe tener al menos 3 caracteres.';
+    if (canvasQuestions.length === 0) return 'El examen debe contener al menos 1 reactivo.';
+    for (let i = 0; i < canvasQuestions.length; i++) {
+      const q = canvasQuestions[i];
+      if (q.question.trim().length < 3) return `Reactivo #${i + 1}: el enunciado es demasiado corto.`;
+      if (q.points < 1) return `Reactivo #${i + 1}: los puntos deben ser al menos 1.`;
+      if (q.type === 'multiple-choice') {
+        const opts = q.options.map((o) => o.trim()).filter(Boolean);
+        if (opts.length < 2) return `Reactivo #${i + 1}: opción múltiple requiere al menos 2 opciones no vacías.`;
+        if (!opts.includes(q.correctAnswer.trim()) && !opts.some((o) => o.toLowerCase() === q.correctAnswer.trim().toLowerCase())) {
+          return `Reactivo #${i + 1}: selecciona con el radio (◉) cuál opción es la correcta.`;
+        }
+      } else if (q.type === 'true-false') {
+        if (!['Verdadero', 'Falso'].includes(q.correctAnswer)) return `Reactivo #${i + 1}: elige Verdadero o Falso.`;
+      } else if (!q.correctAnswer.trim()) {
+        return `Reactivo #${i + 1}: falta la respuesta / palabras clave correctas.`;
+      }
+    }
+    const sum = canvasQuestions.reduce((a, q) => a + (q.points || 0), 0);
+    if (isPublishing && sum !== 100) {
+      return `La suma de puntos actual es ${sum} y para PUBLICAR debe ser exactamente 100. Usa "Normalizar a 100 pts" o elige "Guardar borrador".`;
+    }
+    if (sum <= 0) return 'La suma de puntos debe ser mayor a 0.';
+    return null;
+  };
+
+  const handleSaveExam = async (isPublishing: boolean) => {
+    const validationError = validateCanvasForSave(isPublishing);
+    if (validationError) {
+      setSaveExamMessage({ type: 'error', text: validationError });
+      setIsDistributedSuccess(false);
+      return;
+    }
+
+    setIsSavingExam(true);
+    setSaveExamMessage(null);
+    setIsDistributedSuccess(false);
+
+    const effectiveWeeks = Array.from(new Set<number>(
+      (examWeekNumbers.length > 0 ? examWeekNumbers : [selectedWeekForSyllabusTemplate]).map((n) => Number(n)),
+    )).sort((a, b) => a - b);
+
+    const payload = {
+      title: examTitle.trim(),
+      description: examDescription.trim() || null,
+      semesterCode: examLevelCode,
+      semester: examSemester,
+      weekNumbers: effectiveWeeks,
+      weekNumber: effectiveWeeks[0] ?? null,
+      targetGroupId: examGroup === 'all' ? null : examGroup,
+      durationMinutes: examDuration || 60,
+      passingScore: examPassingScore,
+      passingPercentage: examPassingScore * 10,
+      isPublished: isPublishing,
+      questions: canvasQuestions.map((q) => ({
+        exerciseId: q.exerciseId || null,
+        type: q.type,
+        question: q.question.trim(),
+        options: q.type === 'multiple-choice'
+          ? q.options.map(cleanOptionText).filter(Boolean)
+          : q.type === 'true-false' ? ['Verdadero', 'Falso'] : [],
+        correctAnswer: q.type === 'multiple-choice'
+          ? (q.options.map(cleanOptionText).find((o) => o.toLowerCase() === q.correctAnswer.trim().toLowerCase()) || cleanOptionText(q.correctAnswer))
+          : q.correctAnswer.trim(),
+        points: Math.max(1, Math.round(q.points)),
+        timeLimit: q.timeLimit || '1 min',
+        timeLimitSec: q.timeLimitSec,
+        precisionThreshold: q.type === 'speaking' ? (q.precisionThreshold || 70) : undefined,
+        instruction: q.instruction,
+        skill: q.skill,
+        acceptedAnswers: q.acceptedAnswers,
+      })),
+    };
+
+    try {
+      const saved = await saveExam(payload, editingExamId);
+      setEditingExamId(saved.id);
+      setEditingExamCode(saved.code);
+      setEditingIsPublished(saved.isPublished);
+      setExamTitle(saved.title);
+      if (saved.semesterLabel) setExamSemester(saved.semesterLabel);
+      if (Array.isArray(saved.weekNumbers) && saved.weekNumbers.length > 0) setExamWeekNumbers(saved.weekNumbers);
+      setExamGroup(saved.targetGroupId || 'all');
+
+      // Adjuntar los IDs reales de Exercise creados en PostgreSQL conservando el orden del lienzo
+      if (Array.isArray(saved.questions) && saved.questions.length === canvasQuestions.length) {
+        setCanvasQuestions((prev) => prev.map((q, i) => ({
+          ...q,
+          id: saved.questions![i].id || q.id,
+          exerciseId: saved.questions![i].exerciseId || saved.questions![i].id,
+        })));
+      }
+
+      const groupTxt = saved.targetGroupLabel && saved.targetGroupLabel !== 'GLOBAL' ? saved.targetGroupLabel : 'TODOS LOS GRUPOS (GLOBAL)';
+      setSaveExamMessage({
+        type: 'success',
+        text: saved.isPublished
+          ? `Guardado y publicado en PostgreSQL (${saved.code}). Visible para alumnos de: ${groupTxt}.`
+          : `Borrador guardado en PostgreSQL (${saved.code}). Aún no es visible para alumnos; puedes seguir editándolo.`,
+      });
+      setIsDistributedSuccess(saved.isPublished);
+      await loadBuilderHistory();
+      if (typeof addLog === 'function') {
+        addLog(`POSTGRESQL SUCCESS: Examen "${saved.title}" (${saved.code}) guardado como ${saved.isPublished ? 'PUBLICADO' : 'BORRADOR'} y distribuido a [${groupTxt}].`);
+      }
+    } catch (e: any) {
+      const msg = e?.message || 'No se pudo guardar el examen en el backend del túnel';
+      setSaveExamMessage({ type: 'error', text: msg });
+      setIsDistributedSuccess(false);
+      if (typeof addLog === 'function') addLog(`❌ BACKEND ERROR: ${msg}`);
+    } finally {
+      setIsSavingExam(false);
+    }
+  };
+
+  const handleNewExamCanvas = () => {
+    setEditingExamId(null);
+    setEditingExamCode('');
+    setEditingIsPublished(false);
+    setCanvasQuestions([]);
+    setExamTitle('NUEVA EVALUACIÓN PERSONALIZADA');
+    setExamDescription('');
+    setExamDuration(60);
+    setExamPassingScore(7);
+    setExamGroup('all');
+    setExamWeekNumbers([selectedWeekForSyllabusTemplate]);
+    setSaveExamMessage(null);
+    setAiError(null);
+    setAiSuccessInfo(null);
+    setIsDistributedSuccess(false);
+    setTitleManuallyEdited(false);
+  };
+
+  const handleLoadExamToCanvas = async (examId: string) => {
+    setHistoryActionId(examId);
+    setHistoryMessage(null);
+    try {
+      const full = await fetchBuilderExam(examId);
+      setEditingExamId(full.id);
+      setEditingExamCode(full.code);
+      setEditingIsPublished(full.isPublished);
+      setExamTitle(full.title);
+      setTitleManuallyEdited(true);
+      setExamDescription(full.description || '');
+      setExamDuration(full.durationMinutes || 60);
+      const ps = Number(full.passingScore ?? 7);
+      setExamPassingScore(ps > 0 && ps <= 10 ? ps : (full.passingPercentage || 70) / 10);
+      setExamGroup(full.targetGroupId || 'all');
+      const semLabel = full.semesterLabel || examSemesterCodeToLabel(full.semesterCode || 'S01');
+      setExamSemester(semLabel);
+      const wn = (full.weekNumbers && full.weekNumbers.length > 0)
+        ? full.weekNumbers
+        : (full.weekNumber ? [full.weekNumber] : [selectedWeekForSyllabusTemplate]);
+      setExamWeekNumbers(wn);
+      setSelectedWeekForSyllabusTemplate(wn[0]);
+      setCanvasQuestions((full.questions || []).map((q, i) => {
+        const t = canonicalBuilderType(q.type);
+        return {
+          id: q.exerciseId || q.id || `q_loaded_${i}_${Date.now()}`,
+          exerciseId: q.exerciseId || q.id,
+          type: t,
+          question: q.question,
+          options: t === 'multiple-choice' ? (q.options || []).map(cleanOptionText) : t === 'true-false' ? ['Verdadero', 'Falso'] : [],
+          correctAnswer: q.correctAnswer,
+          points: q.points,
+          timeLimit: q.timeLimit || '1 min',
+          timeLimitSec: q.timeLimitSec,
+          precisionThreshold: q.precisionThreshold ?? (t === 'speaking' ? 70 : undefined),
+          instruction: q.instruction,
+          skill: q.skill,
+          acceptedAnswers: q.acceptedAnswers,
+        };
+      }));
+      setSaveExamMessage({
+        type: 'success',
+        text: `Cargado en el lienzo: "${full.title}" (${full.code} • ${full.isPublished ? 'Publicado' : 'Borrador'}). Guarda para actualizar este mismo examen.`,
+      });
+      setIsDistributedSuccess(false);
+      setTimeout(() => {
+        try { canvasSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { /* noop */ }
+      }, 50);
+      if (typeof addLog === 'function') addLog(`CLIENT: Cargado examen "${full.code}" desde PostgreSQL para edición (${full.questions?.length || 0} reactivos).`);
+    } catch (e: any) {
+      setHistoryMessage({ type: 'error', text: e?.message || 'No se pudo cargar el examen para editar' });
+    } finally {
+      setHistoryActionId(null);
+    }
+  };
+
+  const handleTogglePublishFromHistory = async (ex: CreatedExamItem) => {
+    setHistoryActionId(ex.id);
+    setHistoryMessage(null);
+    try {
+      const full = await fetchBuilderExam(ex.id);
+      const qs = (full.questions || []) as any[];
+      const targetPublished = !ex.isPublished;
+      const saved = await saveExam({
+        title: full.title,
+        description: full.description || null,
+        semesterCode: full.semesterCode || examSemesterLabelToCode(ex.semester),
+        semester: full.semesterLabel || ex.semester,
+        weekNumbers: ex.weekNumbers.length ? ex.weekNumbers : (full.weekNumber ? [full.weekNumber] : []),
+        targetGroupId: full.targetGroupId || null,
+        durationMinutes: full.durationMinutes,
+        passingScore: full.passingScore <= 10 ? full.passingScore : full.passingScore / 10,
+        passingPercentage: full.passingPercentage,
+        isPublished: targetPublished,
+        questions: qs.map((q) => ({
+          exerciseId: q.exerciseId || q.id,
+          type: q.type,
+          question: q.question,
+          options: q.options || [],
+          correctAnswer: q.correctAnswer,
+          points: q.points,
+          timeLimit: q.timeLimit,
+          timeLimitSec: q.timeLimitSec,
+          precisionThreshold: q.precisionThreshold,
+          instruction: q.instruction,
+          skill: q.skill,
+          acceptedAnswers: q.acceptedAnswers,
+        })),
+      }, ex.id);
+      setHistoryMessage({
+        type: 'success',
+        text: saved.isPublished
+          ? `"${saved.title}" publicado en PostgreSQL para ${saved.targetGroupLabel || 'GLOBAL'}.`
+          : `"${saved.title}" retirado (guardado como borrador; ya no visible para alumnos).`,
+      });
+      if (editingExamId === ex.id) setEditingIsPublished(saved.isPublished);
+      await loadBuilderHistory();
+      if (typeof addLog === 'function') {
+        addLog(`POSTGRESQL: Examen ${saved.code} ${saved.isPublished ? 'PUBLICADO' : 'RETIRADO (borrador)'}.`);
+      }
+    } catch (e: any) {
+      setHistoryMessage({
+        type: 'error',
+        text: `${e?.message || 'No se pudo cambiar el estado de publicación'}${!ex.isPublished ? ' — Pulsa "Editar" para ajustar puntos/normalizar a 100.' : ''}`,
+      });
+    } finally {
+      setHistoryActionId(null);
+    }
+  };
+
+  const handleDeleteExamFromHistory = async (ex: CreatedExamItem) => {
+    setHistoryActionId(ex.id);
+    setHistoryMessage(null);
+    try {
+      const res = await deleteBuilderExam(ex.id);
+      setCreatedExams((prev) => prev.filter((item) => item.id !== ex.id));
+      setConfirmDeleteId(null);
+      if (editingExamId === ex.id) {
+        setEditingExamId(null);
+        setEditingExamCode('');
+        setEditingIsPublished(false);
+        setSaveExamMessage({
+          type: 'success',
+          text: 'Este examen fue eliminado de PostgreSQL. El lienzo actual quedó como NUEVO (guardarlo creará un examen nuevo).',
+        });
+      }
+      setHistoryMessage({ type: 'success', text: `Examen "${ex.title}" eliminado permanentemente de PostgreSQL.` });
+      if (typeof addLog === 'function') addLog(`POSTGRESQL DELETE: Examen ${res.code || ex.code} eliminado de la base de datos.`);
+    } catch (e: any) {
+      setHistoryMessage({ type: 'error', text: e?.message || 'No se pudo eliminar el examen del backend' });
+    } finally {
+      setHistoryActionId(null);
+    }
+  };
+
+  const formatHistoryDate = (iso?: string | null) => {
+    if (!iso) return '—';
+    try {
+      return new Date(iso).toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    } catch { return iso; }
   };
 
   const [uploadedFiles, setUploadedFiles] = useState<LibraryDoc[]>(() => {
@@ -1400,135 +1866,307 @@ export function DirectorLibrary() {
           >
             <div className="p-6 rounded-3xl bg-gradient-to-r from-cyan-950/20 to-emerald-950/20 border border-emerald-500/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
               <div className="space-y-1">
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[8px] font-mono font-black uppercase tracking-widest leading-none">
-                  BI Engine v4.0 • Test Designer Suite
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[8px] font-mono font-black uppercase tracking-widest leading-none">
+                    BI Engine v4.0 • Test Designer Suite • PostgreSQL + Groq IA
+                  </span>
+                  {editingExamId ? (
+                    <span className="px-2.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[8px] font-mono font-black uppercase tracking-widest leading-none">
+                      Editando {editingExamCode || editingExamId.slice(0, 8)} ({editingIsPublished ? 'Publicado' : 'Borrador'})
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-md bg-white/5 text-white/50 border border-white/10 text-[8px] font-mono font-black uppercase tracking-widest leading-none">
+                      Examen Nuevo (Sin guardar)
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Creador de Exámenes (Test Maker)</h2>
                 <p className="text-white/50 text-[11px] max-w-2xl">
-                  Modela evaluaciones TOEFL alineadas de forma directa al plan académico bimestral. Arrastra reactivos al lienzo o selecciona reactivos generados por IA basados en la planeación curricular de la semana seleccionada.
+                  Genera reactivos con IA real alineados al semestre, malla curricular, semana(s) y diagnóstico real del grupo destino. Guarda borradores o publica directamente en PostgreSQL del túnel para distribuirlos a los alumnos.
                 </p>
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                {editingExamId && (
+                  <button
+                    type="button"
+                    onClick={handleNewExamCanvas}
+                    className="px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-[10px] font-black uppercase tracking-widest transition-all"
+                  >
+                    + Nuevo examen
+                  </button>
+                )}
                 <div className="px-4 py-3 bg-[#0b1219]/90 border border-white/5 rounded-2xl text-center">
                   <span className="block text-[8px] text-white/30 uppercase font-bold">Lienzo Actual</span>
                   <span className="text-sm font-mono font-black text-[#DEFF9A]">{canvasQuestions.length} Reactivos</span>
                 </div>
                 <div className="px-4 py-3 bg-[#0b1219]/90 border border-white/5 rounded-2xl text-center">
                   <span className="block text-[8px] text-white/30 uppercase font-bold">Puntos Totales</span>
-                  <span className="text-sm font-mono font-black text-cyan-400">
+                  <span className={`text-sm font-mono font-black ${canvasQuestions.reduce((acc, q) => acc + q.points, 0) === 100 ? 'text-emerald-400' : 'text-amber-400'}`}>
                     {canvasQuestions.reduce((acc, q) => acc + q.points, 0)} pts
                   </span>
                 </div>
               </div>
             </div>
             <div className="p-6 rounded-3xl bg-black/45 border border-white/5 space-y-6 text-left">
-              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 pb-2">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
-                  <div className="space-y-1.5">
-                    <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest pl-0.5">Semestre / Grado Malla</label>
-                    <select
-                      value={examSemester}
-                      onChange={(e) => setExamSemester(e.target.value)}
-                      className="w-full bg-[#070d14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white font-bold uppercase focus:outline-none focus:border-[#DEFF9A]"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest pl-0.5">Semestre / Grado Malla</label>
+                  <select
+                    value={examSemester}
+                    onChange={(e) => handleExamSemesterChange(e.target.value)}
+                    className="w-full bg-[#070d14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white font-bold uppercase focus:outline-none focus:border-[#DEFF9A]"
+                  >
+                    <option value="Semestre 01">1er Semestre - Basic A1 (S01)</option>
+                    <option value="Semestre 02">2do Semestre - Elementary A2 (S02)</option>
+                    <option value="Semestre 03">3er Semestre - Pre-Intermediate B1 (S03)</option>
+                    <option value="Semestre 04">4to Semestre - Intermediate B1+ (S04)</option>
+                    <option value="Semestre 05">5to Semestre - Upper Intermediate B2 (S05)</option>
+                    <option value="Semestre 06">6to Semestre - Advanced C1 (S06)</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest pl-0.5">Grupo Destino (Distribución Real PostgreSQL)</label>
+                  <select
+                    value={examGroup}
+                    onChange={(e) => { setExamGroup(e.target.value); setSaveExamMessage(null); }}
+                    className="w-full bg-[#070d14] border border-[#DEFF9A]/20 text-[#DEFF9A] border-dashed rounded-xl px-3.5 py-2.5 text-xs font-black tracking-wider uppercase focus:outline-none focus:border-[#DEFF9A]"
+                  >
+                    <option value="all">🌎 TODOS LOS GRUPOS (GLOBAL)</option>
+                    {examGroups.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.label} • {g.activeMembers} activos
+                      </option>
+                    ))}
+                    {examGroup !== 'all' && !examGroups.some((g) => g.id === examGroup) && (
+                      <option value={examGroup}>{examGroup} (grupo no encontrado)</option>
+                    )}
+                  </select>
+                </div>
+              </div>
+
+              {/* Panel compacto de configuración de IA */}
+              <div className="p-4 rounded-2xl bg-[#070d14]/80 border border-emerald-500/15 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[9px] font-mono font-black text-emerald-300 uppercase tracking-widest flex items-center gap-1.5">
+                    <Sparkles size={12} /> Configuración de Generación IA Real (Groq → Respaldo Ollama)
+                  </span>
+                  <div className="flex items-center gap-2 text-[9px] font-mono">
+                    <button
+                      type="button"
+                      onClick={() => setAiAppendMode(false)}
+                      className={`px-3 py-1.5 rounded-lg border font-black uppercase transition-all ${!aiAppendMode ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-white/5 border-white/10 text-white/40'}`}
                     >
-                      <option value="Semestre 01">1er Semestre - Basic A1</option>
-                      <option value="Semestre 02">2do Semestre - Elementary A2</option>
-                      <option value="Semestre 03">3er Semestre - Pre-Intermediate B1</option>
-                      <option value="Semestre 04">4to Semestre - Intermediate B1+</option>
-                      <option value="Semestre 05">5to Semestre - Upper Intermediate B2</option>
-                      <option value="Semestre 06">6to Semestre - Advanced C1</option>
-                    </select>
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest pl-0.5">Grupo Destino (Distribución)</label>
-                    <select
-                      value={examGroup}
-                      onChange={(e) => setExamGroup(e.target.value)}
-                      className="w-full bg-[#070d14] border border-[#DEFF9A]/20 text-[#DEFF9A] border-dashed rounded-xl px-3.5 py-2.5 text-xs font-black tracking-wider uppercase focus:outline-none focus:border-[#DEFF9A]"
+                      Reemplazar lienzo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAiAppendMode(true)}
+                      className={`px-3 py-1.5 rounded-lg border font-black uppercase transition-all ${aiAppendMode ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-300' : 'bg-white/5 border-white/10 text-white/40'}`}
                     >
-                      <option value="all">🌎 TODOS LOS GRUPOS (GLOBAL)</option>
-                      <option value="A1-102">A1-102 - BASIC ENGLISH LAB</option>
-                      <option value="B2-205">B2-205 - DIALOGUE PRACTICE</option>
-                      <option value="B1-105">B1-105 - GRAMMAR CONTEXT</option>
-                      <option value="C1-302">C1-302 - ADVANCED FLUENCY</option>
-                      <option value="Virtual">Virtual - DIAGNOSTICS LAB</option>
-                    </select>
+                      Agregar al lienzo
+                    </button>
                   </div>
                 </div>
-                <div className="xl:pt-4 shrink-0">
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <label className="block text-[8px] font-mono text-white/40 uppercase font-black">Nº de Reactivos</label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={50}
+                      value={aiQuestionCount}
+                      onChange={(e) => setAiQuestionCount(Math.min(50, Math.max(1, Number(e.target.value) || 10)))}
+                      className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs font-mono font-black text-white focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[8px] font-mono text-white/40 uppercase font-black">Dificultad</label>
+                    <select
+                      value={aiDifficulty}
+                      onChange={(e) => setAiDifficulty(e.target.value)}
+                      className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white uppercase focus:outline-none focus:border-emerald-400"
+                    >
+                      <option value="basico">Básico (refuerzo)</option>
+                      <option value="intermedio">Intermedio (estándar)</option>
+                      <option value="avanzado">Avanzado (reto)</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="block text-[8px] font-mono text-white/40 uppercase font-black">Tipos Incluidos</label>
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {([
+                        { id: 'multiple-choice', label: 'Opción' },
+                        { id: 'true-false', label: 'V/F' },
+                        { id: 'fill-blanks', label: 'Espacios' },
+                        { id: 'speaking', label: 'Oral' },
+                      ] as const).map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => handleToggleAiType(t.id)}
+                          className={`px-2 py-1 rounded-lg border text-[8.5px] font-black uppercase transition-all ${
+                            aiTypes.includes(t.id)
+                              ? 'bg-[#DEFF9A]/15 border-[#DEFF9A]/40 text-[#DEFF9A]'
+                              : 'bg-white/[0.02] border-white/10 text-white/30'
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    value={aiTopic}
+                    onChange={(e) => setAiTopic(e.target.value)}
+                    placeholder="Tema específico (opcional): Ej. Verbo To Be y contracciones, plurales..."
+                    className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-emerald-400/50"
+                  />
+                  <input
+                    type="text"
+                    value={aiInstructions}
+                    onChange={(e) => setAiInstructions(e.target.value)}
+                    placeholder="Instrucciones extra (opcional): Ej. incluir vocabulario de presentaciones..."
+                    className="w-full bg-black/50 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-emerald-400/50"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[8px] font-mono font-black text-white/40 uppercase tracking-widest">
+                      Semana(s) de Malla incluidas en IA y Guardado (haz clic para alternar):
+                    </span>
+                    <span className="text-[8px] font-mono text-[#DEFF9A] uppercase">
+                      Seleccionadas: {examWeekNumbers.join(', ')} • Destino: {examGroup === 'all' ? 'GLOBAL' : (examGroups.find((g) => g.id === examGroup)?.label || examGroup)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto pr-1">
+                    {availableExamWeeks.map((w) => {
+                      const active = examWeekNumbers.includes(w.semana);
+                      return (
+                        <button
+                          key={w.semana}
+                          type="button"
+                          title={w.titulo}
+                          onClick={() => handleToggleExamWeek(w.semana)}
+                          className={`px-2 py-1 rounded-md border text-[9px] font-mono font-black transition-all ${
+                            active
+                              ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                              : 'bg-black/40 border-white/10 text-white/35 hover:text-white/70'
+                          }`}
+                        >
+                          S{String(w.semana).padStart(2, '0')}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-1">
                   <button
                     type="button"
                     disabled={isGeneratingAi}
-                    onClick={() => {
-                      setIsGeneratingAi(true);
-                      setTimeout(() => {
-                        handleAiGenerateExam();
-                        setIsGeneratingAi(false);
-                      }, 900);
-                    }}
-                    className="w-full xl:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 text-black font-black uppercase tracking-widest px-5 py-3 rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:brightness-110 hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-[10px] min-h-[46px] disabled:opacity-50 disabled:pointer-events-none"
+                    onClick={handleAiGenerateExam}
+                    className="w-full md:w-auto bg-gradient-to-r from-emerald-600 to-teal-600 text-black font-black uppercase tracking-widest px-6 py-3.5 rounded-xl shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-[10px] min-h-[46px] disabled:opacity-50 disabled:pointer-events-none"
                   >
                     {isGeneratingAi ? (
                       <>
-                        <span className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin shrink-0" />
-                        CALIBRANDO CON PLANEACIÓN CURRICULAR...
+                        <RefreshCw size={13} className="animate-spin shrink-0" />
+                        GENERANDO CON IA REAL (GROQ)... PUEDE TOMAR UNOS SEGUNDOS
                       </>
                     ) : (
                       <>
-                        <span>⚡</span> GENERAR EXAMEN CON ASISTENTE IA
+                        <Sparkles size={13} /> {aiAppendMode ? 'Generar y Agregar con IA' : 'Generar Examen con IA'}
                       </>
                     )}
                   </button>
                 </div>
-              </div>
-              {(() => {
-                const diagnosis = mockGroupDiagnoses[examGroup] || mockGroupDiagnoses['all'];
-                return (
-                  <div className="p-4.5 rounded-2xl bg-emerald-950/10 border border-emerald-500/10 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                    <div className="md:col-span-3 space-y-1">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[7px] font-mono font-black text-emerald-400 uppercase tracking-widest leading-none">
-                        ● Diagnóstico en vivo
-                      </span>
-                      <h4 className="text-white text-xs font-black uppercase tracking-wide">
-                        {diagnosis.name}
-                      </h4>
-                      <p className="text-white/40 text-[8.5px] leading-snug">
-                        Foco de Atención:<br/>
-                        <span className="text-pink-300/80 font-mono font-bold uppercase">{diagnosis.focusArea}</span>
+
+                {aiError && (
+                  <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2 text-rose-200 text-xs">
+                      <AlertTriangle size={15} className="text-rose-400 shrink-0 mt-0.5" />
+                      <div>
+                        <p className="font-black text-rose-300 text-[10px] uppercase tracking-wider">La IA no pudo generar (sin mocks ni datos simulados)</p>
+                        <p className="text-[11px] leading-relaxed mt-0.5 break-words">{aiError}</p>
+                        <p className="text-[10px] text-white/40 mt-1">Tu lienzo anterior se conservó intacto. Revisa tu conexión con el túnel o inténtalo nuevamente.</p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => setAiError(null)} className="text-white/40 hover:text-white shrink-0"><X size={14} /></button>
+                  </div>
+                )}
+
+                {aiSuccessInfo && !aiError && (
+                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-start justify-between gap-3">
+                    <div className="space-y-1 text-xs">
+                      <p className="font-black text-emerald-300 text-[10px] uppercase tracking-wider flex items-center gap-1.5">
+                        <CheckCircle2 size={13} /> IA generó {aiSuccessInfo.generatedCount} de {aiSuccessInfo.requestedCount} reactivos reales
                       </p>
+                      <p className="text-white/60 text-[10px] font-mono">
+                        Proveedor: {aiSuccessInfo.provider} • Modelo: {aiSuccessInfo.model}
+                        {aiSuccessInfo.durationMs ? ` • ${(aiSuccessInfo.durationMs / 1000).toFixed(1)}s` : ''} • Suma: 100 pts
+                      </p>
+                      {aiSuccessInfo.warning && (
+                        <p className="text-amber-300 text-[10.5px]">⚠️ {aiSuccessInfo.warning}</p>
+                      )}
                     </div>
-                    <div className="md:col-span-3 space-y-1 bg-black/25 p-3 rounded-xl border border-white/5">
-                      <div className="flex justify-between items-center text-[8px] font-mono text-white/30 uppercase font-black">
-                        <span>Promedio Grupal</span>
-                        <span className="text-emerald-400 font-black">{diagnosis.avgGrade}%</span>
-                      </div>
-                      <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden mt-1.5">
-                        <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${diagnosis.avgGrade}%` }} />
-                      </div>
+                    <button type="button" onClick={() => setAiSuccessInfo(null)} className="text-white/40 hover:text-white shrink-0"><X size={14} /></button>
+                  </div>
+                )}
+              </div>
+
+              {(() => {
+                const diagnosis = diagnoses[examGroup] || diagnoses['all'];
+                const avgVal = diagnosis?.avgGradePct ?? null;
+                const writtenVal = diagnosis?.writtenPct ?? null;
+                const attVal = diagnosis?.attendancePct ?? null;
+                const renderBarMetric = (label: string, val: number | null, colorClass: string, textClass: string, footnote: string) => (
+                  <div className="space-y-1 bg-black/25 p-3 rounded-xl border border-white/5">
+                    <div className="flex justify-between items-center text-[8px] font-mono text-white/40 uppercase font-black">
+                      <span>{label}</span>
+                      <span className={`${textClass} font-black`}>{val !== null ? `${Math.round(val)}%` : 'Sin dato'}</span>
                     </div>
-                    <div className="md:col-span-3 space-y-1 bg-black/25 p-3 rounded-xl border border-white/5">
-                      <div className="flex justify-between items-center text-[8px] font-mono text-white/30 uppercase font-black">
-                        <span>Conocimiento Escrito</span>
-                        <span className="text-cyan-400 font-black">{diagnosis.writtenLevel}%</span>
-                      </div>
-                      <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden mt-1.5">
-                        <div className="h-full bg-cyan-400 rounded-full" style={{ width: `${diagnosis.writtenLevel}%` }} />
-                      </div>
+                    <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden mt-1.5">
+                      <div className={`h-full ${colorClass} rounded-full transition-all`} style={{ width: `${val ?? 0}%` }} />
                     </div>
-                    <div className="md:col-span-3 space-y-1 bg-black/25 p-3 rounded-xl border border-white/5">
-                      <div className="flex justify-between items-center text-[8px] font-mono text-white/30 uppercase font-black">
-                        <span>Ansiedad SafeZone</span>
-                        <span className={diagnosis.anxietyLevel > 70 ? "text-rose-400 font-black animate-pulse" : "text-amber-400 font-black"}>
-                          {diagnosis.anxietyLevel}% {diagnosis.anxietyLevel > 70 ? '⚠️' : '✓'}
+                    <p className="text-[7.5px] font-mono text-white/25">{footnote}</p>
+                  </div>
+                );
+                return (
+                  <div className="p-4 rounded-2xl bg-emerald-950/10 border border-emerald-500/10 space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                      <div className="md:col-span-3 space-y-1">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[7px] font-mono font-black text-emerald-400 uppercase tracking-widest leading-none">
+                          ● Diagnóstico real PostgreSQL
                         </span>
+                        <h4 className="text-white text-xs font-black uppercase tracking-wide">
+                          {diagnosis?.name || (examGroup === 'all' ? 'Todos los Grupos (Consolidado)' : examGroup)}
+                        </h4>
+                        <p className="text-white/40 text-[8.5px] leading-snug">
+                          Foco de Atención:<br/>
+                          <span className="text-pink-300/80 font-mono font-bold">{diagnosis?.focusArea || 'Cargando diagnóstico...'}</span>
+                        </p>
                       </div>
-                      <div className="w-full h-1.5 bg-white/5 rounded-full overflow-hidden mt-1.5">
-                        <div 
-                          className={`h-full rounded-full ${diagnosis.anxietyLevel > 70 ? 'bg-rose-500' : 'bg-amber-400'}`} 
-                          style={{ width: `${diagnosis.anxietyLevel}%` }} 
-                        />
-                      </div>
+                      {renderBarMetric('Promedio Grupal', avgVal, 'bg-emerald-500', 'text-emerald-400', diagnosis ? `${diagnosis.sampleSize} alumnos calificados` : 'StudentGradeRecord')}
+                      {renderBarMetric('Desempeño Escrito', writtenVal, 'bg-cyan-400', 'text-cyan-400', 'Grammar + Reading + Writing')}
+                      {renderBarMetric('Asistencia Registrada', attVal, attVal !== null && attVal < 80 ? 'bg-rose-500' : 'bg-amber-400', attVal !== null && attVal < 80 ? 'text-rose-400' : 'text-amber-400', diagnosis ? `${diagnosis.attendanceSamples} registros de asistencia` : 'Attendance')}
                     </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[8px] font-mono text-white/35 uppercase">
+                      <span>
+                        Fuente: {diagnosis?.source || 'PostgreSQL (StudentGradeRecord + Attendance)'}
+                        {diagnosis && !diagnosis.hasData && ' • Sin registros suficientes en este grupo todavía (la IA usa el contexto curricular de la malla).'}
+                      </span>
+                      <button type="button" onClick={loadBuilderOptions} disabled={isLoadingDiagnosis} className="text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
+                        <RefreshCw size={10} className={isLoadingDiagnosis ? 'animate-spin' : ''} /> Actualizar diagnóstico
+                      </button>
+                    </div>
+                    {diagnosisError && (
+                      <p className="text-[10px] text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-lg p-2">⚠️ {diagnosisError}</p>
+                    )}
                   </div>
                 );
               })()}
@@ -1658,135 +2296,156 @@ export function DirectorLibrary() {
                   </div>
                 </GlassCard>
                 <GlassCard className="p-5 border-white/5 bg-[#0b1219]/40 text-left">
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <span className="p-1.5 rounded-lg bg-amber-400/10 text-amber-400">
-                      <Sparkles size={14} />
-                    </span>
-                    <h3 className="text-xs font-black text-white uppercase tracking-wider">Asistente Curricular de Planeación</h3>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="p-1.5 rounded-lg bg-amber-400/10 text-amber-400">
+                        <BookOpen size={14} />
+                      </span>
+                      <h3 className="text-xs font-black text-white uppercase tracking-wider">Banco Curricular Real (PostgreSQL)</h3>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isLoadingBank}
+                      onClick={() => {
+                        setIsLoadingBank(true);
+                        setBankError(null);
+                        fetchExamBank(examLevelCode, selectedWeekForSyllabusTemplate)
+                          .then((d) => { setExamBankMeta(d); setExamBank(d.bankQuestions || []); })
+                          .catch((e) => setBankError(e?.message || 'Error recargando banco'))
+                          .finally(() => setIsLoadingBank(false));
+                      }}
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-colors"
+                      title="Recargar banco de la semana"
+                    >
+                      <RefreshCw size={12} className={isLoadingBank ? 'animate-spin' : ''} />
+                    </button>
                   </div>
-                  <p className="text-white/40 text-[9.5px] leading-relaxed mb-4">
-                    Selecciona una unidad de la malla y expande reactivos previamente sugeridos y alineados a las lecciones de esa semana:
-                  </p>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-[8px] font-mono font-black text-white/30 uppercase tracking-widest mb-1.5">Semana de la Planeación Académica</label>
+                      <label className="block text-[8px] font-mono font-black text-white/30 uppercase tracking-widest mb-1.5">
+                        Semana de Malla • {examLevelCode} ({examBankMeta?.semester?.mcerLevel || examBankMeta?.semester?.cefrTag || 'CEFR'})
+                      </label>
                       <select
                         value={selectedWeekForSyllabusTemplate}
-                        onChange={(e) => setSelectedWeekForSyllabusTemplate(Number(e.target.value))}
+                        onChange={(e) => {
+                          const wn = Number(e.target.value);
+                          setSelectedWeekForSyllabusTemplate(wn);
+                          setExamWeekNumbers((prev) => prev.includes(wn) ? prev : [...prev, wn].sort((a, b) => a - b));
+                        }}
                         className="w-full bg-black/60 border border-white/10 rounded-xl px-3 py-2 text-xs font-bold text-white uppercase"
                       >
-                        {mallaCurricularData.map((w) => (
+                        {availableExamWeeks.map((w) => (
                           <option key={w.semana} value={w.semana} className="bg-[#0b1219]">
-                            Semana 0{w.semana} • {w.unidad_libro.substring(0, 30)}...
+                            Semana {String(w.semana).padStart(2, '0')} • {String(w.titulo).substring(0, 34)}
                           </option>
                         ))}
+                        {!availableExamWeeks.some((w) => w.semana === selectedWeekForSyllabusTemplate) && (
+                          <option value={selectedWeekForSyllabusTemplate}>Semana {selectedWeekForSyllabusTemplate}</option>
+                        )}
                       </select>
                     </div>
-                    <div className="space-y-2.5">
-                      <p className="text-[8px] font-mono font-black text-amber-300/80 uppercase tracking-widest leading-none mt-2">
-                        ➔ REACTIVOS RECOMENDADOS (SABERES DE SEMANA 0{selectedWeekForSyllabusTemplate})
+
+                    {examBankMeta?.weeksDetail && examBankMeta.weeksDetail.length > 0 && (
+                      <div className="p-3 rounded-xl bg-amber-400/[0.04] border border-amber-400/15 space-y-1.5 text-[9.5px]">
+                        {examBankMeta.weeksDetail.slice(0, 2).map((wd) => (
+                          <div key={wd.weekNumber} className="space-y-0.5">
+                            <p className="text-amber-300 font-black uppercase text-[9px]">
+                              S{String(wd.weekNumber).padStart(2, '0')} • {wd.ejeTematico || wd.title || wd.unidadLibro || 'Eje temático'}
+                            </p>
+                            {wd.grammarFocus && <p className="text-white/60">Gramática: <b className="text-white/85">{wd.grammarFocus}</b></p>}
+                            {wd.kpi && <p className="text-white/50 line-clamp-2">KPI: {wd.kpi}</p>}
+                            {wd.fechas && <p className="text-white/30 font-mono text-[8px]">{wd.fechas}</p>}
+                          </div>
+                        ))}
+                        {examBankMeta.lessons.length > 0 && (
+                          <p className="text-[8px] font-mono text-cyan-300/70 uppercase pt-1 border-t border-white/5">
+                            Lecciones: {examBankMeta.lessons.map((l) => l.title).join(' · ')}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-1">
+                      {([
+                        { id: 'all', label: 'Todos' },
+                        { id: 'multiple-choice', label: 'Opción' },
+                        { id: 'true-false', label: 'V/F' },
+                        { id: 'fill-blanks', label: 'Espacios' },
+                        { id: 'speaking', label: 'Oral' },
+                      ] as const).map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setBankTypeFilter(f.id)}
+                          className={`px-2 py-1 rounded-md border text-[8px] font-mono font-black uppercase transition-all ${
+                            bankTypeFilter === f.id
+                              ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
+                              : 'bg-black/30 border-white/5 text-white/35 hover:text-white/70'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {bankError && (
+                      <p className="text-[10px] text-rose-300 bg-rose-500/10 border border-rose-500/20 rounded-xl p-2.5">{bankError}</p>
+                    )}
+
+                    <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                      <p className="text-[8px] font-mono font-black text-amber-300/80 uppercase tracking-widest">
+                        ➔ REACTIVOS DEL BANCO ({examBank.filter((b) => bankTypeFilter === 'all' || canonicalBuilderType(b.type) === bankTypeFilter).length}) — CLIC PARA AÑADIR
                       </p>
-                      {(() => {
-                        const recs = {
-                          1: [
-                            {
-                              type: 'multiple-choice' as const,
-                              question: 'Under the diagnostic rules, choose the correct form of VERB BE: "We _____ currently auditing the server databases."',
-                              options: ['am', 'is', 'are', 'was'],
-                              correctAnswer: 'are',
-                              points: 20
-                            },
-                            {
-                              type: 'fill-blanks' as const,
-                              question: 'The user must click on the [onboard] dialog to register their active profile.',
-                              options: [],
-                              correctAnswer: 'onboard',
-                              points: 10
-                            }
-                          ],
-                          2: [
-                            {
-                              type: 'multiple-choice' as const,
-                              question: 'Grammar analysis: Which pronoun group perfectly matches the structure "Ana and Sofia"?',
-                              options: ['She', 'He', 'They', 'It'],
-                              correctAnswer: 'They',
-                              points: 20
-                            },
-                            {
-                              type: 'true-false' as const,
-                              question: 'True or False: Contractions like "he\'s" or "they\'re" are forbidden in professional formal letters.',
-                              options: ['Verdadero', 'Falso'],
-                              correctAnswer: 'Verdadero',
-                              points: 15
-                            }
-                          ],
-                          3: [
-                            {
-                              type: 'speaking' as const,
-                              question: 'Speaking evaluation: Read the sentence: "Developing virtual communication interfaces requires solid subject pronoun compliance."',
-                              options: [],
-                              correctAnswer: 'TOEFL Accuracy speaking',
-                              points: 25
-                            },
-                            {
-                              type: 'fill-blanks' as const,
-                              question: 'To request attention formally, standard etiquette recommends using the word [Excuse] me.',
-                              options: [],
-                              correctAnswer: 'Excuse',
-                              points: 10
-                            }
-                          ],
-                          4: [
-                            {
-                              type: 'multiple-choice' as const,
-                              question: 'Select the primary noun in the following command line hierarchy: "The mainframe displays critical database exceptions."',
-                              options: ['mainframe', 'displays', 'critical', 'exceptions'],
-                              correctAnswer: 'mainframe',
-                              points: 20
-                            },
-                            {
-                              type: 'true-false' as const,
-                              question: 'True or False: A standard TOEFL essay requires the introduction block to summarize all target details.',
-                              options: ['Verdadero', 'Falso'],
-                              correctAnswer: 'Verdadero',
-                              points: 15
-                            }
-                          ]
-                        }[selectedWeekForSyllabusTemplate as 1 | 2 | 3 | 4] || [
-                          {
-                            type: 'multiple-choice' as const,
-                            question: 'General English Technical review: Identify the noun in "We click on deploy."',
-                            options: ['We', 'click', 'deploy', 'on'],
-                            correctAnswer: 'deploy',
-                            points: 20
-                          }
-                        ];
-                        return recs.map((rec, i) => (
-                          <div 
-                            key={i}
-                            onClick={() => handleAddNewQuestion(rec.type, rec)}
-                            className="p-3 bg-black/35 border border-white/5 hover:border-amber-400/40 hover:bg-amber-950/5 rounded-xl cursor-pointer text-left transition-all group flex items-start gap-2.5"
-                          >
-                            <span className="text-[#DEFF9A] group-hover:scale-110 shrink-0 text-xs">⚡</span>
-                            <div className="space-y-1">
-                              <span className="text-white text-[10px] font-bold block leading-snug line-clamp-2">
-                                {rec.question}
-                              </span>
-                              <div className="flex items-center gap-2">
-                                <span className="px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300 text-[7px] font-mono uppercase font-black tracking-wider leading-none">
-                                  {rec.type}
+                      {isLoadingBank ? (
+                        <p className="text-[10px] text-white/40 text-center py-6 font-mono">Cargando banco curricular...</p>
+                      ) : (() => {
+                        const filtered = examBank.filter((b) => bankTypeFilter === 'all' || canonicalBuilderType(b.type) === bankTypeFilter);
+                        if (filtered.length === 0) {
+                          return <p className="text-[10px] text-white/35 text-center py-6 leading-relaxed">No hay reactivos de banco para este filtro/semana en PostgreSQL. Puedes generarlos con IA o añadirlos manualmente.</p>;
+                        }
+                        return filtered.slice(0, 40).map((rec, i) => {
+                          const ctype = canonicalBuilderType(rec.type);
+                          return (
+                            <div
+                              key={`${rec.exerciseId || rec.id}_${i}`}
+                              onClick={() => handleAddNewQuestion(ctype, {
+                                question: rec.question,
+                                options: rec.options,
+                                correctAnswer: rec.correctAnswer,
+                                precisionThreshold: rec.precisionThreshold,
+                                timeLimit: rec.timeLimit,
+                                timeLimitSec: rec.timeLimitSec,
+                                instruction: rec.instruction,
+                                skill: rec.skill,
+                                sourceExerciseId: rec.exerciseId || rec.id,
+                                lessonTitle: rec.lessonTitle,
+                              })}
+                              className="p-3 bg-black/35 border border-white/5 hover:border-amber-400/40 hover:bg-amber-950/5 rounded-xl cursor-pointer text-left transition-all group flex items-start gap-2.5"
+                              title={rec.lessonTitle ? `Origen: ${rec.lessonTitle} (se clonará al guardar, no modifica la clase)` : 'Clic para añadir al lienzo'}
+                            >
+                              <Plus size={13} className="text-[#DEFF9A] group-hover:scale-110 shrink-0 mt-0.5" />
+                              <div className="space-y-1 min-w-0">
+                                <span className="text-white text-[10px] font-bold block leading-snug line-clamp-2">
+                                  {rec.question}
                                 </span>
-                                <span className="text-white/30 text-[7.5px] uppercase font-bold">{rec.points} PUNTOS</span>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300 text-[7px] font-mono uppercase font-black tracking-wider leading-none">
+                                    {ctype}
+                                  </span>
+                                  {rec.lessonTitle && (
+                                    <span className="text-white/30 text-[7px] font-mono uppercase truncate max-w-[130px]">{rec.lessonTitle}</span>
+                                  )}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        ));
+                          );
+                        });
                       })()}
                     </div>
                   </div>
                 </GlassCard>
               </div>
-              <div ref={fileInputRef as any} className="lg:col-span-5 space-y-6">
+              <div ref={canvasSectionRef} className="lg:col-span-5 space-y-6">
                 <div
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -1916,15 +2575,15 @@ export function DirectorLibrary() {
                               <span className="text-[8px] font-mono text-white/30 uppercase font-black">PESO:</span>
                               <input
                                 type="number"
-                                min={5}
-                                max={50}
-                                step={5}
+                                min={1}
+                                max={100}
+                                step={1}
                                 value={q.points}
                                 onChange={(e) => {
-                                  const val = Number(e.target.value) || 10;
+                                  const val = Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 1)));
                                   setCanvasQuestions(prev => prev.map(item => item.id === q.id ? { ...item, points: val } : item));
                                 }}
-                                className="w-13 bg-black/80 border border-white/10 rounded-lg px-1.5 py-0.5 font-mono text-[9px] font-black text-[#DEFF9A] text-center shrink-0 focus:outline-none focus:border-[#DEFF9A]"
+                                className="w-14 bg-black/80 border border-white/10 rounded-lg px-1.5 py-0.5 font-mono text-[9px] font-black text-[#DEFF9A] text-center shrink-0 focus:outline-none focus:border-[#DEFF9A]"
                               />
                               <span className="text-[8.5px] font-mono text-white/40">pts</span>
                             </div>
@@ -1947,41 +2606,77 @@ export function DirectorLibrary() {
                             )}
                             {q.type === 'multiple-choice' && (
                               <div className="space-y-2 pt-1 pl-1">
-                                <span className="block text-[7.5px] font-mono text-white/20 uppercase font-bold tracking-widest">OPCIONES DE RESPUESTA Y SELECCION DE CORRECTA</span>
-                                <div className="grid grid-cols-2 gap-2.5">
-                                  {q.options.map((option, optIdx) => (
-                                    <div key={optIdx} className="flex items-center gap-1.5 bg-black/35 rounded-xl border border-white/5 pr-2.5">
-                                      <span className="text-white/20 font-mono text-[9px] font-bold pl-3 selection:bg-transparent shrink-0">
-                                        {['A','B','C','D'][optIdx]}:
-                                      </span>
-                                      <input
-                                        type="text"
-                                        value={option}
-                                        onChange={(e) => {
-                                          const val = e.target.value;
-                                          setCanvasQuestions(prev => prev.map(item => {
-                                            if (item.id === q.id) {
-                                              const updatedOptions = [...item.options];
-                                              updatedOptions[optIdx] = val;
-                                              return { ...item, options: updatedOptions };
-                                            }
-                                            return item;
-                                          }));
-                                        }}
-                                        className="w-full bg-transparent border-none text-[10.5px] text-white/80 py-2 px-1 focus:outline-none"
-                                      />
-                                      <input
-                                        type="radio"
-                                        name={`correct_${q.id}`}
-                                        checked={q.correctAnswer === option}
-                                        onChange={() => {
-                                          setCanvasQuestions(prev => prev.map(item => item.id === q.id ? { ...item, correctAnswer: option } : item));
-                                        }}
-                                        className="w-3.5 h-3.5 accent-[#DEFF9A] cursor-pointer"
-                                        title="Establecer como opción correcta"
-                                      />
-                                    </div>
-                                  ))}
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="block text-[7.5px] font-mono text-white/30 uppercase font-bold tracking-widest">Opciones • Marca el radio (◉) de la respuesta correcta</span>
+                                  {q.options.length < 6 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setCanvasQuestions(prev => prev.map(item => item.id === q.id ? { ...item, options: [...item.options, `Option ${item.options.length + 1}`] } : item))}
+                                      className="text-[8px] font-mono font-black text-cyan-300 hover:text-cyan-200 uppercase"
+                                    >
+                                      + Opción
+                                    </button>
+                                  )}
+                                </div>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                  {q.options.map((option, optIdx) => {
+                                    const isCorrect = q.correctAnswer.trim().toLowerCase() === option.trim().toLowerCase() && option.trim() !== '';
+                                    return (
+                                      <div key={optIdx} className={`flex items-center gap-1.5 rounded-xl border pr-2.5 transition-colors ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-black/35 border-white/5'}`}>
+                                        <input
+                                          type="radio"
+                                          name={`correct_${q.id}`}
+                                          checked={isCorrect}
+                                          onChange={() => {
+                                            setCanvasQuestions(prev => prev.map(item => item.id === q.id ? { ...item, correctAnswer: cleanOptionText(option) } : item));
+                                          }}
+                                          className="w-3.5 h-3.5 ml-2.5 accent-[#DEFF9A] cursor-pointer shrink-0"
+                                          title="Establecer como opción correcta"
+                                        />
+                                        <span className="text-white/25 font-mono text-[9px] font-bold selection:bg-transparent shrink-0">
+                                          {String.fromCharCode(65 + optIdx)}.
+                                        </span>
+                                        <input
+                                          type="text"
+                                          value={option}
+                                          onChange={(e) => {
+                                            const val = e.target.value;
+                                            setCanvasQuestions(prev => prev.map(item => {
+                                              if (item.id === q.id) {
+                                                const updatedOptions = [...item.options];
+                                                const wasCorrect = item.correctAnswer === option || item.correctAnswer.trim().toLowerCase() === option.trim().toLowerCase();
+                                                updatedOptions[optIdx] = val;
+                                                return {
+                                                  ...item,
+                                                  options: updatedOptions,
+                                                  correctAnswer: wasCorrect ? cleanOptionText(val) : item.correctAnswer,
+                                                };
+                                              }
+                                              return item;
+                                            }));
+                                          }}
+                                          className="w-full bg-transparent border-none text-[10.5px] text-white/90 py-2 px-1 focus:outline-none min-w-0"
+                                        />
+                                        {q.options.length > 2 && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setCanvasQuestions(prev => prev.map(item => {
+                                                if (item.id !== q.id) return item;
+                                                const nextOpts = item.options.filter((_, oi) => oi !== optIdx);
+                                                const nextCorrect = isCorrect ? (nextOpts[0] || '') : item.correctAnswer;
+                                                return { ...item, options: nextOpts, correctAnswer: nextCorrect };
+                                              }));
+                                            }}
+                                            className="text-white/25 hover:text-rose-400 text-[10px] shrink-0"
+                                            title="Quitar opción"
+                                          >
+                                            ×
+                                          </button>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
                                 </div>
                               </div>
                             )}
@@ -2007,8 +2702,10 @@ export function DirectorLibrary() {
                               </div>
                             )}
                             {q.type === 'fill-blanks' && (
-                              <div className="p-3 bg-black/45 rounded-2xl border border-white/5 space-y-1.5">
-                                <span className="block text-[7.5px] font-mono text-white/30 uppercase font-black tracking-widest leading-none pl-0.5">TÉRMINO O RESPUESTA EXACTA REQUERIDA (ENTRE CORCHETES `[BLANK]` ARRIBA)</span>
+                              <div className="p-3 bg-black/45 rounded-2xl border border-white/5 space-y-2">
+                                <span className="block text-[7.5px] font-mono text-white/40 uppercase font-black tracking-widest leading-none pl-0.5">
+                                  Palabra / frase exacta que completa el espacio (usa ______ en el enunciado)
+                                </span>
                                 <div className="flex items-center gap-2">
                                   <span className="text-amber-400 font-mono text-xs">➔</span>
                                   <input
@@ -2019,9 +2716,17 @@ export function DirectorLibrary() {
                                       setCanvasQuestions(prev => prev.map(item => item.id === q.id ? { ...item, correctAnswer: val } : item));
                                     }}
                                     className="flex-1 bg-black/80 border border-white/10 rounded-xl px-3 py-1.5 text-xs font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400/50"
-                                    placeholder="Palabra exacta"
+                                    placeholder="Palabra exacta (Ej. am, deploy, going)"
                                   />
                                 </div>
+                                {!q.question.includes('______') && (
+                                  <p className="text-[9px] text-amber-300/90 bg-amber-400/10 border border-amber-400/20 rounded-lg px-2 py-1.5">
+                                    ⚠️ El enunciado no tiene <code className="font-mono">______</code>. Agrégalo arriba para que el alumno vea dónde va la palabra.
+                                  </p>
+                                )}
+                                {!q.correctAnswer.trim() && (
+                                  <p className="text-[9px] text-rose-300">⚠️ Ingresa la respuesta correcta; sin ella no se puede guardar.</p>
+                                )}
                               </div>
                             )}
                             {q.type === 'speaking' && (
@@ -2069,7 +2774,7 @@ export function DirectorLibrary() {
                                         UMBRAL MÍNIMO DE PRECISIÓN
                                       </span>
                                       <span className="text-[10px] font-mono font-black text-[#10b981]">
-                                        {q.precisionThreshold || 80}%
+                                        {q.precisionThreshold ?? 70}%
                                       </span>
                                     </div>
                                     <div className="flex items-center gap-3 bg-[#070d14] border border-white/10 rounded-xl px-3 py-1.5 h-[36px]">
@@ -2078,7 +2783,7 @@ export function DirectorLibrary() {
                                         min="50"
                                         max="100"
                                         step="5"
-                                        value={q.precisionThreshold || 80}
+                                        value={q.precisionThreshold ?? 70}
                                         onChange={(e) => {
                                           const val = Number(e.target.value);
                                           setCanvasQuestions(prev => prev.map(item => item.id === q.id ? { ...item, precisionThreshold: val } : item));
@@ -2093,7 +2798,7 @@ export function DirectorLibrary() {
                                 </div>
                                 <div className="space-y-1 bg-pink-500/5 p-3 rounded-xl border border-pink-500/10">
                                   <span className="block text-[7.5px] font-mono text-white/40 uppercase font-black tracking-widest pl-0.5">
-                                    VOCABULARIO TARGET O PALABRAS CLAVE DETECTADAS POR LA IA
+                                    PALABRAS CLAVE ESPERADAS (separadas por espacio, sin comas) • Se aprueba si el % detectado ≥ umbral
                                   </span>
                                   <div className="flex items-center gap-2">
                                     <span className="text-pink-400 text-xs">🔍</span>
@@ -2104,8 +2809,8 @@ export function DirectorLibrary() {
                                         const val = e.target.value;
                                         setCanvasQuestions(prev => prev.map(item => item.id === q.id ? { ...item, correctAnswer: val } : item));
                                       }}
-                                      className="flex-1 bg-transparent border-b border-white/15 focus:border-[#10b981] text-xs font-bold text-pink-300 focus:outline-none uppercase py-0.5"
-                                      placeholder="Ej. TOEFL Pronunciation / Vocabulary target keywords"
+                                      className="flex-1 bg-transparent border-b border-white/15 focus:border-[#10b981] text-xs font-bold text-pink-300 focus:outline-none py-0.5"
+                                      placeholder="Ej. am happy learn english today"
                                     />
                                   </div>
                                 </div>
@@ -2118,18 +2823,30 @@ export function DirectorLibrary() {
                   </div>
                   {canvasQuestions.length > 0 && (
                     <div className="mt-6 pt-5 border-t border-white/5 space-y-3">
-                      <div className="flex items-center justify-between text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="text-white/45 uppercase font-bold text-[9px]">Suma de Puntaje Acumulado:</span>
-                        {(() => {
-                          const score = canvasQuestions.reduce((acc, q) => acc + q.points, 0);
-                          if (score === 100) {
-                            return <span className="text-emerald-400 font-mono font-black">100 / 100 pts (0 pts restantes)</span>;
-                          } else if (score < 100) {
-                            return <span className="text-amber-400 font-mono font-black">{score} / 100 pts ({100 - score} pts restantes)</span>;
-                          } else {
-                            return <span className="text-rose-400 font-mono font-black">{score} / 100 pts (Excedente por {score - 100} pts)</span>;
-                          }
-                        })()}
+                        <div className="flex items-center gap-2.5">
+                          {(() => {
+                            const score = canvasQuestions.reduce((acc, q) => acc + q.points, 0);
+                            if (score === 100) {
+                              return <span className="text-emerald-400 font-mono font-black">100 / 100 pts (listo para publicar)</span>;
+                            } else if (score < 100) {
+                              return <span className="text-amber-400 font-mono font-black">{score} / 100 pts (faltan {100 - score} • solo borrador)</span>;
+                            } else {
+                              return <span className="text-rose-400 font-mono font-black">{score} / 100 pts (excede {score - 100} • solo borrador)</span>;
+                            }
+                          })()}
+                          {canvasQuestions.reduce((acc, q) => acc + q.points, 0) !== 100 && (
+                            <button
+                              type="button"
+                              onClick={handleNormalizePoints100}
+                              className="px-2.5 py-1 rounded-lg bg-[#DEFF9A]/15 border border-[#DEFF9A]/40 text-[#DEFF9A] text-[8.5px] font-mono font-black uppercase hover:bg-[#DEFF9A]/25 transition-all"
+                              title="Repartir proporcionalmente en enteros ≥ 1 hasta sumar exactamente 100"
+                            >
+                              Normalizar a 100 pts
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <div className="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
                         {(() => {
@@ -2150,121 +2867,257 @@ export function DirectorLibrary() {
               </div>
               <div className="lg:col-span-3 space-y-6">
                 <GlassCard className="p-5 border-white/5 bg-[#0b1219]/40 text-left">
-                  <div className="flex items-center gap-2.5 mb-4">
-                    <span className="p-1.5 rounded-lg bg-emerald-400/10 text-emerald-400">
-                      <Send size={14} />
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="p-1.5 rounded-lg bg-emerald-400/10 text-emerald-400">
+                        <Send size={14} />
+                      </span>
+                      <h3 className="text-xs font-black text-white uppercase tracking-wider">Consola de Publicación</h3>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-md text-[7.5px] font-mono font-black uppercase border ${editingExamId ? (editingIsPublished ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30') : 'bg-white/5 text-white/40 border-white/10'}`}>
+                      {editingExamId ? (editingIsPublished ? 'Publicado (editando)' : 'Borrador (editando)') : 'Nuevo'}
                     </span>
-                    <h3 className="text-xs font-black text-white uppercase tracking-wider">Consola de Publicación</h3>
                   </div>
-                  {isDistributedSuccess ? (
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="py-12 px-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-3"
-                    >
-                      <div className="w-12 h-12 rounded-full bg-emerald-500 text-black flex items-center justify-center text-xl font-bold mx-auto shadow-[0_0_20px_rgba(16,185,129,0.35)]">
-                        ✓
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-white text-xs font-black uppercase tracking-wider">¡ÉVOLUTIVO PUBLICADO!</p>
-                        <p className="text-white/50 text-[10px] leading-relaxed">
-                          El examen ha sido ensamblado, compilado y distribuido a las pestañas y vistas académicas del grupo receptor con éxito.
-                        </p>
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <div className="space-y-4">
+
+                  <div className="space-y-4">
+                    <div className="p-2.5 rounded-xl bg-black/40 border border-white/5 text-[9px] font-mono text-white/50 space-y-1">
+                      <p>DESTINO: <b className="text-[#DEFF9A] uppercase">{examGroup === 'all' ? 'TODOS LOS GRUPOS (GLOBAL)' : (examGroups.find((g) => g.id === examGroup)?.label || examGroup)}</b></p>
+                      <p>MALLA: <b className="text-white/80">{examSemester} ({examLevelCode})</b> • SEM: <b className="text-white/80">{(examWeekNumbers.length ? examWeekNumbers : [selectedWeekForSyllabusTemplate]).join(', ')}</b></p>
+                      <p>REACTIVOS: <b className="text-white/80">{canvasQuestions.length}</b> • SUMA: <b className={canvasQuestions.reduce((a, q) => a + q.points, 0) === 100 ? 'text-emerald-400' : 'text-amber-300'}>{canvasQuestions.reduce((a, q) => a + q.points, 0)} pts</b></p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest mb-0.5">Título del Examen</label>
+                      <input
+                        type="text"
+                        value={examTitle}
+                        onChange={(e) => { setExamTitle(e.target.value); setTitleManuallyEdited(true); setSaveExamMessage(null); }}
+                        className="w-full bg-black/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white uppercase focus:outline-none focus:border-[#DEFF9A]"
+                        placeholder="TITULO DE LA PRUEBA"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest mb-0.5">Instrucciones / Descripción (opcional)</label>
+                      <textarea
+                        value={examDescription}
+                        onChange={(e) => setExamDescription(e.target.value)}
+                        rows={2}
+                        placeholder="Ej. Evaluación de la semana 2. Lee con atención antes de responder."
+                        className="w-full bg-black/60 border border-white/10 rounded-xl px-3.5 py-2 text-[11px] text-white placeholder:text-white/25 focus:outline-none focus:border-[#DEFF9A]/60 resize-y"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
                       <div className="space-y-1.5">
-                        <label className="block text-[8px] font-mono font-black text-white/30 uppercase tracking-widest mb-0.5">Título del Examen</label>
-                        <input
-                          type="text"
-                          value={examTitle}
-                          onChange={(e) => setExamTitle(e.target.value)}
-                          className="w-full bg-black/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white uppercase focus:outline-none focus:border-[#DEFF9A]"
-                          placeholder="TITULO DE LA PRUEBA"
-                        />
-                      </div>
-                      <div className="space-y-1.5">
-                        <label className="block text-[8px] font-mono font-black text-white/30 uppercase tracking-widest mb-0.5">Duración Límite</label>
+                        <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest">Duración</label>
                         <select
                           value={examDuration}
                           onChange={(e) => setExamDuration(Number(e.target.value))}
-                          className="w-full bg-black/60 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white"
+                          className="w-full bg-black/60 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] font-mono text-white"
                         >
-                          <option value={20}>20 Minutos - Quick Diagnostic</option>
-                          <option value={40}>40 Minutos - Standard Quiz</option>
-                          <option value={60}>60 Minutos - Midterm Exam</option>
-                          <option value={90}>90 Minutos - Full Term TOEFL</option>
-                          <option value={120}>120 Minutos - Reticular Evaluation</option>
+                          <option value={10}>10 min</option>
+                          <option value={15}>15 min</option>
+                          <option value={20}>20 min</option>
+                          <option value={30}>30 min</option>
+                          <option value={40}>40 min</option>
+                          <option value={45}>45 min</option>
+                          <option value={60}>60 min</option>
+                          <option value={90}>90 min</option>
+                          <option value={120}>120 min</option>
+                          {![10,15,20,30,40,45,60,90,120].includes(examDuration) && <option value={examDuration}>{examDuration} min</option>}
                         </select>
                       </div>
-                      {(() => {
-                        const totalPoints = canvasQuestions.reduce((acc, q) => acc + q.points, 0);
-                        const isOverLimit = totalPoints > 100;
-                        const isBtnDisabled = canvasQuestions.length === 0 || isOverLimit;
-                        return (
-                          <button
-                            type="button"
-                            disabled={isBtnDisabled}
-                            onClick={handleDistributeExam}
-                            className={`w-full py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-md flex items-center justify-center gap-2 ${
-                              isBtnDisabled
-                                ? 'bg-white/5 border border-white/10 text-white/20 cursor-not-allowed'
-                                : 'bg-[#DEFF9A] text-black hover:scale-[1.02] active:scale-95 shadow-[0_0_20px_rgba(222,255,154,0.2)]'
-                            }`}
-                          >
-                            <Send size={12} />
-                            Publicar y Distribuir
-                          </button>
-                        );
-                      })()}
+                      <div className="space-y-1.5">
+                        <label className="block text-[8px] font-mono font-black text-white/40 uppercase tracking-widest">Mín. /10 ({Math.round(examPassingScore * 10)}%)</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={10}
+                          step={0.5}
+                          value={examPassingScore}
+                          onChange={(e) => setExamPassingScore(Math.min(10, Math.max(1, Number(e.target.value) || 7)))}
+                          className="w-full bg-black/60 border border-white/10 rounded-xl px-2.5 py-2 text-[11px] font-mono font-black text-[#DEFF9A]"
+                        />
+                      </div>
                     </div>
-                  )}
-                </GlassCard>
-                <GlassCard className="p-5 border-white/5 bg-[#0b1219]/40 text-left">
-                  <div className="flex items-center gap-2.5 mb-4 border-b border-white/5 pb-3">
-                    <span className="p-1.5 rounded-lg bg-cyan-400/10 text-cyan-400">
-                      <FileText size={13} />
-                    </span>
-                    <h3 className="text-xs font-black text-white uppercase tracking-wider">Historial de Exámenes</h3>
-                  </div>
-                  <div className="space-y-3 max-h-[300px] overflow-y-auto">
-                    {createdExams.length === 0 ? (
-                      <p className="text-[10px] text-white/30 text-center py-6">Ningún examen publicado anteriormente.</p>
-                    ) : (
-                      createdExams.map((ex) => (
-                        <div key={ex.id} className="p-3 bg-black/45 rounded-xl border border-white/5 space-y-1.5 text-left text-[11px] group">
-                          <div className="flex items-start justify-between gap-2">
-                            <h4 className="font-mono text-[9px] font-black text-white uppercase leading-tight group-hover:text-cyan-400 transition-colors line-clamp-1">
-                              {ex.title}
-                            </h4>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setCreatedExams(prev => prev.filter(item => item.id !== ex.id));
-                              }}
-                              className="text-white/30 hover:text-red-400 transition-colors text-[9px] shrink-0"
-                              title="Retirar Examen"
-                            >
-                              ✕
-                            </button>
-                          </div>
-                          <div className="grid grid-cols-2 gap-2 text-white/40 text-[9px] font-mono leading-none pt-1">
-                            <div>GRUPO: <b className="text-white/70 uppercase">{(ex.group === 'all' || !ex.group) ? 'GLOBAL' : ex.group}</b></div>
-                            <div>DURAC.: <b className="text-white/70">{ex.duration} Mins</b></div>
-                            <div>ITEMS: <b className="text-[#DEFF9A]">{ex.questionCount}</b></div>
-                            <div>VALOR: <b className="text-cyan-450 text-[#DEFF9A]">{ex.totalPoints} PTS</b></div>
-                          </div>
-                          <div className="text-white/20 text-[8px] font-mono uppercase text-right pt-1">
-                            Publicado {ex.createdAt}
-                          </div>
-                        </div>
-                      ))
+
+                    {saveExamMessage && (
+                      <div className={`p-3 rounded-xl border text-[10.5px] leading-relaxed flex items-start gap-2 ${saveExamMessage.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`}>
+                        {saveExamMessage.type === 'success' ? <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" /> : <AlertTriangle size={14} className="text-rose-400 shrink-0 mt-0.5" />}
+                        <span className="break-words">{saveExamMessage.text}</span>
+                      </div>
                     )}
+
+                    <div className="space-y-2.5 pt-1">
+                      <button
+                        type="button"
+                        disabled={isSavingExam || canvasQuestions.length === 0}
+                        onClick={() => handleSaveExam(true)}
+                        className="w-full py-3.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all shadow-md flex items-center justify-center gap-2 bg-[#DEFF9A] text-black hover:brightness-105 active:scale-[0.98] shadow-[0_0_20px_rgba(222,255,154,0.2)] disabled:opacity-40 disabled:pointer-events-none"
+                      >
+                        {isSavingExam ? <RefreshCw size={12} className="animate-spin" /> : <Send size={12} />}
+                        Publicar y distribuir
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSavingExam || canvasQuestions.length === 0}
+                        onClick={() => handleSaveExam(false)}
+                        className="w-full py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/15 text-white/85 disabled:opacity-40 disabled:pointer-events-none"
+                      >
+                        <Database size={12} />
+                        {isSavingExam ? 'Guardando en PostgreSQL...' : (editingExamId && !editingIsPublished ? 'Guardar cambios (borrador)' : 'Guardar borrador')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSavingExam}
+                        onClick={handleNewExamCanvas}
+                        className="w-full py-2 rounded-xl text-[9px] font-mono font-black uppercase tracking-wider text-white/40 hover:text-white/80 transition-colors"
+                      >
+                        + Limpiar y crear examen nuevo
+                      </button>
+                    </div>
+                    <p className="text-[8.5px] text-white/35 leading-relaxed font-mono">
+                      Publicar exige suma exacta de 100 pts y la deja visible de inmediato a los alumnos del grupo destino. Los borradores se guardan en PostgreSQL pero no aparecen a los alumnos.
+                    </p>
                   </div>
                 </GlassCard>
               </div>
             </div>
+
+            {/* HISTORIAL REAL EN POSTGRESQL */}
+            <GlassCard className="p-6 border-white/5 bg-[#0b1219]/60 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-white/5 pb-4">
+                <div className="flex items-center gap-3">
+                  <span className="p-2 rounded-xl bg-cyan-400/10 text-cyan-400">
+                    <Database size={16} />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-black text-white uppercase tracking-wider">Historial de Exámenes en PostgreSQL</h3>
+                    <p className="text-white/40 text-[10px]">Fuente de verdad: backend del túnel (api.teclingoingles.com). Sin localStorage ni hojas simuladas.</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={isLoadingHistory}
+                  onClick={loadBuilderHistory}
+                  className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono font-black uppercase text-cyan-300 flex items-center gap-1.5"
+                >
+                  <RefreshCw size={12} className={isLoadingHistory ? 'animate-spin' : ''} /> Recargar historial
+                </button>
+              </div>
+
+              {historyMessage && (
+                <div className={`mb-4 p-3 rounded-xl border text-xs flex items-center justify-between gap-3 ${historyMessage.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`}>
+                  <span>{historyMessage.text}</span>
+                  <button type="button" onClick={() => setHistoryMessage(null)} className="text-white/40 hover:text-white"><X size={14} /></button>
+                </div>
+              )}
+
+              {historyError && (
+                <div className="mb-4 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-200 text-xs space-y-2">
+                  <p className="font-black uppercase text-rose-300">No se pudo leer el historial desde PostgreSQL</p>
+                  <p>{historyError}</p>
+                  <button type="button" onClick={loadBuilderHistory} className="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[10px] font-black uppercase">Reintentar conexión</button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 max-h-[560px] overflow-y-auto pr-1">
+                {isLoadingHistory && createdExams.length === 0 ? (
+                  <p className="text-xs text-white/40 font-mono py-8 col-span-full text-center">Consultando exámenes personalizados en PostgreSQL...</p>
+                ) : createdExams.length === 0 && !historyError ? (
+                  <p className="text-xs text-white/40 py-8 col-span-full text-center">Aún no hay exámenes personalizados creados. Genera uno con IA o arma el lienzo y pulsa &quot;Publicar y distribuir&quot; o &quot;Guardar borrador&quot;.</p>
+                ) : (
+                  createdExams.map((ex) => {
+                    const busy = historyActionId === ex.id;
+                    const isConfirmingDelete = confirmDeleteId === ex.id;
+                    return (
+                      <div
+                        key={ex.id}
+                        className={`p-4 rounded-2xl border space-y-3 text-left transition-all ${editingExamId === ex.id ? 'bg-cyan-500/[0.07] border-cyan-400/40 ring-1 ring-cyan-400/20' : 'bg-black/45 border-white/10 hover:border-white/20'}`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className={`px-1.5 py-0.5 rounded text-[7.5px] font-mono font-black uppercase border ${ex.isPublished ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border-amber-500/30'}`}>
+                                {ex.isPublished ? '● Publicado' : '○ Borrador'}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-white/5 text-white/50 text-[7.5px] font-mono uppercase">{ex.semesterCode}</span>
+                            </div>
+                            <h4 className="font-black text-[11px] text-white uppercase leading-snug break-words">
+                              {ex.title}
+                            </h4>
+                            <p className="text-[8px] font-mono text-white/35 break-all">{ex.code}</p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1 text-[9px] font-mono text-white/50">
+                          <p>GRUPO: <b className="text-[#DEFF9A] uppercase">{ex.groupLabel}</b></p>
+                          <p>SEMANAS: <b className="text-white/80">{ex.weekNumbers.length ? ex.weekNumbers.join(', ') : '—'}</b> • DURACIÓN: <b className="text-white/80">{ex.duration} min</b></p>
+                          <p>REACTIVOS: <b className="text-cyan-300">{ex.questionCount}</b> • PUNTOS: <b className="text-[#DEFF9A]">{ex.totalPoints} pts</b> • MÍN: <b className="text-white/80">{ex.passingScore.toFixed(1)}/10</b></p>
+                          <p className="text-white/30 text-[8px]">Creado: {formatHistoryDate(ex.createdAt)}</p>
+                        </div>
+
+                        {isConfirmingDelete ? (
+                          <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
+                            <p className="text-[9.5px] text-rose-200 font-bold">¿Eliminar permanentemente de PostgreSQL? Esta acción no se puede deshacer.</p>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleDeleteExamFromHistory(ex)}
+                                className="flex-1 py-1.5 rounded-lg bg-rose-500 text-white text-[9px] font-black uppercase disabled:opacity-50"
+                              >
+                                {busy ? 'Eliminando...' : 'Sí, eliminar'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-3 py-1.5 rounded-lg bg-white/10 text-white text-[9px] font-black uppercase"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleLoadExamToCanvas(ex.id)}
+                              className="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/25 border border-cyan-500/30 text-cyan-300 text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50"
+                            >
+                              {busy ? <RefreshCw size={10} className="animate-spin" /> : <Edit3 size={10} />} Editar
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleTogglePublishFromHistory(ex)}
+                              className={`px-2.5 py-1.5 rounded-lg border text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50 ${
+                                ex.isPublished
+                                  ? 'bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 text-amber-300'
+                                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/30 text-emerald-300'
+                              }`}
+                              title={ex.isPublished ? 'Retirar de la vista de los alumnos (pasa a borrador)' : 'Publicar (requiere suma de puntos = 100)'}
+                            >
+                              {ex.isPublished ? 'Retirar' : 'Publicar'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => setConfirmDeleteId(ex.id)}
+                              className="ml-auto px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[9px] font-black uppercase flex items-center gap-1 disabled:opacity-50"
+                            >
+                              <Trash2 size={10} /> Eliminar
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </GlassCard>
           </motion.div>
         )}
         {/* TAB: PLAN MAESTRO A1+ */}

@@ -126,9 +126,17 @@ export interface ExamSummary {
   type: string;
   durationMinutes: number;
   totalQuestions: number;
+  questionCount?: number;
   passingScore: number;
+  passingPercentage?: number;
   description?: string | null;
   isPublished: boolean;
+  isCustom?: boolean;
+  targetGroupId?: string | null;
+  targetGroupLabel?: string | null;
+  semesterLabel?: string | null;
+  weekNumber?: number | null;
+  weekNumbers?: number[];
 }
 
 export async function fetchTasks(
@@ -153,9 +161,13 @@ export async function fetchTasks(
   }
 }
 
-export async function fetchPublishedExams(): Promise<ExamSummary[]> {
+export async function fetchPublishedExams(opts?: { email?: string; grupoId?: string }): Promise<ExamSummary[]> {
   try {
-    const resp = await fetch(apiUrl('/api/exams'));
+    const params = new URLSearchParams();
+    if (opts?.email) params.set('email', opts.email);
+    if (opts?.grupoId) params.set('grupoId', opts.grupoId);
+    const qs = params.toString();
+    const resp = await fetch(apiUrl(`/api/exams${qs ? `?${qs}` : ''}`));
     const res = await resp.json();
     if (resp.ok && res?.success && Array.isArray(res.data)) {
       return res.data as ExamSummary[];
