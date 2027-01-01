@@ -41,7 +41,9 @@ import {
   Loader2,
   Copy,
   Check,
-  Upload
+  Upload,
+  ExternalLink,
+  RefreshCw
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -52,6 +54,7 @@ import { guardarPerfil, obtenerPerfilCompleto, obtenerDirectorProfile, uploadAva
 import { CredentialPreviewCard } from './CredentialPreviewCard';
 import { downloadCredentialCardPdf, shareCredentialCardPdf, CredentialCardData } from '../services/credentialPdfService';
 import { WhatsAppButton, WHATSAPP_SALES_MESSAGE } from './WhatsAppButton';
+import { apiUrl } from '../services/apiConfig';
 import {
   ACADEMIC_SHIFTS,
   buildTimeOptions,
@@ -104,6 +107,10 @@ export function UserSettings({
   const [toastMessage, setToastMessage] = useState('');
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
+  const [aurixCode, setAurixCode] = useState('');
+  const [aurixCodeBusy, setAurixCodeBusy] = useState(false);
+  const [aurixBusy, setAurixBusy] = useState(false);
+  const [aurixError, setAurixError] = useState('');
   const avatarFileInputRef = useRef<HTMLInputElement>(null);
 
   // Modal para agregar certificación
@@ -114,6 +121,109 @@ export function UserSettings({
   const [certFile, setCertFile] = useState<File | null>(null);
   const [isUploadingCert, setIsUploadingCert] = useState(false);
   const certFileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (effectiveRole !== 'ALUMNO' || !userEmail) return;
+    let active = true;
+    const loadAurixCode = async () => {
+      setAurixCodeBusy(true);
+      setAurixError('');
+      try {
+        const response = await fetch(apiUrl('/api/ecosystem/access-codes'));
+        const result = await response.json();
+        if (response.ok && result?.ok && result.accessCode?.code) {
+          if (active) setAurixCode(result.accessCode.code);
+          return;
+        }
+        if (response.status === 403) {
+          if (active) setAurixError(result?.error || 'Completa tu perfil de alumno para habilitar AURIX.');
+          return;
+        }
+        if (!response.ok) throw new Error(result?.error || 'No se pudo consultar el código de AURIX.');
+        if (active) setAurixCode('');
+      } catch (error) {
+        if (active) setAurixError(error instanceof Error ? error.message : 'No se pudo cargar el acceso de AURIX.');
+      } finally {
+        if (active) setAurixCodeBusy(false);
+      }
+    };
+    void loadAurixCode();
+    return () => { active = false; };
+  }, [effectiveRole, userEmail]);
+
+  const openAurix = async () => {
+    setAurixBusy(true);
+    setAurixError('');
+    try {
+      const response = await fetch(apiUrl('/api/ecosystem/aurix/handoff'), { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result?.ok || typeof result.url !== 'string') {
+        throw new Error(result?.error || 'No se pudo abrir AURIX.');
+      }
+      window.location.assign(result.url);
+    } catch (error) {
+      setAurixError(error instanceof Error ? error.message : 'No se pudo abrir AURIX.');
+      setAurixBusy(false);
+    }
+  };
+
+  const rotateAurixCode = async () => {
+    if (!window.confirm('El código actual dejará de funcionar. ¿Quieres rotarlo?')) return;
+    setAurixCodeBusy(true);
+    setAurixError('');
+    try {
+      const response = await fetch(apiUrl('/api/ecosystem/access-codes/rotate'), { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result?.ok) throw new Error(result?.error || 'No se pudo rotar el código.');
+      setAurixCode(result.accessCode.code);
+    } catch (error) {
+      setAurixError(error instanceof Error ? error.message : 'No se pudo rotar el código.');
+    } finally {
+      setAurixCodeBusy(false);
+    }
+  };
+
+  const createAurixCode = async () => {
+    setAurixCodeBusy(true);
+    setAurixError('');
+    try {
+      const response = await fetch(apiUrl('/api/ecosystem/access-codes'), { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result?.ok) throw new Error(result?.error || 'No se pudo crear el código.');
+      setAurixCode(result.accessCode.code);
+    } catch (error) {
+      setAurixError(error instanceof Error ? error.message : 'No se pudo crear el código.');
+    } finally {
+      setAurixCodeBusy(false);
+    }
+  };
+
+  const revokeAurixCode = async () => {
+    if (!window.confirm('El código alternativo dejará de funcionar. ¿Continuar?')) return;
+    setAurixCodeBusy(true);
+    setAurixError('');
+    try {
+      const response = await fetch(apiUrl('/api/ecosystem/access-codes/revoke'), { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result?.ok) throw new Error(result?.error || 'No se pudo revocar el código.');
+      setAurixCode('');
+    } catch (error) {
+      setAurixError(error instanceof Error ? error.message : 'No se pudo revocar el código.');
+    } finally {
+      setAurixCodeBusy(false);
+    }
+  };
+
+  const copyAurixCode = async () => {
+    if (!aurixCode) return;
+    try {
+      await navigator.clipboard.writeText(aurixCode);
+      setToastMessage('Código AURIX copiado');
+      setShowToast(true);
+    } catch {
+      setAurixError('No fue posible copiar el código en este navegador.');
+    }
+  };
 
   // Copiar código institucional al portapapeles
   const copiarCodigo = async () => {
@@ -1158,6 +1268,57 @@ export function UserSettings({
         className="px-5 py-3.5 w-full sm:w-auto"
       />
    </header>
+
+       {effectiveRole === 'ALUMNO' && (
+         <section className="mb-5 rounded-3xl border border-[#38BDF8]/20 bg-[#08121d]/80 p-5 sm:p-6">
+           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+             <div>
+               <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#38BDF8]">AURIX · Vinculación segura</p>
+               <h2 className="mt-1 text-lg font-black text-white">Practica conversación en inglés</h2>
+               <p className="mt-1 max-w-2xl text-xs leading-relaxed text-white/50">
+                 Abrirás una pantalla para revisar y confirmar tu identidad antes de iniciar. El código es una alternativa revocable; el acceso principal usa una vinculación firmada de un solo uso.
+               </p>
+             </div>
+             <button
+               type="button"
+               onClick={openAurix}
+               disabled={aurixBusy || aurixCodeBusy}
+               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#38BDF8] px-5 py-3 text-xs font-black uppercase tracking-wider text-[#06131c] transition hover:bg-[#7dd3fc] disabled:opacity-50"
+             >
+               {aurixBusy ? <Loader2 size={16} className="animate-spin" /> : <ExternalLink size={16} />}
+               Abrir AURIX
+             </button>
+           </div>
+           <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center">
+             <div className="min-w-0 flex-1">
+               <p className="mb-1 text-[9px] font-bold uppercase tracking-widest text-white/40">Código alternativo (no sustituye la vinculación firmada)</p>
+               <code className="break-all font-mono text-sm font-bold tracking-widest text-white">
+                 {aurixCodeBusy ? 'Cargando…' : aurixCode || 'No disponible'}
+               </code>
+             </div>
+             <div className="flex flex-wrap gap-2">
+               {!aurixCode ? (
+                 <button type="button" onClick={createAurixCode} disabled={aurixCodeBusy} className="rounded-xl border border-white/15 px-3 py-2 text-[10px] font-bold text-white/80 disabled:opacity-40">
+                   Crear código
+                 </button>
+               ) : (
+                 <>
+                   <button type="button" onClick={copyAurixCode} disabled={aurixCodeBusy} className="rounded-xl border border-white/15 px-3 py-2 text-[10px] font-bold text-white/80 disabled:opacity-40">
+                     <Copy size={13} className="mr-1 inline" />Copiar
+                   </button>
+                   <button type="button" onClick={rotateAurixCode} disabled={aurixCodeBusy} className="rounded-xl border border-white/15 px-3 py-2 text-[10px] font-bold text-white/80 disabled:opacity-40">
+                     <RefreshCw size={13} className="mr-1 inline" />Rotar
+                   </button>
+                 <button type="button" onClick={revokeAurixCode} disabled={aurixCodeBusy} className="rounded-xl border border-red-400/30 px-3 py-2 text-[10px] font-bold text-red-300 disabled:opacity-40">
+                   <Trash2 size={13} className="mr-1 inline" />Revocar
+                 </button>
+                 </>
+               )}
+             </div>
+           </div>
+           {aurixError && <p role="alert" className="mt-3 text-xs text-red-300">{aurixError}</p>}
+         </section>
+       )}
 
        {/* Sidebar de Navegación — horizontal scroll en mobile */}
 <div className="mb-4 lg:mb-6 -mx-2 px-2 overflow-x-auto no-scrollbar">
