@@ -36,6 +36,8 @@ function saveChatReadTimestamp(chatId: string, timestamp: string): void {
 interface Event {
   id: string;
   day: number;
+  month: number;
+  year: number;
   title: string;
   type: 'SCHOOL' | 'HOLIDAY' | 'TECLINGO';
   description: string;
@@ -385,8 +387,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   });
   const [globalEvents, setGlobalEvents] = useState<Event[]>(mockEvents);
-    return () => { alive = false; };
-  }, [userEmail]);
   const [careers, setCareers] = useState<Career[]>([
     {
       id: 'car-dem-001',
