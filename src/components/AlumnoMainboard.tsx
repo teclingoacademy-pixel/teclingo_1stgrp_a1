@@ -37,6 +37,8 @@ import {
   AlertCircle,
   Loader2,
   Download,
+  Copy,
+  KeyRound,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sidebar, SidebarItem } from './Sidebar';
@@ -144,6 +146,54 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
   const [presentationData, setPresentationData] = useState<PresentationData | null>(null);
   const [presentationLoading, setPresentationLoading] = useState(false);
   const [presentationEditing, setPresentationEditing] = useState(false);
+
+  // AURIX · clave de acceso (código alternativo revocable). Se puede generar
+  // desde el dashboard sin entrar a Configuración.
+  const [aurixCode, setAurixCode] = useState('');
+  const [aurixBusy, setAurixBusy] = useState(false);
+  const [aurixError, setAurixError] = useState('');
+  const [aurixCopied, setAurixCopied] = useState(false);
+
+  useEffect(() => {
+    if (!userEmail) return;
+    let active = true;
+    fetch(apiUrl('/api/ecosystem/access-codes'))
+      .then(async (response) => ({ ok: response.ok, status: response.status, body: await response.json() }))
+      .then(({ ok, status, body }) => {
+        if (!active) return;
+        if (ok && body?.accessCode?.code) setAurixCode(body.accessCode.code);
+        else if (status !== 403 && !ok) setAurixError(body?.error || 'No se pudo consultar el código de AURIX.');
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [userEmail]);
+
+  const generarAurixCode = async () => {
+    setAurixBusy(true);
+    setAurixError('');
+    try {
+      const response = await fetch(apiUrl('/api/ecosystem/access-codes'), { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result?.ok) throw new Error(result?.error || 'No se pudo generar el código.');
+      setAurixCode(result.accessCode.code);
+    } catch (error) {
+      setAurixError(error instanceof Error ? error.message : 'No se pudo generar el código.');
+    } finally {
+      setAurixBusy(false);
+    }
+  };
+
+  const copiarAurixCode = async () => {
+    if (!aurixCode) return;
+    try {
+      await navigator.clipboard.writeText(aurixCode);
+      setAurixCopied(true);
+      setTimeout(() => setAurixCopied(false), 2000);
+    } catch {
+      setAurixError('No fue posible copiar el código en este navegador.');
+    }
+  };
+
   const {
     currentWeek: studentCurrentWeek,
     overallPercent,
@@ -610,13 +660,6 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                        >
                          Continuar Ruta <ChevronRight size={14} />
                        </button>
-                        <button
-                          onClick={() => setCurrentView('settings')}
-                          className="flex items-center justify-center gap-3 px-6 py-4 md:py-3 rounded-2xl bg-[#38BDF8]/10 border border-[#38BDF8]/30 text-[#38BDF8] text-[10px] font-black uppercase tracking-widest hover:bg-[#38BDF8] hover:text-[#06131c] transition-all"
-                          title="Clave de acceso AURIX"
-                        >
-                          <Shield size={14} /> Clave de acceso
-                        </button>
                              <div className="flex items-center gap-6 bg-white/[0.02] p-4 rounded-2xl border border-white/5 sm:bg-transparent sm:border-0 sm:p-0">
                                 <div className="text-left md:text-right w-full">
                                     <p className="text-white/20 text-[8px] font-black uppercase tracking-widest mb-1">Tu Constancia</p>
@@ -636,6 +679,54 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                   </header>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8">
+                    {/* AURIX · Clave de acceso (generar código) */}
+                    <div className="col-span-1 md:col-span-2 lg:col-span-12 rounded-[2.5rem] md:rounded-[3rem] bg-[#08121d]/80 border border-[#38BDF8]/20 p-6 md:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[#38BDF8]">AURIX · Vinculación segura</p>
+                        <h3 className="mt-1 text-lg md:text-xl font-black text-white uppercase tracking-tight">Clave de acceso</h3>
+                        <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-white/50">
+                          Genera un código alternativo revocable para vincular tu cuenta con AURIX. No sustituye la vinculación firmada de un solo uso.
+                        </p>
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-end gap-4 shrink-0">
+                        <div className="min-w-0">
+                          <p className="mb-1 text-[9px] font-bold uppercase tracking-widest text-white/40">Código</p>
+                          <code className="break-all font-mono text-sm font-bold tracking-widest text-white">
+                            {aurixBusy ? 'Generando…' : aurixCode || 'Sin generar'}
+                          </code>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {!aurixCode ? (
+                            <button
+                              type="button"
+                              onClick={generarAurixCode}
+                              disabled={aurixBusy || !userEmail}
+                              className="inline-flex items-center gap-2 rounded-2xl bg-[#38BDF8] px-5 py-3 text-[10px] font-black uppercase tracking-widest text-[#06131c] transition hover:bg-[#7dd3fc] disabled:opacity-50"
+                            >
+                              {aurixBusy ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
+                              Generar código
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={copiarAurixCode}
+                              className="inline-flex items-center gap-2 rounded-2xl border border-white/15 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white/80 transition hover:bg-white/5"
+                            >
+                              <Copy size={14} /> {aurixCopied ? 'Copiado' : 'Copiar'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setCurrentView('settings')}
+                            className="inline-flex items-center gap-2 rounded-2xl border border-white/15 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white/60 transition hover:bg-white/5"
+                          >
+                            <SettingsIcon size={14} /> Gestionar
+                          </button>
+                        </div>
+                      </div>
+                      {aurixError && <p role="alert" className="w-full text-[11px] text-red-300">{aurixError}</p>}
+                    </div>
+
                     {/* ADN Alert Banner */}
                     {!isADNDone && (
                       <motion.div 
