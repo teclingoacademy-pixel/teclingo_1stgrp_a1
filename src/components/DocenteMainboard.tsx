@@ -148,6 +148,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
     userEmail
   } = useAppContext();
   const [currentView, setCurrentView] = useState('dashboard');
+const [calendarTarget, setCalendarTarget] = useState<{ eventId?: string; date?: { day: number; month: number; year: number } } | null>(null);
   const [showManualAlert, setShowManualAlert] = useState(false);
   const manualAlertSequenceStarted = useRef(false);
   const showManualAlertIfNeeded = () => {
@@ -1000,7 +1001,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
                             <p className="text-white/40 text-[10px] md:text-[11px] leading-relaxed mb-6 line-clamp-2">
                               {institutionalEvents[0]?.title || 'Sin avisos institucionales publicados.'}
                             </p>
-                            <button onClick={() => setCurrentView('calendario')} className="w-full bg-[#F59E0B]/20 border border-[#F59E0B]/30 text-[#F59E0B] py-3 rounded-xl md:rounded-2xl text-[9px] md:text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#F59E0B] hover:text-[#061a1a] transition-all">
+                            <button onClick={() => { const evt = institutionalEvents[0]; setCalendarTarget(evt ? { eventId: evt.id, date: { day: evt.day, month: evt.month || 1, year: evt.year || 2026 } } : null); setCurrentView('calendario'); }} className="w-full bg-[#F59E0B]/20 border border-[#F59E0B]/30 text-[#F59E0B] py-3 rounded-xl md:rounded-2xl text-[9px] md:text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#F59E0B] hover:text-[#061a1a] transition-all">
                                 Ver calendario <ChevronRight size={14} />
                             </button>
                             <div className="absolute top-0 right-0 w-24 h-24 bg-[#F59E0B]/10 blur-[50px] rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -1026,7 +1027,7 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
               ) : currentView === 'mensajes' ? (
                 <MessagingModule initialChatId={targetChatId || undefined} />
               ) : currentView === 'calendario' ? (
-                <InstitutionalCalendar />
+                <InstitutionalCalendar initialEventId={calendarTarget?.eventId} initialDate={calendarTarget?.date} />
               ) : currentView === 'horarios' ? (
                 <TeacherSchedules />
               ) : currentView === 'planeacion' ? (

@@ -63,7 +63,12 @@ interface EventFormData {
   visibility: EventVisibility[];
 }
 
-export function InstitutionalCalendar() {
+interface InstitutionalCalendarProps {
+  initialEventId?: string;
+  initialDate?: { day: number; month: number; year: number };
+}
+
+export function InstitutionalCalendar({ initialEventId, initialDate }: InstitutionalCalendarProps = {}) {
   const { currentRole, userEmail } = useAppContext();
   const isDirector = currentRole === 'DIRECTOR';
 
@@ -115,6 +120,18 @@ export function InstitutionalCalendar() {
   useEffect(() => {
     loadEvents();
   }, [loadEvents]);
+
+  // Si viene initialEventId/initialDate, navegar al mes/año y seleccionar el evento
+  useEffect(() => {
+    if (initialDate) {
+      setCurrentMonth(initialDate.month - 1);
+      setCurrentYear(initialDate.year);
+    }
+    if (initialEventId && events.length > 0) {
+      const evt = events.find(e => e.id === initialEventId);
+      if (evt) setSelectedEvent(evt);
+    }
+  }, [initialEventId, initialDate, events]);
 
   /* ================================================================
      HELPERS DE CALENDARIO
