@@ -12,6 +12,7 @@ import {
   marcarLeido,
 } from '../services/messagingService';
 import { crearFolio as crearFolioAPI, obtenerFolios as obtenerFoliosAPI, firmarFolio as firmarFolioAPI, completarFolio as completarFolioAPI, agregarEvidenciaFolio as agregarEvidenciaFolioAPI } from '../services/folioService';
+import { apiUrl } from '../services/apiConfig';
 
 type Theme = 'dark' | 'light' | 'normal';
 type Language = 'es' | 'en';
@@ -384,6 +385,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   });
   const [globalEvents, setGlobalEvents] = useState<Event[]>(mockEvents);
+
+  // Cargar eventos del calendario desde PostgreSQL (/api/calendar-events)
+  useEffect(() => {
+    if (!userEmail) return;
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(apiUrl(`/api/calendar-events?email=${encodeURIComponent(userEmail)}`));
+        const data = await res.json();
+        if (!alive) return;
+        if (data.ok && Array.isArray(data.events)) {
+          setGlobalEvents(data.events.map((e: any) => ({
+            id: e.id,
+            day: e.day,
+            month: e.month,
+            year: e.year,
+            title: e.title,
+            type: e.type,
+            description: e.description || '',
+            time: e.time || '',
+            visibility: Array.isArray(e.visibility)
+              ? e.visibility
+              : String(e.visibility || 'GLOBAL').split(',').map((v: string) => v.trim()).filter(Boolean),
+          })));
+        }
+      } catch (err) {
+        console.warn('[AppContext] Error cargando calendar-events:', err);
+      }
+    })();
+    return () => { alive = false; };
+  }, [userEmail]);
   const [careers, setCareers] = useState<Career[]>([
     {
       id: 'car-dem-001',

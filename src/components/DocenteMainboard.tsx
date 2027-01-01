@@ -313,9 +313,9 @@ export function DocenteMainboard({ currentRole, onRoleChange }: DocenteMainboard
 
   const activeGroup = groups[currentGroupIdx];
   const totalStudentsCount = activeGroup ? activeGroup.students.length : 0;
-  const institutionalEvents = globalEvents.filter(e =>
-    e.visibility.includes('GLOBAL') || e.visibility.includes('DOCENTE')
-  );
+  const institutionalEvents = globalEvents
+    .filter(e => e.visibility.includes('GLOBAL') || e.visibility.includes('DOCENTE'))
+    .sort((a, b) => new Date(a.year, a.month - 1, a.day).getTime() - new Date(b.year, b.month - 1, b.day).getTime());
   const effectiveWeek = obtenerSemanaEfectiva(now);
   const [planningData, setPlanningData] = useState<PlanningDashboardData>({
     detail: null,
