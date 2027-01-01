@@ -385,35 +385,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   });
   const [globalEvents, setGlobalEvents] = useState<Event[]>(mockEvents);
-
-  // Cargar eventos del calendario desde PostgreSQL (/api/calendar-events)
-  useEffect(() => {
-    if (!userEmail) return;
-    let alive = true;
-    (async () => {
-      try {
-        const res = await fetch(apiUrl(`/api/calendar-events?email=${encodeURIComponent(userEmail)}`));
-        const data = await res.json();
-        if (!alive) return;
-        if (data.ok && Array.isArray(data.events)) {
-          setGlobalEvents(data.events.map((e: any) => ({
-            id: e.id,
-            day: e.day,
-            month: e.month,
-            year: e.year,
-            title: e.title,
-            type: e.type,
-            description: e.description || '',
-            time: e.time || '',
-            visibility: Array.isArray(e.visibility)
-              ? e.visibility
-              : String(e.visibility || 'GLOBAL').split(',').map((v: string) => v.trim()).filter(Boolean),
-          })));
-        }
-      } catch (err) {
-        console.warn('[AppContext] Error cargando calendar-events:', err);
-      }
-    })();
     return () => { alive = false; };
   }, [userEmail]);
   const [careers, setCareers] = useState<Career[]>([
@@ -549,6 +520,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [institutionName, setInstitutionName] = useState('TECNOLINGO AI');
   const [institutionLogo, setInstitutionLogo] = useState('https://raw.githubusercontent.com/lucide-react/lucide/main/icons/zap.svg');
   const [userEmail, setUserEmail] = useState(() => localStorage.getItem('teclingo_user_email') || '');
+
+  // Cargar eventos del calendario desde PostgreSQL (/api/calendar-events)
+  useEffect(() => {
+    if (!userEmail) return;
+    let alive = true;
+    (async () => {
+      try {
+        const res = await fetch(apiUrl(`/api/calendar-events?email=${encodeURIComponent(userEmail)}`));
+        const data = await res.json();
+        if (!alive) return;
+        if (data.ok && Array.isArray(data.events)) {
+          setGlobalEvents(data.events.map((e: any) => ({
+            id: e.id,
+            day: e.day,
+            month: e.month,
+            year: e.year,
+            title: e.title,
+            type: e.type,
+            description: e.description || '',
+            time: e.time || '',
+            visibility: Array.isArray(e.visibility)
+              ? e.visibility
+              : String(e.visibility || 'GLOBAL').split(',').map((v: string) => v.trim()).filter(Boolean),
+          })));
+        }
+      } catch (err) {
+        console.warn('[AppContext] Error cargando calendar-events:', err);
+      }
+    })();
+    return () => { alive = false; };
+  }, [userEmail]);
   const [userName, setUserName] = useState(() => localStorage.getItem('teclingo_user_name') || '');
   const [quickChatUser, setQuickChatUser] = useState<any | null>(null);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
