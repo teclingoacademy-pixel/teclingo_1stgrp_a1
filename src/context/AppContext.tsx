@@ -36,8 +36,8 @@ function saveChatReadTimestamp(chatId: string, timestamp: string): void {
 interface Event {
   id: string;
   day: number;
-  month: number;
-  year: number;
+  month?: number;
+  year?: number;
   title: string;
   type: 'SCHOOL' | 'HOLIDAY' | 'TECLINGO';
   description: string;
