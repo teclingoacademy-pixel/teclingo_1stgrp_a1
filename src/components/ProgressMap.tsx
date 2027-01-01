@@ -3,13 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useRef, useMemo, type ReactNode } from 'react';
+import { useEffect, useRef, useMemo, useState, type ReactNode } from 'react';
 import { HelpButton } from './HelpButton';
 import { motion } from 'motion/react';
 import { Trophy, Lock, Check, Sparkles, Target, ChevronRight, Star, Crown, Compass, Zap, Calendar, BookOpen, FileCheck2 } from 'lucide-react';
 import type { SemanaMalla } from '../types/workbook/malla';
 import { useStudentProgress } from '../hooks/useStudentProgress';
 import { useStudyPlan } from '../hooks/useStudyPlan';
+import { fetchStudentAccess } from '../services/accessControlService';
+
+const ACCESS_LEVEL_CODE = 'S01';
 
 interface ProgressMapProps {
   studentEmail?: string;
@@ -61,6 +64,32 @@ export function ProgressMap({ studentEmail, currentWeek: propCurrentWeek, onBack
   const currentWeek = propCurrentWeek ?? derivedWeek;
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // Overrides autoritarios del Director (Control de Accesos → PostgreSQL).
+  // true = desbloquear semana forzadamente; false = bloquear semana forzadamente.
+  const [weekOverrides, setWeekOverrides] = useState<Record<number, boolean>>({});
+
+  useEffect(() => {
+    if (!studentEmail) {
+      setWeekOverrides({});
+      return;
+    }
+    let cancelled = false;
+    fetchStudentAccess(studentEmail, ACCESS_LEVEL_CODE)
+      .then((access) => {
+        if (cancelled) return;
+        const map: Record<number, boolean> = {};
+        access.unlockedWeeks.forEach((w) => { map[w] = true; });
+        access.blockedWeeks.forEach((w) => { map[w] = false; });
+        setWeekOverrides(map);
+      })
+      .catch(() => {
+        /* Sin política del director: se aplica la progresión pedagógica por defecto. */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [studentEmail]);
+
   useEffect(() => {
     const c = scrollRef.current;
     if (!c || !currentWeek) return;
@@ -84,9 +113,17 @@ export function ProgressMap({ studentEmail, currentWeek: propCurrentWeek, onBack
   const c00Done = c00Percent >= 100;
 
   const getStatus = (weekNum: number): NodeStatus => {
-    if (!c00Done && weekNum !== 1) return 'LOCKED';
     const prog = getProgress(weekNum);
-    if (prog >= 100 || completedWeeks.includes(weekNum)) return 'COMPLETED';
+    const done = prog >= 100 || completedWeeks.includes(weekNum);
+    const override = weekOverrides[weekNum];
+
+    // Política autoritaria del Director (prevalece sobre la progresión).
+    if (override === false) return 'LOCKED'; // bloqueo explícito
+    if (done) return 'COMPLETED';
+    if (override === true) return 'CURRENT'; // desbloqueo explícito → navegable
+
+    // Progresión pedagógica por defecto.
+    if (!c00Done && weekNum !== 1) return 'LOCKED';
     if (weekNum === currentWeek) return 'CURRENT';
     if (weekNum < currentWeek) return 'COMPLETED';
     return 'LOCKED';
