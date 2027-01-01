@@ -20,6 +20,7 @@ import {
 import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { TaskAttachmentList, formatTaskDeadline } from './TaskAttachments';
+import { ExamRunner } from './ExamRunner';
 import {
   deliverTask,
   fetchPublishedExams,
@@ -40,6 +41,7 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [onlyPending, setOnlyPending] = useState(false);
+  const [examId, setExamId] = useState<string | null>(null);
 
   useEffect(() => {
     loadTasks();
@@ -119,12 +121,13 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
               {activeExam?.description || 'Tu docente aún no ha activado una evaluación para este periodo.'}
             </p>
             {activeExam && (
-              <a
-                href={`/examen/${encodeURIComponent(activeExam.code)}`}
+              <button
+                type="button"
+                onClick={() => setExamId(activeExam.id)}
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-cyan-400 text-[#061a1a] text-[10px] font-black uppercase tracking-widest hover:bg-cyan-300 transition-all"
               >
                 <Play size={14} fill="currentColor" /> Iniciar Evaluación
-              </a>
+              </button>
             )}
           </div>
         </GlassCard>
@@ -233,6 +236,15 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
           </div>
         )}
       </div>
+
+      {examId && (
+        <ExamRunner
+          examIdOrCode={examId}
+          userEmail={userEmail || ''}
+          onClose={() => setExamId(null)}
+          onComplete={() => { loadTasks(); fetchPublishedExams().then(setExams); }}
+        />
+      )}
     </div>
   );
 }
