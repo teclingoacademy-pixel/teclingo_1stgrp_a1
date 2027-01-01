@@ -1,6 +1,7 @@
-node_modules
-.git
-*.md
-.env
-.env.local
-.env.*.local
+# Backend y DB: viven en el túnel, Vercel solo despliega frontend
+server.ts
+server/
+prisma/
+admin.ts
+start-backend.sh
+scripts/

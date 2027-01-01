@@ -11,7 +11,7 @@ import {
   crearChat as crearChatAPI,
   marcarLeido,
 } from '../services/messagingService';
-import { crearFolio as crearFolioAPI, obtenerFolios as obtenerFoliosAPI, firmarFolio as firmarFolioAPI, completarFolio as completarFolioAPI } from '../services/folioService';
+import { crearFolio as crearFolioAPI, obtenerFolios as obtenerFoliosAPI, firmarFolio as firmarFolioAPI, completarFolio as completarFolioAPI, agregarEvidenciaFolio as agregarEvidenciaFolioAPI } from '../services/folioService';
 
 type Theme = 'dark' | 'light' | 'normal';
 type Language = 'es' | 'en';
@@ -451,13 +451,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addFolio = useCallback((folio: Folio) => {
     setFolios(prev => [folio, ...prev]);
-    // Dual-write: persistir al Data Lake (fire-and-forget)
     crearFolioAPI({
+      folio_code: folio.id,
       title: folio.title,
       subject: folio.subject,
       content: folio.content,
       date: folio.date,
       assigned_to_ids: folio.assignedToIds,
+    }).then((res) => {
+      if (res?.ok && res.folio) {
+        const f: any = res.folio;
+        const mapped: Folio = {
+          id: f.id || f.folio_id || folio.id,
+          title: f.title || folio.title,
+          subject: f.subject || folio.subject,
+          content: f.content || folio.content,
+          date: f.date || folio.date,
+          senderName: f.sender_name || folio.senderName,
+          senderEmail: f.sender_email || folio.senderEmail,
+          assignedToIds: Array.isArray(f.assignees) ? f.assignees.map((a: any) => a.email).filter(Boolean) : folio.assignedToIds,
+          signatures: [],
+          evidence: [],
+          status: f.status || 'PENDING',
+        };
+        setFolios(prev => prev.map(x => x.id === folio.id ? mapped : x));
+      }
     }).catch(err => console.warn('[AppContext] addFolio API error:', err));
   }, []);
 
@@ -483,6 +501,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       return f;
     }));
+    agregarEvidenciaFolioAPI({
+      folio_id: folioId,
+      fileName: item.fileName,
+      fileUrl: item.fileUrl,
+    }).catch(err => console.warn('[AppContext] addFolioEvidence API error:', err));
   }, []);
 
   const completeFolio = useCallback((folioId: string) => {
@@ -506,24 +529,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('teclingo_user_email', userEmail);
   }, [userEmail]);
 
-  // Cargar folios reales del Data Lake al montar
+  // Cargar folios reales desde API/Prisma
   useEffect(() => {
     if (!userEmail) return;
     const loadFolios = async () => {
       try {
         const res = await obtenerFoliosAPI({});
-        if (res.ok && res.folios.length > 0) {
+        if (res.ok && Array.isArray(res.folios)) {
           const mapped: Folio[] = res.folios.map((f: any) => ({
-            id: f.folio_id,
-            title: f.title,
-            subject: f.subject,
-            content: f.content,
-            date: f.date,
-            senderName: f.sender_name,
-            senderEmail: f.sender_email,
-            assignedToIds: String(f.assigned_to_ids || '').split(',').filter(Boolean),
-            signatures: [],
-            evidence: [],
+            id: f.id || f.folio_id,
+            title: f.title || '',
+            subject: f.subject || '',
+            content: f.content || '',
+            date: f.date || '',
+            senderName: f.sender_name || f.senderName || '',
+            senderEmail: f.sender_email || f.senderEmail || '',
+            assignedToIds: Array.isArray(f.assignees)
+              ? f.assignees.map((a: any) => a.email).filter(Boolean)
+              : String(f.assigned_to_ids || '').split(',').map((x: string) => x.trim()).filter(Boolean),
+            signatures: (f.signatures || []).map((s: any) => ({
+              teacherId: s.teacherId || s.signerEmail || s.teacher_id || '',
+              teacherName: s.teacherName || s.signerName || s.teacher_name || '',
+              signatureData: s.signatureData || s.signature_url || '',
+              timestamp: s.timestamp || s.signedAt || '',
+            })),
+            evidence: (f.evidence || []).map((e: any) => ({
+              teacherId: e.teacherId || e.uploaderEmail || '',
+              teacherName: e.teacherName || e.uploaderName || '',
+              fileName: e.fileName || '',
+              fileUrl: e.fileUrl || '',
+              timestamp: e.timestamp || e.createdAt || '',
+            })),
             status: f.status || 'PENDING',
           }));
           setFolios(mapped);

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HelpButton } from './HelpButton';
 import { 
   FileText, 
@@ -21,6 +21,7 @@ import {
 import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { useAppContext } from '../context/AppContext';
+import { obtenerPerfilCompleto } from '../services/identityService';
 
 interface FolioData {
   id: string;
@@ -32,11 +33,15 @@ interface FolioData {
   body: string;
 }
 
+type TeacherOption = { email: string; name: string };
+
 export function FolioConstructor() {
-  const { addFolio, userEmail, userName } = useAppContext();
+  const { addFolio, userEmail, userName, institutionName, institutionLogo } = useAppContext();
+  const [teachers, setTeachers] = useState<TeacherOption[]>([]);
+  const [inst, setInst] = useState({ name: '', logo: '', slogan: '', address: '', directorName: '' });
   
   const [data, setData] = useState<FolioData>({
-    id: `TEC-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+    id: `TEC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
     recipientIds: [],
     recipient: '',
     date: new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -46,18 +51,64 @@ export function FolioConstructor() {
   });
 
   const [isProcessing, setIsProcessing] = useState<'NONE' | 'PDF' | 'SEND'>('NONE');
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  useEffect(() => {
+    const loadTeachers = async () => {
+      try {
+        const base = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://localhost:3000';
+        const res = await fetch(`${base}/api/users?rol=DOCENTE`);
+        const json = await res.json();
+        if (json?.ok && Array.isArray(json.usuarios)) {
+          setTeachers(json.usuarios.map((u: any) => ({ email: u.email, name: u.nombre || u.email })));
+        }
+      } catch { /* noop */ }
+    };
+    loadTeachers();
+  }, []);
+
+  useEffect(() => {
+    const loadInstitution = async () => {
+      if (!userEmail) return;
+      try {
+        const perfil = await obtenerPerfilCompleto({ email: userEmail, rol: 'DIRECTOR' });
+        const p: any = perfil || {};
+        setInst({
+          name: p.institution_name || institutionName || '',
+          logo: p.institution_logo || institutionLogo || '',
+          slogan: p.slogan || '',
+          address: p.address || '',
+          directorName: p.nombre || userName || '',
+        });
+      } catch {
+        setInst({ name: institutionName || '', logo: institutionLogo || '', slogan: '', address: '', directorName: userName || '' });
+      }
+    };
+    loadInstitution();
+  }, [userEmail, institutionName, institutionLogo, userName]);
 
   const handleAction = (type: 'PDF' | 'SEND') => {
+    if (type === 'SEND') {
+      if (!data.title.trim() || !data.subject.trim() || !data.body.trim()) {
+        setFeedback({ type: 'err', text: 'Completa título, asunto y cuerpo.' });
+        return;
+      }
+      if (data.recipientIds.length === 0) {
+        setFeedback({ type: 'err', text: 'Selecciona al menos un docente destinatario.' });
+        return;
+      }
+    }
     setIsProcessing(type);
+    setFeedback(null);
     
     if (type === 'SEND') {
       const newFolio = {
         id: data.id,
-        title: data.title,
-        subject: data.subject,
-        content: data.body,
+        title: data.title.trim(),
+        subject: data.subject.trim(),
+        content: data.body.trim(),
         date: data.date,
-        senderName: userName || 'Direccion',
+        senderName: userName || 'Dirección',
         senderEmail: userEmail,
         assignedToIds: data.recipientIds,
         signatures: [],
@@ -68,9 +119,9 @@ export function FolioConstructor() {
       setTimeout(() => {
         addFolio(newFolio);
         setIsProcessing('NONE');
-        // Reset form
+        setFeedback({ type: 'ok', text: `Folio ${data.id} enviado a ${data.recipientIds.length} docente(s).` });
         setData({
-          id: `TEC-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+          id: `TEC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
           recipientIds: [],
           recipient: '',
           date: new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -78,9 +129,10 @@ export function FolioConstructor() {
           subject: '',
           body: '',
         });
-      }, 1500);
+      }, 600);
     } else {
-      setTimeout(() => setIsProcessing('NONE'), 1500);
+      window.print();
+      setTimeout(() => setIsProcessing('NONE'), 400);
     }
   };
 
@@ -130,15 +182,41 @@ export function FolioConstructor() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[9px] font-bold text-white/30 uppercase tracking-widest ml-1">Receptor</label>
+                <label className="text-[9px] font-bold text-white/30 uppercase tracking-widest ml-1">Docente(s) destinatarios (firma requerida)</label>
                 <div className="relative">
-                  <User size={12} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#DEFF9A]" />
+                  <UsersIcon size={12} className="absolute left-4 top-3 text-[#DEFF9A]" />
+                  <select
+                    multiple
+                    value={data.recipientIds}
+                    onChange={(e) => {
+                      const ids = Array.from(e.target.selectedOptions).map(o => o.value);
+                      const names = teachers.filter(t => ids.includes(t.email)).map(t => t.name);
+                      setData({ ...data, recipientIds: ids, recipient: names.join(', ') });
+                    }}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white focus:outline-none focus:border-[#DEFF9A]/40 transition-colors min-h-[96px]"
+                  >
+                    {teachers.length === 0 && <option value="" disabled>Cargando docentes...</option>}
+                    {teachers.map(t => (
+                      <option key={t.email} value={t.email} className="bg-[#061a1a]">{t.name} ({t.email})</option>
+                    ))}
+                  </select>
+                </div>
+                <p className="text-[8px] text-white/30 ml-1">Ctrl/Cmd + clic para selección múltiple. Se enviará para firma a cada docente.</p>
+                {data.recipientIds.length > 0 && (
+                  <p className="text-[9px] text-[#DEFF9A]/70 ml-1">Seleccionados: {data.recipientIds.length}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[9px] font-bold text-white/30 uppercase tracking-widest ml-1">Título del documento</label>
+                <div className="relative">
+                  <FileText size={12} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#DEFF9A]" />
                   <input 
                     type="text"
-                    value={data.recipient}
-                    onChange={(e) => setData({...data, recipient: e.target.value})}
-                    placeholder="Nombre y Cargo del Receptor"
-                    className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white focus:outline-none focus:border-[#DEFF9A]/40 transition-colors"
+                    value={data.title}
+                    onChange={(e) => setData({...data, title: e.target.value})}
+                    placeholder="Ej. Circular de evaluación"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-xs text-white focus:outline-none focus:border-[#DEFF9A]/40 transition-colors font-bold"
                   />
                 </div>
               </div>
@@ -168,6 +246,12 @@ export function FolioConstructor() {
               </div>
             </div>
           </GlassCard>
+
+          {feedback && (
+            <div className={`px-4 py-3 rounded-xl border text-[10px] font-bold uppercase tracking-widest ${feedback.type === 'ok' ? 'bg-[#DEFF9A]/10 border-[#DEFF9A]/30 text-[#DEFF9A]' : 'bg-red-500/10 border-red-500/30 text-red-300'}`}>
+              {feedback.text}
+            </div>
+          )}
 
           <div className="flex gap-4">
              <button 
@@ -216,14 +300,17 @@ export function FolioConstructor() {
           </div>
 
           <div className="aspect-[1/1.414] w-full bg-white neo-glass !bg-white/95 !border-none rounded-none shadow-2xl overflow-hidden p-12 text-black relative origin-top transform scale-[1.0] lg:scale-[1.0]">
-            {/* SEP Headers Mockup */}
-            <div className="flex justify-between items-start mb-12 border-b-2 border-black/5 pb-8">
-              <div className="w-24 h-12 bg-black/5 rounded-sm flex items-center justify-center text-[10px] font-black text-black/20 italic">S. E. P.</div>
-              <div className="text-center">
-                 <h4 className="text-[9px] font-black tracking-tighter text-black/40 mb-1">GOBIERNO DEL ESTADO DE VERACRUZ</h4>
-                 <h3 className="text-[11px] font-black tracking-tight leading-tight uppercase w-64 mx-auto">Centro de Bachillerato Tecnológico Industrial y de Servicios N° 102</h3>
+            {/* Encabezado institucional (datos de Configuración > Institución) */}
+            <div className="flex justify-between items-start mb-12 border-b-2 border-black/5 pb-8 gap-4">
+              <div className="w-24 h-16 bg-black/5 rounded-sm flex items-center justify-center overflow-hidden">
+                {inst.logo ? <img src={inst.logo} alt="Logo" className="w-full h-full object-contain p-1" /> : <span className="text-[10px] font-black text-black/20 italic">LOGO</span>}
               </div>
-              <div className="w-24 h-12 bg-black/5 rounded-sm flex items-center justify-center text-[10px] font-black text-[#DEFF9A]/40 italic">TECNOLINGO</div>
+              <div className="text-center flex-1">
+                 <h4 className="text-[9px] font-black tracking-tighter text-black/40 mb-1 uppercase">{inst.address || 'Dirección institucional'}</h4>
+                 <h3 className="text-[11px] font-black tracking-tight leading-tight uppercase max-w-[320px] mx-auto">{inst.name || institutionName || 'Nombre de la institución'}</h3>
+                 {inst.slogan ? <p className="text-[8px] text-black/40 mt-1 italic">{inst.slogan}</p> : null}
+              </div>
+              <div className="w-24 h-16 bg-black/5 rounded-sm flex items-center justify-center text-[10px] font-black text-black/25 italic text-center px-1">OFICIAL</div>
             </div>
 
             {/* Document Content */}
@@ -235,7 +322,7 @@ export function FolioConstructor() {
 
               <div className="space-y-4">
                 <div className="space-y-0.5">
-                   <p className="text-[11px] font-black uppercase text-black">{data.recipient}</p>
+                   <p className="text-[11px] font-black uppercase text-black">{data.recipient || 'DOCENTE(S) ASIGNADO(S)'}</p>
                    <p className="text-[10px] font-bold italic text-black/60">P R E S E N T E  -</p>
                 </div>
                 <div className="flex gap-4">
@@ -251,7 +338,7 @@ export function FolioConstructor() {
               </div>
 
               <div className="pt-12 text-center space-y-12">
-                <p className="text-[11px] font-bold tracking-widest italic opacity-60">"Excelencia en Lenguaje, Futuro sin Papel"</p>
+                <p className="text-[11px] font-bold tracking-widest italic opacity-60">"{inst.slogan || 'Excelencia en Lenguaje, Futuro sin Papel'}"</p>
                 
                 <div className="flex flex-col items-center">
                    <p className="text-[10px] font-black uppercase tracking-widest mb-16">A T E N T A M E N T E</p>
@@ -264,8 +351,8 @@ export function FolioConstructor() {
                          </svg>
                       </div>
                       <div className="w-full border-t border-black mb-2" />
-                      <p className="text-[10px] font-black uppercase">DIR. CARLOS RODRÍGUEZ</p>
-                      <p className="text-[8px] font-bold text-black/40 uppercase tracking-widest">Director General Master</p>
+                      <p className="text-[10px] font-black uppercase">{inst.directorName || userName || 'DIRECTOR(A)'}</p>
+                      <p className="text-[8px] font-bold text-black/40 uppercase tracking-widest">Director(a) / Titular Institucional</p>
                    </div>
                 </div>
               </div>

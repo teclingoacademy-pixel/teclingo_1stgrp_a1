@@ -24,7 +24,7 @@ import { useAppContext } from '../context/AppContext';
 import { useAppContext as useAuthContext } from '../context/AppContext';
 
 export function EvidenceModule() {
-  const { folios, addFolioEvidence, userEmail } = useAppContext();
+  const { folios, addFolioEvidence, userEmail, userName } = useAppContext();
   const [isHovering, setIsHovering] = useState(false);
   const [selectedFolioId, setSelectedFolioId] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
@@ -35,11 +35,10 @@ export function EvidenceModule() {
   const [uploadMessage, setUploadMessage] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Filter signed folios for the current teacher (demo USR-901-B33)
-  const teacherId = 'USR-901-B33';
+  const teacherId = (userEmail || '').toLowerCase().trim();
   const mySignedFolios = folios.filter(f => 
-    f.assignedToIds.includes(teacherId) && 
-    f.signatures.some(s => s.teacherId === teacherId)
+    (f.assignedToIds || []).map(x => String(x).toLowerCase()).includes(teacherId) && 
+    (f.signatures || []).some(s => String(s.teacherId || '').toLowerCase() === teacherId)
   );
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -110,19 +109,27 @@ export function EvidenceModule() {
 
   const handleUpload = () => {
     if (!selectedFolioId) return;
+    if (!previewUrl) {
+      setUploadStatus('error');
+      setUploadMessage('Selecciona una imagen/PDF antes de vincular.');
+      return;
+    }
     setIsUploading(true);
-    
+    addFolioEvidence(selectedFolioId, {
+      teacherId,
+      teacherName: userName || userEmail || 'Docente',
+      fileName: `EVIDENCIA_${new Date().toISOString().slice(0,10)}_${Date.now()}`,
+      fileUrl: previewUrl,
+      timestamp: new Date().toLocaleString('es-MX')
+    });
     setTimeout(() => {
-      addFolioEvidence(selectedFolioId, {
-        teacherId,
-        teacherName: 'Ana López',
-        fileName: `EVIDENCIA_${Math.floor(Math.random() * 1000)}.pdf`,
-        fileUrl: '#',
-        timestamp: new Date().toLocaleTimeString()
-      });
       setIsUploading(false);
+      setUploadStatus('success');
+      setUploadMessage('Evidencia vinculada al folio.');
       setSelectedFolioId('');
-    }, 2000);
+      setPreviewUrl(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }, 400);
   };
 
   return (
