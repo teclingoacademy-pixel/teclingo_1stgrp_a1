@@ -610,6 +610,13 @@ export function AlumnoMainboard({ currentRole, onRoleChange }: AlumnoMainboardPr
                        >
                          Continuar Ruta <ChevronRight size={14} />
                        </button>
+                        <button
+                          onClick={() => setCurrentView('settings')}
+                          className="flex items-center justify-center gap-3 px-6 py-4 md:py-3 rounded-2xl bg-[#38BDF8]/10 border border-[#38BDF8]/30 text-[#38BDF8] text-[10px] font-black uppercase tracking-widest hover:bg-[#38BDF8] hover:text-[#06131c] transition-all"
+                          title="Clave de acceso AURIX"
+                        >
+                          <Shield size={14} /> Clave de acceso
+                        </button>
                              <div className="flex items-center gap-6 bg-white/[0.02] p-4 rounded-2xl border border-white/5 sm:bg-transparent sm:border-0 sm:p-0">
                                 <div className="text-left md:text-right w-full">
                                     <p className="text-white/20 text-[8px] font-black uppercase tracking-widest mb-1">Tu Constancia</p>

@@ -111,6 +111,8 @@ export function UserSettings({
   const [aurixCodeBusy, setAurixCodeBusy] = useState(false);
   const [aurixBusy, setAurixBusy] = useState(false);
   const [aurixError, setAurixError] = useState('');
+  // Requisitos que AURIX valida; se pintan como checklist dentro del recuadro.
+  const [aurixRequirements, setAurixRequirements] = useState<{ key: string; label: string; met: boolean; detail?: string }[]>([]);
   const avatarFileInputRef = useRef<HTMLInputElement>(null);
 
   // Modal para agregar certificación
@@ -131,6 +133,7 @@ export function UserSettings({
       try {
         const response = await fetch(apiUrl('/api/ecosystem/access-codes'));
         const result = await response.json();
+        if (active && Array.isArray(result?.requirements)) setAurixRequirements(result.requirements);
         if (response.ok && result?.ok && result.accessCode?.code) {
           if (active) setAurixCode(result.accessCode.code);
           return;
@@ -189,6 +192,7 @@ export function UserSettings({
     try {
       const response = await fetch(apiUrl('/api/ecosystem/access-codes'), { method: 'POST' });
       const result = await response.json();
+      if (Array.isArray(result?.requirements)) setAurixRequirements(result.requirements);
       if (!response.ok || !result?.ok) throw new Error(result?.error || 'No se pudo crear el código.');
       setAurixCode(result.accessCode.code);
     } catch (error) {
@@ -1316,6 +1320,24 @@ export function UserSettings({
                )}
              </div>
            </div>
+           {aurixRequirements.length > 0 && (
+             <div className="mt-4 border-t border-white/10 pt-4">
+               <p className="mb-2 text-[9px] font-bold uppercase tracking-widest text-white/40">Requisitos para generar el código</p>
+               <ul className="grid gap-1.5 sm:grid-cols-2">
+                 {aurixRequirements.map((req) => (
+                   <li key={req.key} className="flex items-start gap-2 text-[11px] leading-snug">
+                     {req.met
+                       ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-400" />
+                       : <X size={14} className="mt-0.5 shrink-0 text-red-400" />}
+                     <span className={req.met ? 'text-white/70' : 'text-red-300'}>
+                       {req.label}
+                       {req.detail ? <span className="text-white/40"> · {req.detail}</span> : null}
+                     </span>
+                   </li>
+                 ))}
+               </ul>
+             </div>
+           )}
            {aurixError && <p role="alert" className="mt-3 text-xs text-red-300">{aurixError}</p>}
          </section>
        )}
