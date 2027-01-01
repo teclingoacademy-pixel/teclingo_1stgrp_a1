@@ -7,13 +7,12 @@ export const ACADEMIC_SHIFTS = [
 ] as const;
 
 export type AcademicShift = typeof ACADEMIC_SHIFTS[number]['value'];
-export type SessionsPerDay = 1 | 2 | 3;
+export type SessionsPerDay = number;
 
 export function parseSessionsPerDay(value: string): SessionsPerDay | null {
-  if (value === '1') return 1;
-  if (value === '2') return 2;
-  if (value === '3') return 3;
-  return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 1) return null;
+  return Math.min(12, Math.floor(n));
 }
 
 export interface ShiftScheduleConfig {
@@ -22,6 +21,7 @@ export interface ShiftScheduleConfig {
   recessStart: string;
   recessEnd: string;
   sessionsPerDay: SessionsPerDay | null;
+  sessionsOverride?: boolean;
   specialHours: boolean;
 }
 
@@ -47,6 +47,7 @@ export function createDefaultShiftConfig(shift: AcademicShift): ShiftScheduleCon
     recessStart: recess?.recessStart || '',
     recessEnd: recess?.recessEnd || '',
     sessionsPerDay: null,
+    sessionsOverride: false,
     specialHours: shift === 'EN_LINEA' || shift === 'ESPECIAL',
   };
 }
@@ -80,7 +81,8 @@ export function normalizeAcademicScheduleConfig(value: unknown): AcademicSchedul
       recessEnd: specialHours && validTime(saved.recessEnd)
         ? saved.recessEnd
         : defaults.recessEnd,
-      sessionsPerDay: sessions === 1 || sessions === 2 || sessions === 3 ? sessions : null,
+      sessionsPerDay: Number.isFinite(sessions) && sessions >= 1 ? Math.min(12, Math.floor(sessions)) : null,
+      sessionsOverride: saved.sessionsOverride === true,
       specialHours,
     };
   }
@@ -170,5 +172,5 @@ export function getPlanningSessionsForDate<T extends { semana: number | null; se
       const bSession = sessionOrder[String(b.sesion || '').trim().toUpperCase()] || 99;
       return aSession - bSession || a.order - b.order;
     })
-    .slice(0, Math.min(3, Math.max(1, sessionsPerDay)));
+    .slice(0, Math.min(12, Math.max(1, sessionsPerDay)));
 }

@@ -6,6 +6,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { HelpButton } from './HelpButton';
 import { HorariosConfig } from './HorariosConfig';
+import { computeSessions, computeSalida } from '../utils/scheduleMath';
 import { 
   User, 
   Mail, 
@@ -847,10 +848,23 @@ export function UserSettings({
     setAcademicScheduleConfig(prev => {
       const current = prev.shifts[shift] || createDefaultShiftConfig(shift);
       const next = { ...current, ...updates };
-      if (!next.specialHours) {
-        const defaults = createDefaultShiftConfig(shift);
-        next.recessStart = defaults.recessStart;
-        next.recessEnd = defaults.recessEnd;
+      // El receso es editable siempre (no solo con specialHours)
+      const override = next.sessionsOverride === true;
+      const start = next.startTime;
+      const end = next.endTime;
+      const rStart = next.recessStart;
+      const rEnd = next.recessEnd;
+      if (override) {
+        // Override: si hay sesiones manuales, recalcular endTime si cambió start/receso
+        if (next.sessionsPerDay && start && rStart && rEnd) {
+          next.endTime = computeSalida(start, next.sessionsPerDay, rStart, rEnd);
+        }
+      } else {
+        // Auto: recalcular sesiones desde start/end/receso
+        if (start && end && rStart && rEnd) {
+          const r = computeSessions(start, end, rStart, rEnd);
+          next.sessionsPerDay = r.sessions;
+        }
       }
       return { ...prev, shifts: { ...prev.shifts, [shift]: next } };
     });
@@ -1687,16 +1701,62 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                              ))}
                                              <label className="space-y-1">
                                                <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">Sesiones por día</span>
-                                               <select disabled={!canEditSchedule}
-                                                 value={shiftConfig.sessionsPerDay || ''}
-                                                 onChange={event => updateAcademicShift(shift, {
-                                                   sessionsPerDay: parseSessionsPerDay(event.target.value),
-                                                 })}
-                                                 className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
-                                               >
-                                                 <option value="">Selecciona cantidad</option>
-                                                 {[1, 2, 3].map(count => <option key={count} value={count}>{count}</option>)}
-                                               </select>
+                                               {(() => {
+                                                 const rStart = shiftConfig.recessStart || '';
+                                                 const rEnd = shiftConfig.recessEnd || '';
+                                                 const hasTimes = Boolean(shiftConfig.startTime && shiftConfig.endTime && rStart && rEnd);
+                                                 const r = hasTimes
+                                                   ? computeSessions(shiftConfig.startTime, shiftConfig.endTime, rStart, rEnd)
+                                                   : null;
+                                                 const override = shiftConfig.sessionsOverride === true;
+                                                 return (
+                                                   <>
+                                                     <div className="flex items-center gap-2">
+                                                       <input
+                                                         type="number"
+                                                         min={1}
+                                                         max={12}
+                                                         disabled={!canEditSchedule}
+                                                         value={shiftConfig.sessionsPerDay ?? ''}
+                                                         onChange={event => {
+                                                           const n = Number(event.target.value);
+                                                           if (!Number.isFinite(n) || n < 1) {
+                                                             updateAcademicShift(shift, { sessionsPerDay: null, sessionsOverride: false });
+                                                             return;
+                                                           }
+                                                           const clamped = Math.min(12, Math.floor(n));
+                                                           updateAcademicShift(shift, {
+                                                             sessionsPerDay: clamped,
+                                                             sessionsOverride: true,
+                                                           });
+                                                         }}
+                                                         className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
+                                                       />
+                                                       {canEditSchedule && (
+                                                         <button
+                                                           type="button"
+                                                           onClick={() => updateAcademicShift(shift, { sessionsOverride: !override })}
+                                                           className={`shrink-0 rounded-lg border px-2 py-2 text-[9px] font-black uppercase tracking-wider ${
+                                                             override
+                                                               ? 'border-[#DEFF9A]/40 text-[#DEFF9A] bg-[#DEFF9A]/10'
+                                                               : 'border-white/10 text-white/50 bg-white/5'
+                                                           }`}
+                                                           title={override ? 'Cambiar a cálculo automático' : 'Editar manualmente'}
+                                                         >
+                                                           {override ? 'Manual' : 'Auto'}
+                                                         </button>
+                                                       )}
+                                                     </div>
+                                                     {hasTimes && (
+                                                       <span className="block text-[8px] text-white/40 mt-1">
+                                                         {override
+                                                           ? `Manual · margen ${r?.marginMinutes ?? 0} min`
+                                                           : `Auto: ${r?.sessions ?? 0} sesiones · margen ${r?.marginMinutes ?? 0} min`}
+                                                       </span>
+                                                     )}
+                                                   </>
+                                                 );
+                                               })()}
                                              </label>
                                            </div>
                                            {!isSpecialShift && (
@@ -1711,28 +1771,22 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                                              </label>
                                            )}
                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                             {customBreak ? (
-                                               ([
-                                                 ['recessStart', 'Inicio de receso'],
-                                                 ['recessEnd', 'Fin de receso'],
-                                               ] as const).map(([field, fieldLabel]) => (
-                                                 <label key={field} className="space-y-1">
-                                                   <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">{fieldLabel}</span>
-                                                   <select disabled={!canEditSchedule}
-                                                     value={shiftConfig[field]}
-                                                     onChange={event => updateAcademicShift(shift, { [field]: event.target.value })}
-                                                     className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
-                                                   >
-                                                     <option value="">Sin receso configurado</option>
-                                                     {SCHEDULE_TIME_OPTIONS.map(time => <option key={time} value={time}>{time}</option>)}
-                                                   </select>
-                                                 </label>
-                                               ))
-                                             ) : (
-                                               <div className="sm:col-span-2 text-[9px] font-bold uppercase tracking-wider text-white/45">
-                                                 Receso preset: {defaultBreak || 'No aplica'} (30 minutos)
-                                               </div>
-                                             )}
+                                             {([
+                                               ['recessStart', 'Inicio de receso'],
+                                               ['recessEnd', 'Fin de receso'],
+                                             ] as const).map(([field, fieldLabel]) => (
+                                               <label key={field} className="space-y-1">
+                                                 <span className="block text-[8px] font-black uppercase tracking-widest text-white/35">{fieldLabel}</span>
+                                                 <select disabled={!canEditSchedule}
+                                                   value={shiftConfig[field] || ''}
+                                                   onChange={event => updateAcademicShift(shift, { [field]: event.target.value })}
+                                                   className="w-full rounded-lg border border-white/10 bg-[#0b0f19] px-3 py-2 text-xs text-white outline-none focus:border-[#DEFF9A]/50"
+                                                 >
+                                                   <option value="">Sin receso configurado</option>
+                                                   {SCHEDULE_TIME_OPTIONS.map(time => <option key={time} value={time}>{time}</option>)}
+                                                 </select>
+                                               </label>
+                                             ))}
                                            </div>
                                          </div>
                                        )}
