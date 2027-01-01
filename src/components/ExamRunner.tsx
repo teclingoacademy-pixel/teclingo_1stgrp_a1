@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { X, Loader2, CheckCircle2, XCircle, Play, Send } from 'lucide-react';
+import { HelpButton } from './HelpButton';
 import { getExamQuestions, gradeExam, type ExamInfo, type ExamQuestion, type GradeResult } from '../services/examService';
 
 interface Props {
@@ -82,14 +83,16 @@ export function ExamRunner({ examIdOrCode, userEmail, onClose, onComplete }: Pro
         animate={{ opacity: 1, y: 0 }}
         className="max-w-3xl mx-auto bg-[#0b0f19] border border-white/10 rounded-3xl p-4 sm:p-8 relative"
       >
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-white"
-          title="Cerrar"
-        >
-          <X size={16} />
-        </button>
-
+        <div className="absolute top-4 right-4 flex items-center gap-2">
+          <HelpButton target="examen" />
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-white/60 hover:text-white"
+            title="Cerrar"
+          >
+            <X size={16} />
+          </button>
+        </div>
         {exam && (
           <div className="mb-6">
             <span className="text-[10px] font-black uppercase tracking-widest text-cyan-400">Evaluación</span>
