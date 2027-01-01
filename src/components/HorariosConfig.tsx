@@ -5,7 +5,7 @@ import { DAY_LABELS } from '../types/schedule';
 
 const DAY_ORDER = [0, 1, 2, 3, 4, 5, 6];
 
-export const HorariosConfig: React.FC = () => {
+export const HorariosConfig: React.FC<{ readOnly?: boolean }> = ({ readOnly = false }) => {
   const [shifts, setShifts] = useState<ScheduleShift[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -131,13 +131,15 @@ export const HorariosConfig: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-white font-black uppercase tracking-tight">Horarios por Turno</h3>
-        <button
-          onClick={onAddShift}
-          disabled={saving === 'new'}
-          className="px-4 py-2 rounded-xl bg-[#DEFF9A]/10 border border-[#DEFF9A]/30 text-[#DEFF9A] text-xs font-black uppercase disabled:opacity-40"
-        >
-          {saving === 'new' ? 'Creando…' : '+ Agregar turno'}
-        </button>
+        {!readOnly && (
+          <button
+            onClick={onAddShift}
+            disabled={saving === 'new'}
+            className="px-4 py-2 rounded-xl bg-[#DEFF9A]/10 border border-[#DEFF9A]/30 text-[#DEFF9A] text-xs font-black uppercase disabled:opacity-40"
+          >
+            {saving === 'new' ? 'Creando…' : '+ Agregar turno'}
+          </button>
+        )}
       </div>
 
       {shifts.map((shift) => (
@@ -145,11 +147,12 @@ export const HorariosConfig: React.FC = () => {
           <div className="flex items-center gap-3 mb-4">
             <input
               defaultValue={shift.name}
-              onBlur={(e) => onRenameShift(shift, e.target.value.trim().toUpperCase())}
+              readOnly={readOnly}
+              onBlur={(e) => { if (!readOnly) onRenameShift(shift, e.target.value.trim().toUpperCase()); }}
               className="bg-transparent border-b border-white/20 text-white font-black uppercase text-sm px-1 focus:outline-none focus:border-[#DEFF9A]"
             />
             {shift.preset && <span className="text-[10px] text-white/40 uppercase">preset</span>}
-            {!shift.preset && (
+            {!readOnly && !shift.preset && (
               <button onClick={() => onDeleteShift(shift)} disabled={saving === shift.id} className="text-red-400 text-xs disabled:opacity-40">✕</button>
             )}
           </div>
@@ -161,8 +164,8 @@ export const HorariosConfig: React.FC = () => {
                   <input
                     type="checkbox"
                     checked={day.enabled}
-                    onChange={(e) => onDayField(day, { enabled: e.target.checked })}
-                    disabled={saving === day.id}
+                    onChange={(e) => { if (!readOnly) onDayField(day, { enabled: e.target.checked }); }}
+                    disabled={readOnly || saving === day.id}
                   />
                   <span className="text-white text-xs font-black uppercase">{DAY_LABELS[day.dayOfWeek]}</span>
                 </div>
@@ -170,16 +173,16 @@ export const HorariosConfig: React.FC = () => {
                   <input
                     type="time"
                     value={day.startTime}
-                    onChange={(e) => onDayField(day, { startTime: e.target.value })}
-                    disabled={saving === day.id || !day.enabled}
+                    onChange={(e) => { if (!readOnly) onDayField(day, { startTime: e.target.value }); }}
+                    disabled={readOnly || saving === day.id || !day.enabled}
                     className="bg-black/40 border border-white/10 rounded-lg px-2 py-1 text-white text-xs disabled:opacity-50"
                   />
                   <span className="text-white/40 text-xs">→</span>
                   <input
                     type="time"
                     value={day.endTime}
-                    onChange={(e) => onDayField(day, { endTime: e.target.value })}
-                    disabled={saving === day.id || !day.enabled}
+                    onChange={(e) => { if (!readOnly) onDayField(day, { endTime: e.target.value }); }}
+                    disabled={readOnly || saving === day.id || !day.enabled}
                     className="bg-black/40 border border-white/10 rounded-lg px-2 py-1 text-white text-xs disabled:opacity-50"
                   />
                 </div>
@@ -205,20 +208,24 @@ export const HorariosConfig: React.FC = () => {
                         readOnly
                         className="bg-black/40 border border-white/10 rounded px-1 py-1 text-white text-[11px]"
                       />
-                      <button
-                        onClick={() => onDeleteBreak(day, brk)}
-                        disabled={saving === day.id}
-                        className="text-red-400 text-[11px] disabled:opacity-40"
-                      >✕</button>
+                      {!readOnly && (
+                        <button
+                          onClick={() => onDeleteBreak(day, brk)}
+                          disabled={saving === day.id}
+                          className="text-red-400 text-[11px] disabled:opacity-40"
+                        >✕</button>
+                      )}
                     </div>
                   ))}
-                  <button
-                    onClick={() => onAddBreak(day)}
-                    disabled={saving === day.id}
-                    className="text-[10px] text-[#DEFF9A] uppercase font-black disabled:opacity-40"
-                  >
-                    + Receso
-                  </button>
+                  {!readOnly && (
+                    <button
+                      onClick={() => onAddBreak(day)}
+                      disabled={saving === day.id}
+                      className="text-[10px] text-[#DEFF9A] uppercase font-black disabled:opacity-40"
+                    >
+                      + Receso
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

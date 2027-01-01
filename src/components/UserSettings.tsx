@@ -5,6 +5,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { HelpButton } from './HelpButton';
+import { HorariosConfig } from './HorariosConfig';
 import { 
   User, 
   Mail, 
@@ -2561,6 +2562,11 @@ className={`px-3 sm:px-4 py-1.5 sm:py-2 border rounded-lg sm:rounded-xl text-[8p
                               <p className="text-white text-xs sm:text-sm font-bold">{directorEmailVal || '—'}</p>
                             </div>
                           </div>
+                        </div>
+
+                        {/* Horario institucional (solo lectura para alumno/docente) */}
+                        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white/5 border border-white/10">
+                          <HorariosConfig readOnly />
                         </div>
                       </div>
                     );
