@@ -21,6 +21,7 @@ import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { TaskAttachmentList, formatTaskDeadline } from './TaskAttachments';
 import { ExamRunner } from './ExamRunner';
+import { TaskDetailModal } from './TaskDetailModal';
 import {
   deliverTask,
   fetchPublishedExams,
@@ -42,6 +43,7 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
   const [error, setError] = useState<string | null>(null);
   const [onlyPending, setOnlyPending] = useState(false);
   const [examId, setExamId] = useState<string | null>(null);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   useEffect(() => {
     loadTasks();
@@ -159,6 +161,8 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
             {visibleTasks.map((task) => (
               <motion.div
                 key={task.id}
+                onClick={() => setSelectedTask(task)}
+                className="cursor-pointer"
                 whileHover={{ y: -5 }}
                 className="p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/10 hover:border-[#DEFF9A]/20 transition-all group flex flex-col justify-between h-full"
               >
@@ -245,6 +249,20 @@ export function StudentTasks({ grupoId, userEmail }: StudentTasksProps) {
           onComplete={() => { loadTasks(); fetchPublishedExams().then(setExams); }}
         />
       )}
+
+      <TaskDetailModal
+        task={selectedTask}
+        userEmail={userEmail}
+        onClose={() => setSelectedTask(null)}
+        onToggleDelivery={async (task) => {
+          await handleToggleDelivery(task);
+          setSelectedTask((prev) =>
+            prev && prev.id === task.id
+              ? { ...prev, completions: tasks.find((t) => t.id === task.id)?.completions || prev.completions }
+              : prev
+          );
+        }}
+      />
     </div>
   );
 }

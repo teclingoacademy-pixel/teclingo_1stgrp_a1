@@ -26,6 +26,7 @@ import {
 import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { TaskAttachmentList, formatTaskDeadline } from './TaskAttachments';
+import { TaskDetailModal } from './TaskDetailModal';
 import { apiUrl } from '../services/apiConfig';
 import {
   acceptTaskProposal,
@@ -79,6 +80,7 @@ export function TeacherTasks({ userEmail }: TeacherTasksProps) {
   const [groups, setGroups] = useState<GroupOption[]>([]);
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [selectedGroupId, setSelectedGroupId] = useState('');
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -827,6 +829,7 @@ export function TeacherTasks({ userEmail }: TeacherTasksProps) {
             {visibleTasks.map((task) => (
               <motion.div
                 key={task.id}
+                onClick={() => setSelectedTask(task)}
                 whileHover={{ y: -5 }}
                 className="p-8 rounded-[2.5rem] bg-white/[0.02] border border-white/10 hover:border-[#DEFF9A]/20 transition-all group flex flex-col justify-between h-full"
               >
@@ -904,6 +907,22 @@ export function TeacherTasks({ userEmail }: TeacherTasksProps) {
             ))}
           </div>
         )}
+
+        <TaskDetailModal
+          task={selectedTask}
+          mode="teacher"
+          onClose={() => setSelectedTask(null)}
+          onToggleStatus={handleToggleStatus}
+          onDelete={(taskId) => { handleDelete(taskId); setSelectedTask(null); }}
+          onEdit={async (taskId, patch) => {
+            const res = await updateTask(taskId, patch as any);
+            if (res.ok && res.task) {
+              setTasks((prev) => prev.map((t) => (t.id === taskId ? res.task! : t)));
+              return true;
+            }
+            return false;
+          }}
+        />
       </div>
     </div>
   );
