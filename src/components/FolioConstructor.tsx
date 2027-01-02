@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { HelpButton } from './HelpButton';
 import { 
   FileText, 
@@ -16,12 +17,15 @@ import {
   CheckCircle2,
   Lock,
   Stamp,
-  Users as UsersIcon
+  Users as UsersIcon,
+  Image as ImageIcon,
+  Upload,
+  Trash2
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { GlassCard } from './GlassCard';
 import { useAppContext } from '../context/AppContext';
-import { obtenerPerfilCompleto } from '../services/identityService';
+import { guardarDirectorProfile, obtenerPerfilCompleto, uploadAvatar } from '../services/identityService';
 
 interface FolioData {
   id: string;
@@ -39,6 +43,8 @@ export function FolioConstructor() {
   const { addFolio, userEmail, userName, institutionName, institutionLogo } = useAppContext();
   const [teachers, setTeachers] = useState<TeacherOption[]>([]);
   const [inst, setInst] = useState({ name: '', logo: '', slogan: '', address: '', directorName: '' });
+  const [secondaryLogo, setSecondaryLogo] = useState('');
+  const [logoAction, setLogoAction] = useState<'primary' | 'secondary' | null>(null);
   
   const [data, setData] = useState<FolioData>({
     id: `TEC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
@@ -57,7 +63,7 @@ export function FolioConstructor() {
     const loadTeachers = async () => {
       try {
         const base = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 'http://localhost:3000';
-        const res = await fetch(`${base}/api/users?rol=DOCENTE`);
+        const res = await fetch(`${base}/api/users-list?filtro=DOCENTE`);
         const json = await res.json();
         if (json?.ok && Array.isArray(json.usuarios)) {
           setTeachers(json.usuarios.map((u: any) => ({ email: u.email, name: u.nombre || u.email })));
@@ -86,6 +92,100 @@ export function FolioConstructor() {
     };
     loadInstitution();
   }, [userEmail, institutionName, institutionLogo, userName]);
+
+  useEffect(() => {
+    if (!userEmail) {
+      setSecondaryLogo('');
+      return;
+    }
+
+    setSecondaryLogo(localStorage.getItem(`teclingo_folio_secondary_logo:${userEmail.toLowerCase()}`) || '');
+  }, [userEmail]);
+
+  const handleLogoUpload = async (slot: 'primary' | 'secondary', event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (!userEmail) {
+      setFeedback({ type: 'err', text: 'No se encontró la sesión del director.' });
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      setFeedback({ type: 'err', text: 'Selecciona un archivo de imagen.' });
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setFeedback({ type: 'err', text: 'El logo no debe exceder 2 MB.' });
+      return;
+    }
+
+    setLogoAction(slot);
+    setFeedback(null);
+    try {
+      const imageBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') resolve(reader.result);
+          else reject(new Error('No se pudo leer la imagen.'));
+        };
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.readAsDataURL(file);
+      });
+      const upload = await uploadAvatar(userEmail, imageBase64, file.name, file.type, 'logos');
+      if (!upload.ok || !upload.fileUrl) {
+        throw new Error(upload.error || 'No se pudo subir el logo.');
+      }
+      const imageUrl = upload.fileUrl;
+
+      if (slot === 'primary') {
+        const saved = await guardarDirectorProfile(userEmail, { institutionLogo: imageUrl });
+        if (!saved.ok) throw new Error(saved.error || 'No se pudo guardar el logo institucional.');
+        setInst(current => ({ ...current, logo: imageUrl }));
+      } else {
+        localStorage.setItem(`teclingo_folio_secondary_logo:${userEmail.toLowerCase()}`, imageUrl);
+        setSecondaryLogo(imageUrl);
+      }
+      setFeedback({ type: 'ok', text: 'Logo actualizado.' });
+    } catch (error) {
+      console.error('[FolioConstructor] Error al actualizar logo:', error);
+      setFeedback({
+        type: 'err',
+        text: error instanceof Error ? error.message : 'No se pudo actualizar el logo.',
+      });
+    } finally {
+      setLogoAction(null);
+    }
+  };
+
+  const handleLogoRemove = async (slot: 'primary' | 'secondary') => {
+    if (!userEmail) {
+      setFeedback({ type: 'err', text: 'No se encontró la sesión del director.' });
+      return;
+    }
+
+    setLogoAction(slot);
+    setFeedback(null);
+    try {
+      if (slot === 'primary') {
+        const saved = await guardarDirectorProfile(userEmail, { institutionLogo: '' });
+        if (!saved.ok) throw new Error(saved.error || 'No se pudo quitar el logo institucional.');
+        setInst(current => ({ ...current, logo: '' }));
+      } else {
+        localStorage.removeItem(`teclingo_folio_secondary_logo:${userEmail.toLowerCase()}`);
+        setSecondaryLogo('');
+      }
+      setFeedback({ type: 'ok', text: 'Logo quitado.' });
+    } catch (error) {
+      console.error('[FolioConstructor] Error al quitar logo:', error);
+      setFeedback({
+        type: 'err',
+        text: error instanceof Error ? error.message : 'No se pudo quitar el logo.',
+      });
+    } finally {
+      setLogoAction(null);
+    }
+  };
 
   const handleAction = (type: 'PDF' | 'SEND') => {
     if (type === 'SEND') {
@@ -247,6 +347,51 @@ export function FolioConstructor() {
             </div>
           </GlassCard>
 
+          <GlassCard title="Logos del oficio" icon={ImageIcon} accent="green">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {([
+                { slot: 'primary', label: 'Logo izquierdo', image: inst.logo },
+                { slot: 'secondary', label: 'Logo derecho', image: secondaryLogo },
+              ] as const).map(({ slot, label, image }) => (
+                <div key={slot} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+                  <div className="mb-3 flex h-20 items-center justify-center rounded-lg bg-white/5">
+                    {image
+                      ? <img src={image} alt={label} className="max-h-full max-w-full object-contain p-2" />
+                      : <span className="text-[9px] font-bold uppercase tracking-widest text-white/30">Sin imagen</span>}
+                  </div>
+                  <p className="mb-3 text-[9px] font-bold uppercase tracking-widest text-white/60">{label}</p>
+                  <div className="flex gap-2">
+                    <label className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2 text-[9px] font-bold uppercase tracking-wider transition-colors ${
+                      logoAction === slot
+                        ? 'cursor-wait border-white/10 text-white/30'
+                        : 'border-[#DEFF9A]/20 bg-[#DEFF9A]/5 text-[#DEFF9A] hover:bg-[#DEFF9A]/10'
+                    }`}>
+                      <Upload size={12} />
+                      {logoAction === slot ? 'Subiendo...' : 'Cambiar'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        disabled={logoAction !== null}
+                        onChange={(event) => void handleLogoUpload(slot, event)}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      disabled={!image || logoAction !== null}
+                      onClick={() => void handleLogoRemove(slot)}
+                      aria-label={`Quitar ${label.toLowerCase()}`}
+                      className="rounded-lg border border-white/10 px-3 py-2 text-white/50 transition-colors hover:border-red-400/30 hover:text-red-300 disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-[8px] text-white/30">Imágenes de hasta 2 MB. El logo derecho se guarda en este navegador.</p>
+          </GlassCard>
+
           {feedback && (
             <div className={`px-4 py-3 rounded-xl border text-[10px] font-bold uppercase tracking-widest ${feedback.type === 'ok' ? 'bg-[#DEFF9A]/10 border-[#DEFF9A]/30 text-[#DEFF9A]' : 'bg-red-500/10 border-red-500/30 text-red-300'}`}>
               {feedback.text}
@@ -310,7 +455,11 @@ export function FolioConstructor() {
                  <h3 className="text-[11px] font-black tracking-tight leading-tight uppercase max-w-[320px] mx-auto">{inst.name || institutionName || 'Nombre de la institución'}</h3>
                  {inst.slogan ? <p className="text-[8px] text-black/40 mt-1 italic">{inst.slogan}</p> : null}
               </div>
-              <div className="w-24 h-16 bg-black/5 rounded-sm flex items-center justify-center text-[10px] font-black text-black/25 italic text-center px-1">OFICIAL</div>
+              <div className="w-24 h-16 bg-black/5 rounded-sm flex items-center justify-center overflow-hidden text-[10px] font-black text-black/25 italic text-center px-1">
+                {secondaryLogo
+                  ? <img src={secondaryLogo} alt="Logo derecho" className="w-full h-full object-contain p-1" />
+                  : 'OFICIAL'}
+              </div>
             </div>
 
             {/* Document Content */}
